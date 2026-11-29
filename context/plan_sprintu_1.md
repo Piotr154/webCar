@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 29 listopada 2026 · wersja dokumentu 1.30 · zgodna z kontekstem v2.46 i makietami z 3 XI (lista zmian na końcu)
+Stan: 30 listopada 2026 · wersja dokumentu 1.31 · zgodna z kontekstem v2.46 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -207,7 +207,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 | B9 | Ekran `/dev` — katalog komponentów | B | B6 | Może poczekać | Gotowe |
 | B10 | Rysunek auta na Home | A (moduł B, uzgodnione z Jagodą) | B8 | Może poczekać | Gotowe |
 | W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja | A+B | A3, firmware | Musi | Przeniesione do Sprintu 2 |
-| W4 | Demo, plan Sprintu 2 | A+B | wszystkie | Musi | Do zrobienia |
+| W4 | Demo, plan Sprintu 2 | A+B | wszystkie | Musi | W toku |
 
 ## Sprint 1 — zadania wspólne
 
@@ -307,6 +307,8 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 ### W4 — Demo, plan Sprintu 2
 
 **A + B · koniec Sprintu 1**
+
+**Demo zaliczone (30 XI):** wszystkie 6 punktów scenariusza przeszły na iPhonie z symulatorem, nic nie przechodzi do Sprintu 2. Został krok 2.
 
 1. Odegrajcie scenariusz demo z sekcji Sprint 1, punkt po punkcie. Co nie działa, przechodzi do Sprintu 2.
 2. Rozpiszcie zadania Sprintu 2 w tym samym formacie co tutaj (cele w harmonogramie).
@@ -987,6 +989,10 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.31 (30 XI) — demo Sprintu 1 zaliczone
+
+- **W4:** demo odegrane, wszystkie 6 punktów przeszły. Status „W toku”, bo Sprint 2 nie jest jeszcze rozpisany. Na issue #8 zaznaczony pierwszy punkt.
 
 ### 1.30 (29 XI) — poprawki spójności z kodem
 
