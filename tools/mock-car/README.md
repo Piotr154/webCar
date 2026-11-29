@@ -27,7 +27,7 @@ pojedyncze klawisze i bez terminala się nie uruchomi.
 - po 2 s bez żadnej wiadomości od aplikacji zamyka połączenie (sprawdzane raz na sekundę, więc po 2–3 s; samo połączenie liczy się jak wiadomość)
 - po zamknięciu połączenia gasi podświetlenie (`LED OFF` w konsoli)
 - nowe połączenie zamyka poprzednie (`zamykam poprzednie połączenie` w konsoli)
-- co sekundę wypisuje, ile ramek `drv` przyszło i jaka była najdłuższa przerwa
+- co sekundę wypisuje, ile ramek `drv` przyszło, jaka była najdłuższa przerwa i bieżące `g`, `s`, `c`
 
 ## Klawisze
 

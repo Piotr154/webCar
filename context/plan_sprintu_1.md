@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 29 listopada 2026 · wersja dokumentu 1.29 · zgodna z kontekstem v2.45 i makietami z 3 XI (lista zmian na końcu)
+Stan: 29 listopada 2026 · wersja dokumentu 1.30 · zgodna z kontekstem v2.46 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -129,7 +129,7 @@ webCar/
 │  │  ├─ _layout.tsx        czcionki, providery, Stack         B (+A: ConnectionProvider, start)
 │  │  ├─ index.tsx          08 Home                            B
 │  │  ├─ menu.tsx           09 Menu                            B
-│  │  ├─ drive.tsx          01–07 Jazda                        A
+│  │  ├─ drive.tsx          01–07 Jazda (z pętlą 20 Hz)        A
 │  │  ├─ profiles.tsx       10–11B Profile                     B
 │  │  ├─ drive-settings.tsx 13                                 B
 │  │  ├─ light-sound.tsx    14 (+19)                           B
@@ -138,9 +138,10 @@ webCar/
 │  │  └─ dev.tsx            katalog komponentów (tylko dev)    B
 │  ├─ config.ts             adresy + stałe aplikacji z sekcji 12   A
 │  ├─ theme.ts              kolory, czcionki, odstępy          B
+│  ├─ navigation.ts         openMenu, navigateFromMenu         B
 │  ├─ components/           wspólne komponenty UI              B
 │  ├─ connection/           protocol, connection, linkQuality, sync   A
-│  ├─ drive/                model pedałów, skręt, pętla 20 Hz  A
+│  ├─ drive/                model pedałów, skręt (czyste funkcje)  A
 │  ├─ db/                   db, profiles (B), sessions (A, Sprint 3)
 │  └─ state/                ConnectionContext (A), ProfileContext (B)
 └─ tools/mock-car/          symulator auta (Node.js)           A
@@ -391,7 +392,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 2. `tools/mock-car/server.js` (Node + `ws`, port 8080, ścieżka `/ws`) — kod jest w repo, tu tylko co robi:
    - po połączeniu `hello`, potem `tel` co 100 ms; `pong` na `ping`;
    - `drv`: E-STOP i blokada auto-stopu zerują moc, skręt obcięty do ±100; failsafe po 300 ms bez `drv` (moc 0, koła prosto);
-   - `act` zapisuje E-STOP, LED i radio; `act` i `cfg` wypisuje w konsoli, `drv` tylko jako statystykę co sekundę (liczba ramek i najdłuższa przerwa);
+   - `act` zapisuje E-STOP, LED i radio; `act` i `cfg` wypisuje w konsoli, `drv` tylko jako statystykę co sekundę (liczba ramek, najdłuższa przerwa i bieżące `g`, `s`, `c`);
    - nowe połączenie zastępuje stare (`zamykam poprzednie połączenie` w konsoli).
 3. Klawisze: `p` pauza telemetrii (utrata łącza), `k` zerwanie połączenia, `l` opóźnienie `pong` +120 ms, `w` słaby sygnał (RSSI −80), `e` błąd przedniego czujnika, `a` auto-stop (tylko przy `c` = 1; `as` = 1 aż do ramki `drv` z `g` = 0, jak w sekcji 4), `r` radio gra / nie gra (test synchronizacji radia w A6), `q` wyjście. Opisane w `tools/mock-car/README.md`.
 4. Symulator, tak jak firmware (sekcja 6), zamyka połączenie po 2 s bez żadnej wiadomości od aplikacji (odliczanie od nawiązania połączenia), a po zamknięciu połączenia gasi podświetlenie — w konsoli widać wtedy `LED OFF`. Sprawdzane raz na sekundę, więc w symulatorze po 2–3 s; failsafe tak samo po 0,3–1,3 s.
@@ -417,7 +418,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 7. `retryNow()` (RETRY w okienku CONNECTION LOST, makieta 06): wyczyść timer, ustaw `ws = null`, potem `old.close()` — kolejność ważna: `onclose` starego gniazda trafi na `socket !== ws` i nie zaplanuje ponownego łączenia. Na koniec `connect()`.
 8. `send(msg)`: gdy `ws?.readyState === WebSocket.OPEN` → `ws.send(JSON.stringify(msg))` i `true`; inaczej `false`.
 9. `onTelemetry` i `onStatusChange` dodają funkcję do zbioru i zwracają funkcję, która ją usuwa.
-10. `AppState` z `react-native`: przejście w tło → zamknij gniazdo tak jak w `retryNow` (wyczyszczony timer, `ws = null`, `close()`), ale bez ponownego łączenia, i zatrzymaj ping. Failsafe zatrzyma auto, a firmware zgasi taśmę (sekcja 6) — tak ma być. Powrót → `connect()`, tylko gdy aplikacja była w `background` (flaga `inBackground`): iOS przechodzi przez `inactive` (np. centrum sterowania) bez zamykania połączenia, a ponowne łączenie otworzyłoby wtedy drugie gniazdo.
+10. `AppState` z `react-native`: przejście w tło → zamknij gniazdo tak jak w `retryNow` (wyczyszczony timer, `ws = null`, `close()`), ale bez ponownego łączenia. Pingu nie trzeba osobno zatrzymywać — bez otwartego gniazda sam nie idzie (A4). Failsafe zatrzyma auto, a firmware zgasi taśmę (sekcja 6) — tak ma być. Powrót → `connect()`, tylko gdy aplikacja była w `background` (flaga `inBackground`): iOS przechodzi przez `inactive` (np. centrum sterowania) bez zamykania połączenia, a ponowne łączenie otworzyłoby wtedy drugie gniazdo.
 11. Logi z prefiksem `[conn]`: open, close (tylko gdy połączenie się wcześniej otworzyło — nieudane próby nie dublują logów), hello fw=…, reconnect, online / offline, background.
 
 **Gotowe, gdy (test z symulatorem):**
@@ -986,6 +987,13 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.30 (29 XI) — poprawki spójności z kodem
+
+- **A3, krok 10:** bez „zatrzymaj ping” — ping bez otwartego gniazda sam nie idzie (jak w A4 i w kodzie).
+- **A2, krok 2:** statystyka `drv` co sekundę zawiera też bieżące `g`, `s`, `c` (jak w kodzie; korzysta z tego demo, punkt 6). To samo w `tools/mock-car/README.md`.
+- **Struktura projektu:** pętla 20 Hz jest w `src/app/drive.tsx`, a `src/drive/` ma czyste funkcje (pedały, skręt); dopisany `src/navigation.ts`. To samo w `README.md`, gdzie doszło też `npm test` w tabeli komend.
+- **Kontekst v2.46:** sekcja 1 — aktualny stan aplikacji (łączność, prototyp jazdy, testy); sekcja 4 — wygładzanie GYRO odsyła do wzoru z sekcji 12 (było „średnia z poprzednią wartością”, czyli inny współczynnik); sekcja 12 — ponowna próba połączenia co ok. 1 s (`RECONNECT_DELAY_MS`); sekcja 0 — odesłanie do planu sprintu.
 
 ### 1.29 (29 XI) — W3 do Sprintu 2, W4 bez retro
 
