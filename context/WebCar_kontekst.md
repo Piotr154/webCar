@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 29 listopada 2026 · wersja dokumentu 2.44
+Stan: 29 listopada 2026 · wersja dokumentu 2.45
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -443,7 +443,7 @@ Zadania i ich opis: plan Sprintu 1 (`context/plan_sprintu_1.md`). A = Piotrek (j
 |---|---|---|---|
 | W1 | Kickoff i setup projektu | A+B | scalone do `main` (PR #1): projekt, biblioteki, `app.json`, foldery, Prettier, ESLint; uruchomienie u obojga z czystego `git clone` i tablica GitHub Projects — gotowe |
 | W2 | Protokół v1 z Wojtasem i Wojtkiem | A+B | gotowe — protokół v1.0 zamrożony, potwierdzony przez Wojtasa i Wojtka (sekcja 9) |
-| W3 | Test hotspot + ESP32 + aplikacja | A+B | czeka na firmware |
+| W3 | Test hotspot + ESP32 + aplikacja | A+B | przeniesione do Sprintu 2: czeka na płytkę główną (zamówiona) i firmware |
 | A1 | Typy protokołu i `config.ts` | A | gotowe: `src/connection/protocol.ts` (typy wiadomości z sekcji 9, `parseCarMessage` sprawdza tylko pole `t`), `src/config.ts` (adresy i stałe z sekcji 12; IP symulatora z `Constants.expoConfig.hostUri`) |
 | A2 | Symulator auta | A | gotowe: `tools/mock-car/server.js` (Node + `ws`, port 8080, `/ws`): `hello`, `tel` 10 Hz, `pong`, E-STOP i blokada auto-stopu w `drv`, failsafe 300 ms, nowe połączenie zastępuje stare, zamknięcie połączenia po 2 s bez wiadomości i `LED OFF` po zamknięciu; klawisze scenariuszy testowych w `tools/mock-car/README.md` |
 | A3 | Moduł łączności | A | gotowe (test z symulatorem na iPhonie): `src/connection/connection.ts` — `startConnection()` (wołana raz w `_layout.tsx`, flaga `started` przeciw Fast Refresh), ponowne łączenie co 1 s, status `online` / `offline` co 250 ms (gniazdo otwarte i telemetria młodsza niż 2 s), `send`, `retryNow`, `onTelemetry`, `onStatusChange`; zamknięcie w tle, ponowne łączenie po powrocie z `background`. Zdarzenia starego gniazda odrzuca `socket !== ws`. `fw` z `hello` tylko w logu. Centrum sterowania nie przerywa połączenia (iOS zgłasza `inactive`), centrum powiadomień tak (`background`). `FAILSAFE` po przejściu w tło sprawdzony w A7, `LED OFF` — Sprint 2 |
