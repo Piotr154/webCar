@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 29 listopada 2026 · wersja dokumentu 1.28 · zgodna z kontekstem v2.44 i makietami z 3 XI (lista zmian na końcu)
+Stan: 29 listopada 2026 · wersja dokumentu 1.29 · zgodna z kontekstem v2.45 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -84,7 +84,7 @@ Tylko A rozmawia z autem. B korzysta z łączności przez `useConnection()`, `se
 |---|---|---|---|---|
 | **A** (Piotrek) | Łączność + symulator; wskaźnik łącza, sync cfg i LED; prototyp jazdy 20 Hz | Ekran jazdy STICK; CRUISE, E-STOP, pedały; CONNECTION LOST, menu | GYRO (04), kamera (05, 05A); sesje i statystyki; tempomat z auto-stopem | Tylko poprawki. **Aplikacja gotowa** |
 | **B** (Jagoda) | Motyw, czcionki, menu; SQLite + profil DRIVER; Home (08, 08A) | Profile (10–11B); Drive settings (13); Light & sound, Radio | Telemetry (15–17); safe area, dopracowanie; zrzuty ekranów do pracy | |
-| **Razem** (+ Wojtas i Wojtek) | Protokół v1; test hotspot + ESP32; demo | Jazda z apki (koła w powietrzu); demo | Testy na aucie, poprawki; koniec funkcji; nagranie demo | |
+| **Razem** (+ Wojtas i Wojtek) | Protokół v1; demo | Test hotspot + ESP32 (W3, przeniesiony ze Sprintu 1); jazda z apki (koła w powietrzu); demo | Testy na aucie, poprawki; koniec funkcji; nagranie demo | |
 
 Kolejność jest celowa: najbardziej ryzykowne rzeczy (łączność, multi-touch, jazda) idą najwcześniej, a ekrany formularzowe później. Sprint 1 jest rozpisany niżej; Sprinty 2 i 3 rozpiszecie na planowaniu (W4).
 
@@ -119,7 +119,6 @@ Gałąź `main` zawsze działa na iPhonie.
 4. Klawisz `p` w symulatorze (pauza telemetrii) → po 0,5 s jedna kreska, po 2 s OFFLINE. Ponownie `p` → ONLINE bez dotykania telefonu.
 5. Menu → wejście na każdy ekran (na razie nagłówek i napis TODO) i powrót.
 6. DRIVE → ekran poziomy. FWD jednym palcem i drążek drugim jednocześnie; symulator pokazuje ok. 20 ramek/s, rosnące `g` i `s` zmieniające się płynnie z wychyleniem gałki (małe wychylenie = mała wartość, krawędź drążka = ±100).
-7. Jeśli firmware zdąży: punkty 2–4 z prawdziwym ESP32 przez hotspot iPhone'a (zadanie W3).
 
 **Struktura projektu i właściciele:**
 
@@ -206,8 +205,8 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 | B8 | Ekran Home (08, 08A) | B | B5, B6, A5 | Musi | Gotowe |
 | B9 | Ekran `/dev` — katalog komponentów | B | B6 | Może poczekać | Gotowe |
 | B10 | Rysunek auta na Home | A (moduł B, uzgodnione z Jagodą) | B8 | Może poczekać | Gotowe |
-| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja | A+B | A3, firmware | Musi | Do zrobienia |
-| W4 | Demo, retro, plan Sprintu 2 | A+B | wszystkie | Musi | Do zrobienia |
+| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja | A+B | A3, firmware | Musi | Przeniesione do Sprintu 2 |
+| W4 | Demo, plan Sprintu 2 | A+B | wszystkie | Musi | Do zrobienia |
 
 ## Sprint 1 — zadania wspólne
 
@@ -284,6 +283,8 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 
 **A + B + Wojtas albo Wojtek · gdy firmware ma serwer WebSocket**
 
+**Przeniesione do Sprintu 2:** płytka główna jest zamówiona i czekamy na nią, więc w Sprincie 1 nie ma na czym testować. Kroki niżej bez zmian.
+
 **Po co:** to pierwszy punkt z listy „Do sprawdzenia na sprzęcie” (sekcja 12). Potwierdza adresy `172.20.10.x` i daje pierwsze prawdziwe RSSI i ping.
 
 **Warunek:** ESP32 łączy się z hotspotem ze stałym IP `172.20.10.13`, ma `WiFi.setSleep(false)` i serwer `/ws`, który wysyła `hello` i `tel` (wartości mogą być sztuczne) oraz odpowiada `pong`.
@@ -302,13 +303,12 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 - [ ] pomiary RSSI i pingu są zapisane w kontekście
 - [ ] lista problemów trafiła do Wojtasa i Wojtka
 
-### W4 — Demo, retro, plan Sprintu 2
+### W4 — Demo, plan Sprintu 2
 
 **A + B · koniec Sprintu 1**
 
 1. Odegrajcie scenariusz demo z sekcji Sprint 1, punkt po punkcie. Co nie działa, przechodzi do Sprintu 2.
-2. Retro, po 3 minuty na osobę: co pomogło, co przeszkadzało, co zmieniamy.
-3. Rozpiszcie zadania Sprintu 2 w tym samym formacie co tutaj (cele w harmonogramie).
+2. Rozpiszcie zadania Sprintu 2 w tym samym formacie co tutaj (cele w harmonogramie).
 
 **Gotowe, gdy:**
 
@@ -959,7 +959,7 @@ Aplikacja do końca Sprintu 1 nie potrzebuje auta, ale od Sprintu 2 każda funkc
 | Sprint | Co firmware ma umieć | Do czego w aplikacji |
 |---|---|---|
 | 1 | protokół v1 zamrożony (W2), w tym skręt `s` −100…100 | symulator, typy, cała dalsza praca |
-| 1 | ESP32 w hotspocie ze stałym IP `172.20.10.13`, `WiFi.setSleep(false)`, serwer `/ws`: `hello`, `tel` (mogą być sztuczne wartości), `pong` | test W3, Home ONLINE/OFFLINE na prawdziwym aucie |
+| 2 | ESP32 w hotspocie ze stałym IP `172.20.10.13`, `WiFi.setSleep(false)`, serwer `/ws`: `hello`, `tel` (mogą być sztuczne wartości), `pong` | test W3, Home ONLINE/OFFLINE na prawdziwym aucie |
 | 2 | `drv`: PWM ESC i serwa — serwo proporcjonalnie do `s` (`1500 + s × 2,5` µs, obcięte do 1250…1750); failsafe 300 ms (moc 0 i koła prosto) | pierwsza jazda z aplikacji, koła w powietrzu |
 | 2 | E-STOP z zatrzaskiem i `es` w telemetrii; `act led`, zamykanie połączenia po 2 s bez wiadomości i gaszenie taśmy po zamknięciu połączenia; `cfg`: `limit`, `blk`; kierunkowskazy (włączenie przy \|s\| ≥ ok. 30, wyłączenie poniżej ok. 20) i światła automatyczne | pełny ekran jazdy (Sprint 2) |
 | 2 | DFPlayer: `act horn` (dźwięk z `cfg.horn`), `act radio`, `r` w telemetrii, klakson w trybie advert; `cfg`: `vol`, `horn`, `led`, `bri`; zapis ustawień do NVS z opóźnieniem | klakson na ekranie jazdy, ekrany Light & sound i Radio (Sprint 2) |
@@ -981,11 +981,17 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 | Adresy hotspotu inne niż `172.20.10.x` | aplikacja nie znajdzie auta | test W3; zmiana to jedna stała w firmware i jedna w `config.ts` |
 | WebView nie zgłasza zerwania strumienia kamery | CAMERA CONNECTION LOST (05A) się nie pokaże, obraz tylko zamarznie | sprawdzić przy uruchomieniu kamery; obejście z sekcji 12: co 3 s odpytywać `http://172.20.10.14/status` |
 | Expo wyda nowe SDK, a Expo Go na iPhonie się zaktualizuje | projekt przestaje się otwierać w Expo Go | aktualizacja projektu (`npx expo install expo@latest`, potem `npx expo install --fix`) — zarezerwujcie na to 2 h, gdyby się zdarzyło |
-| Sprint 1 za duży | niedokończone fundamenty | zadania A i B ze Sprintu 1 gotowe, nie ma czego przesuwać; W3 zależy od firmware |
+| Sprint 1 za duży | niedokończone fundamenty | zadania A i B ze Sprintu 1 gotowe, nie ma czego przesuwać; W3 przeniesione do Sprintu 2 (czekamy na płytkę główną) |
 
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.29 (29 XI) — W3 do Sprintu 2, W4 bez retro
+
+- **W3 przeniesione do Sprintu 2:** płytka główna zamówiona, czekamy na nią. Zmienione: tabela zadań, opis W3 (dopisek na górze), harmonogram (wiersz „Razem”), tabela „Czego potrzebujecie od Wojtasa i Wojtka” (ESP32 w hotspocie — Sprint 2), ryzyka („Sprint 1 za duży”). Na GitHubie issue #7 ma etykietę `sprint-2`.
+- **Demo Sprintu 1:** usunięty punkt 7 (ESP32 przez hotspot — to W3, teraz Sprint 2).
+- **W4 bez retro:** tytuł „W4 — Demo, plan Sprintu 2”, zostały dwa kroki: demo i rozpisanie Sprintu 2. Issue #8 zmienione tak samo.
 
 ### 1.28 (29 XI) — A8: testy jednostkowe
 
