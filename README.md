@@ -39,6 +39,7 @@ npx expo start --tunnel
 | --------------------------- | --------------------------------------------------------------------------------------- |
 | `npx expo install <paczka>` | instaluje bibliotekę w wersji zgodnej z Expo Go — zawsze zamiast `npm install <paczka>` |
 | `npm run typecheck`         | sprawdza typy TypeScript (`tsc --noEmit`) — przed każdym PR                             |
+| `npm test`                  | testy jednostkowe (Jest) — przed każdym PR, który zmienia testowany kod                 |
 | `npm run format`            | formatuje kod Prettierem                                                                |
 | `npx expo-doctor`           | diagnozuje problemy z zależnościami                                                     |
 
@@ -50,7 +51,7 @@ Nie uruchamiajcie `npm audit fix --force` — podmienia wersje paczek na niezgod
 src/app/          ekrany (expo-router) — każdy plik to ekran
 src/components/   wspólne komponenty UI (B)
 src/connection/   łączność z autem (A)
-src/drive/        model pedałów, pętla 20 Hz (A)
+src/drive/        model pedałów i skręt (A); pętla 20 Hz jest w src/app/drive.tsx
 src/db/           SQLite (B: profile, A: sesje)
 src/state/        konteksty React (A: połączenie, B: profile)
 tools/mock-car/   symulator auta (A)

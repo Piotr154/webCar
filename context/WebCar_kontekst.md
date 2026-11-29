@@ -1,10 +1,10 @@
 # WebCar — kontekst projektu
 
-Stan: 29 listopada 2026 · wersja dokumentu 2.45
+Stan: 29 listopada 2026 · wersja dokumentu 2.46
 
 ## 0. Jak korzystać z tego dokumentu
 
-To jest **jedyny plik z kontekstem projektu**. Opisuje sprzęt, połączenia, firmware, protokół i aplikację mobilną (tylko iOS, iPhone).
+To jest **jedyny plik z kontekstem projektu** (podział pracy i zadania są osobno, w `context/plan_sprintu_1.md`). Opisuje sprzęt, połączenia, firmware, protokół i aplikację mobilną (tylko iOS, iPhone).
 
 Oznaczenia w tekście:
 
@@ -35,7 +35,7 @@ Praca inżynierska na studiach informatycznych, zespół czteroosobowy (Piotrek,
 
 Cel: zdalnie sterowany model samochodu z rozbudowaną elektroniką, sterowany z aplikacji na iPhonie przez WiFi, z podglądem wideo i telemetrią.
 
-Etap: sprzęt w trakcie montażu i testów podzespołów; schemat płytki głównej gotowy; działa blokujący program testowy (start/stop przyciskiem BOOT, sekcja 2), a docelowy firmware jest do zrobienia (sekcja 6). Projekt aplikacji założony (Expo SDK 58): gotowe są ekrany Home i Menu, pozostałe są jeszcze zaślepkami; gotowe są typy protokołu, baza SQLite z profilami (z `useProfiles()` dla ekranów), komponenty bazowe interfejsu i symulator auta — stan prac w sekcji 8. Istnieją makiety ekranów (sekcja 11).
+Etap: sprzęt w trakcie montażu i testów podzespołów; schemat płytki głównej gotowy; działa blokujący program testowy (start/stop przyciskiem BOOT, sekcja 2), a docelowy firmware jest do zrobienia (sekcja 6). Projekt aplikacji założony (Expo SDK 58): gotowe są ekrany Home i Menu oraz prototyp ekranu jazdy, pozostałe ekrany są jeszcze zaślepkami; gotowe są typy protokołu, symulator auta, łączność (ping, wskaźnik jakości łącza, synchronizacja po połączeniu), baza SQLite z profilami (z `useProfiles()` dla ekranów), komponenty bazowe interfejsu i testy jednostkowe — stan prac w sekcji 8. Istnieją makiety ekranów (sekcja 11).
 
 ## 2. Platforma sprzętowa
 
@@ -195,7 +195,7 @@ Wyjaśnienia:
 **Skręt** — stopniowy: kąt kół jest proporcjonalny do wychylenia gałki drążka albo przechyłu telefonu (małe wychylenie = lekki skręt, maksymalne = pełny skręt). Dwa tryby (wybór w ustawieniach jazdy); logika trybów działa tylko w aplikacji — pojazd dostaje zawsze wartość `s` od −100 (pełny w lewo) do 100 (pełny w prawo), sekcja 9.
 
 - **STICK** — okrągły drążek po lewej stronie ekranu. Liczy się tylko wychylenie w poziomie: w strefie martwej wokół środka `s` = 0, dalej `s` rośnie liniowo od 0 na skraju strefy martwej do ±100 na krawędzi drążka (bez skoku za strefą martwą). Gałka nie wychodzi poza obręcz drążka; po puszczeniu wraca na środek = prosto. Ruch w pionie nic nie robi. Strefa martwa w sekcji 12.
-- **GYRO** — skręt przechyłem telefonu jak kierownicą. Telefon trzymany poziomo (dłuższa krawędź równolegle do ziemi) = prosto. W strefie martwej (ok. 3°) `s` = 0, dalej `s` rośnie liniowo do ±100 przy przechyle ok. 30°; większy przechył nadal daje ±100. Odczyt jest lekko wygładzany (średnia z poprzednią wartością), żeby szum akcelerometru nie powodował drgania serwa (sekcja 12). Przechył liczony względem grawitacji (akcelerometr telefonu), więc pozycja „prosto" jest stała i nie wymaga kalibracji — nie zależy od tego, jak mocno ekran jest odchylony w stronę kierowcy. Ekran jazdy jest zablokowany w **jednej** orientacji poziomej (np. `LANDSCAPE_RIGHT`) — po obróceniu telefonu o 180° przechył w lewo dawałby odwrotny znak i auto skręcałoby w złą stronę.
+- **GYRO** — skręt przechyłem telefonu jak kierownicą. Telefon trzymany poziomo (dłuższa krawędź równolegle do ziemi) = prosto. W strefie martwej (ok. 3°) `s` = 0, dalej `s` rośnie liniowo do ±100 przy przechyle ok. 30°; większy przechył nadal daje ±100. Odczyt jest lekko wygładzany (co ramkę `s` przesuwa się tylko o część drogi do nowej wartości, sekcja 12), żeby szum akcelerometru nie powodował drgania serwa (sekcja 12). Przechył liczony względem grawitacji (akcelerometr telefonu), więc pozycja „prosto" jest stała i nie wymaga kalibracji — nie zależy od tego, jak mocno ekran jest odchylony w stronę kierowcy. Ekran jazdy jest zablokowany w **jednej** orientacji poziomej (np. `LANDSCAPE_RIGHT`) — po obróceniu telefonu o 180° przechył w lewo dawałby odwrotny znak i auto skręcałoby w złą stronę.
 
 **Pedały FWD i REV** — rozpędzanie, zwalnianie, hamowanie i jazda wstecz (podsekcja niżej).
 
@@ -578,6 +578,7 @@ Wszystkie poniższe to stałe w kodzie — nie ma ich w ustawieniach aplikacji. 
 | brak telemetrii do pokazania CONNECTION LOST | aplikacja | ok. 2 s |
 | brak wiadomości od aplikacji do zamknięcia połączenia (i zgaszenia podświetlenia) | firmware | ok. 2 s |
 | odstęp między pingami (każdy ekran) | aplikacja | ok. 0,5 s |
+| ponowna próba połączenia z autem po zerwaniu | aplikacja | co ok. 1 s |
 | ponowna próba otwarcia strumienia, gdy nie działa | aplikacja | co ok. 3 s |
 | wskaźnik jakości łącza: progi dla 4 / 3 / 2 kresek (poniżej — 1 kreska) | aplikacja | RSSI ≥ −55 / −65 / −75 dBm i ping (średnia z 3) ≤ 30 / 50 / 100 ms; 1 kreska także przy > 0,5 s bez telemetrii |
 
