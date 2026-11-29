@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 28 listopada 2026 · wersja dokumentu 1.26 · zgodna z kontekstem v2.42 i makietami z 3 XI (lista zmian na końcu)
+Stan: 29 listopada 2026 · wersja dokumentu 1.27 · zgodna z kontekstem v2.43 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -18,7 +18,7 @@ Stan: 28 listopada 2026 · wersja dokumentu 1.26 · zgodna z kontekstem v2.42 i 
 
 ## Co jest w repo i co z tego wynika
 
-Projekt aplikacji istnieje (Expo SDK 58): gotowe są ekrany Home z rysunkiem auta (B8, B10), Menu (B7) i `/dev` (B9), pozostałe są jeszcze zaślepkami; gotowe są też typy protokołu (A1), symulator auta (A2), łączność z pingiem i wskaźnikiem łącza (A3–A5), synchronizacja po połączeniu (A6), baza z profilami (B4, B5) i komponenty bazowe (B6) — aktualny stan prac jest w sekcji 8 kontekstu. Firmware ma tylko blokujący program testowy, a protokół v1.0 jest zamrożony (sekcja 9 kontekstu), ale firmware go jeszcze nie obsługuje. Dlatego aplikację trzeba na początku pisać pod symulator auta, a nie pod prawdziwe ESP32.
+Projekt aplikacji istnieje (Expo SDK 58): gotowe są ekrany Home z rysunkiem auta (B8, B10), Menu (B7), `/dev` (B9) i prototyp ekranu jazdy (A7), pozostałe są jeszcze zaślepkami; gotowe są też typy protokołu (A1), symulator auta (A2), łączność z pingiem i wskaźnikiem łącza (A3–A5), synchronizacja po połączeniu (A6), baza z profilami (B4, B5) i komponenty bazowe (B6) — aktualny stan prac jest w sekcji 8 kontekstu. Firmware ma tylko blokujący program testowy, a protokół v1.0 jest zamrożony (sekcja 9 kontekstu), ale firmware go jeszcze nie obsługuje. Dlatego aplikację trzeba na początku pisać pod symulator auta, a nie pod prawdziwe ESP32.
 
 | Plik | Zawartość | Znaczenie dla aplikacji |
 |---|---|---|
@@ -194,7 +194,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 | A4 | Ping i wskaźnik jakości łącza | A | A3 | Musi | Gotowe |
 | A5 | `ConnectionProvider` i `useConnection` | A | A3, A4 | Musi | Gotowe |
 | A6 | Synchronizacja po połączeniu (profil, radio, LED) | A | A3, B4 | Musi | Gotowe |
-| A7 | Prototyp ekranu jazdy (multi-touch, 20 Hz, skręt stopniowy) | A | A3, B3 | Musi | Do zrobienia |
+| A7 | Prototyp ekranu jazdy (multi-touch, 20 Hz, skręt stopniowy) | A | A3, B3 | Musi | Gotowe |
 | A8 | Testy jednostkowe (Jest) | A | A4, A7 | Może poczekać | Do zrobienia |
 | B1 | Czcionki i test kursywy | B | W1 | Musi | Gotowe |
 | B2 | Motyw z makiet (`theme.ts`) | B | W1 | Musi | Gotowe |
@@ -426,7 +426,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 - [ ] klawisz `k` → aplikacja łączy się ponownie w ok. 1–2 s
 - [ ] symulator zatrzymany (Ctrl+C) → `offline` po 2 s, próby co 1 s bez zalewania logów; ponowny start symulatora → `online` samo
 - [ ] po kilku Fast Refresh w konsoli symulatora nie pojawia się `zamykam poprzednie połączenie` (aplikacja nie otwiera drugiego połączenia)
-- [ ] aplikacja w tle → `[conn] background`; powrót → `online`. `FAILSAFE` w symulatorze sprawdza A7 (wymaga ramek `drv`), a `LED OFF` — Sprint 2 (taśmę włącza dopiero przycisk LED albo ekran Light & sound)
+- [ ] aplikacja w tle → `[conn] background`; powrót → `online`. `FAILSAFE` w symulatorze sprawdzony w A7 (wymaga ramek `drv`), a `LED OFF` — Sprint 2 (taśmę włącza dopiero przycisk LED albo ekran Light & sound)
 
 ### A4 — Ping i wskaźnik jakości łącza
 
@@ -560,7 +560,7 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
 
    GYRO (`tiltToSteer`, z `GYRO_DEADZONE_DEG`, `GYRO_MAX_DEG` i wygładzaniem `GYRO_SMOOTHING`) powstaje w Sprincie 3 w tym samym pliku i na tej samej zasadzie.
 
-5. Pętla 20 Hz — bieżące wartości w `useRef`, żeby `setInterval` nie musiał się restartować:
+5. Pętla 20 Hz — bieżące wartości w `useRef`, żeby pętla startowała raz i zawsze widziała świeże wartości. Każdą ramkę planuje `setTimeout` względem stałego rozkładu (start + n × 50 ms):
 
    ```ts
    const pedalRef = useRef<Pedal>(null);
@@ -568,33 +568,51 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
    const powerRef = useRef(0);
 
    useEffect(() => {
-     const id = setInterval(() => {
+     let next = Date.now() + DRV_INTERVAL_MS;
+     let timer: ReturnType<typeof setTimeout>;
+
+     function tick() {
        powerRef.current = nextPower(powerRef.current, pedalRef.current);
-       send({ t: 'drv', g: Math.round(powerRef.current), s: steerRef.current, c: 0 });
-       setShownPower(Math.round(powerRef.current));
-     }, DRV_INTERVAL_MS);
+       const g = Math.round(powerRef.current);
+       send({ t: 'drv', g, s: steerRef.current, c: 0 });
+       setShown({ g, s: steerRef.current });
+       next = Math.max(next + DRV_INTERVAL_MS, Date.now());
+       timer = setTimeout(tick, next - Date.now());
+     }
+
+     timer = setTimeout(tick, DRV_INTERVAL_MS);
      return () => {
-       clearInterval(id);
+       clearTimeout(timer);
        send({ t: 'drv', g: 0, s: 0, c: 0 });   // koniec sesji: nie polegamy tylko na failsafe
      };
    }, []);
    ```
 
-6. Gesty — drążek i każdy pedał w osobnym `GestureDetector`, dzięki czemu dwa palce działają niezależnie. `.runOnJS(true)` pozwala wołać zwykłe funkcje i `setState`:
+   **Dlaczego nie `setInterval`:** pierwsza wersja miała `setInterval(…, DRV_INTERVAL_MS)`. Na iPhonie 12 Pro przy ruchu drążka symulator pokazywał 16–18 ramek/s (bez dotyku i przy samym FWD ok. 20), także w trybie produkcyjnym (`npx expo start --no-dev --minify`). Ramki nie ginęły, tylko się spóźniały: gdy wątek JavaScript obsługuje zdarzenia dotyku i przerysowanie gałki, tyknięcie wykonuje się później (przerwy ok. 67 ms zamiast 50). Wygląda na to, że `setInterval` liczy następne tyknięcie od faktycznego wykonania poprzedniego, więc spóźnienia się sumują — gdyby trzymał stały rozkład, pojedyncze ramki by się spóźniały, ale średnia zostałaby ok. 20/s, a spadła do ok. 17/s. To wniosek z pomiarów, nie sprawdzony w kodzie React Native. Wersja wyżej liczy czas do zaplanowanej chwili, więc po spóźnionej ramce następna przychodzi szybciej i średnio jest 20/s. `Math.max(…, Date.now())` to bezpiecznik: po dłuższym zacięciu (np. 0,5 s) pętla nie wysyła serii zaległych ramek naraz, tylko jedną od razu i wraca do rytmu. Po zmianie: 19–21 ramek/s i maks. przerwa 70 ms, także przy dwóch palcach.
+
+6. Gesty — drążek i każdy pedał w osobnym `GestureDetector`, dzięki czemu dwa palce działają niezależnie. W `react-native-gesture-handler` 3 `Gesture.Pan()` jest przestarzałe, więc używamy hooka `usePanGesture` (te same callbacki i opcje). `runOnJS: true` pozwala wołać zwykłe funkcje i `setState`:
 
    ```ts
-   const stick = Gesture.Pan().runOnJS(true).minDistance(0)
-     .onBegin((e) => updateStick(e.x)).onUpdate((e) => updateStick(e.x))
-     .onFinalize(() => resetStick());
-   const fwd = Gesture.Pan().runOnJS(true).minDistance(0)
-     .onBegin(() => pressPedal('FWD')).onFinalize(() => releasePedal('FWD'));
+   const stick = usePanGesture({
+     runOnJS: true,
+     minDistance: 0,
+     onBegin: (e) => updateStick(e.x),
+     onUpdate: (e) => updateStick(e.x),
+     onFinalize: () => resetStick(),
+   });
+   const fwd = usePanGesture({
+     runOnJS: true,
+     minDistance: 0,
+     onBegin: () => pressPedal('FWD'),
+     onFinalize: () => releasePedal('FWD'),
+   });
    // <GestureDetector gesture={stick}><View style={styles.stick}>…</View></GestureDetector>
    ```
 
 7. `updateStick(x)`: `dx = x - promień` (pozycja palca w widoku drążka minus środek — nie `translationX`), potem `steerRef.current = stickToSteer(dx, promień)`. Gałkę rysuj w pozycji `dx` obciętej do ±promień (nie wychodzi poza obręcz). Ruch w pionie ignorujesz. `resetStick()` ustawia 0 i gałkę na środku.
 8. Tylko jeden pedał naraz: `pressPedal` ustawia `pedalRef` tylko, gdy jest `null`; `releasePedal` czyści go tylko, gdy to ten sam pedał.
 9. Na ekranie, bez stylowania: kółko drążka z gałką, dwa prostokąty REV i FWD, duży napis z mocą w % i skrętem (liczba −100…100).
-10. Wejście przyciskiem DRIVE z Home (B8); do tego czasu tymczasowy przycisk.
+10. Wejście przyciskiem DRIVE z Home (B8). Wyjście przyciskiem „‹ WSTECZ” (`router.back()`), bo gest cofania jest wyłączony.
 11. Na Sprint 2: przy końcu sesji aplikacja wysyła też `setLed(0)` i wyłącza tempomat, a po wejściu na ekran — stan domyślny (sekcje 3 i 7).
 
 **Gotowe, gdy:**
@@ -606,7 +624,7 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
 - [ ] obrót telefonu o 180° nie zmienia orientacji; po wyjściu ekran wraca do pionu
 - [ ] ekran nie wygasa przez 2 min; wyjście z ekranu → symulator dostaje `g=0 s=0`; aplikacja w tle → `FAILSAFE`
 
-**Plan B**, gdyby dwa `GestureDetector` nie działały jednocześnie: jeden `Gesture.Manual()` na całym dolnym pasku ekranu i rozpoznawanie palców po pozycji (`onTouchesDown`, `onTouchesUp`). Rozstrzygnijcie to w tym sprincie.
+**Plan B**, gdyby dwa `GestureDetector` nie działały jednocześnie: jeden `Gesture.Manual()` na całym dolnym pasku ekranu i rozpoznawanie palców po pozycji (`onTouchesDown`, `onTouchesUp`). Rozstrzygnięte w A7: dwa detektory działają jednocześnie, plan B niepotrzebny.
 
 ### A8 — Testy jednostkowe (może poczekać)
 
@@ -957,7 +975,7 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 | Ryzyko | Skutek | Co robicie |
 |---|---|---|
 | Firmware się spóźnia | integracja dopiero w Sprincie 3, błędy wychodzą na końcu | symulator (A2); test W3 jak najwcześniej; jeśli pod koniec Sprintu 2 auto nie jedzie z aplikacji — rozmowa całego zespołu o priorytetach |
-| Dwa palce naraz nie działają | ekran jazdy bezużyteczny | prototyp A7 w Sprincie 1; plan B z `Gesture.Manual()` opisany w A7 |
+| Dwa palce naraz nie działają | ekran jazdy bezużyteczny | rozstrzygnięte w A7: dwa `GestureDetector` działają jednocześnie, plan B niepotrzebny |
 | Serwo drga przy skręcie stopniowym (szum gestu albo akcelerometru) | koła „pływają”, auto jedzie nierówno | strefy martwe i wygładzanie GYRO w `config.ts` (sekcja 12); sprawdzić na prawdziwym serwie przy W3 albo przy pierwszej jeździe (Sprint 2) |
 | iOS nie pochyla Saira Condensed | napisy proste, inne niż makiety | test w B1 w pierwszych dniach; obejście `skewX` w jednym komponencie |
 | Adresy hotspotu inne niż `172.20.10.x` | aplikacja nie znajdzie auta | test W3; zmiana to jedna stała w firmware i jedna w `config.ts` |
@@ -968,6 +986,15 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.27 (29 XI) — A7: prototyp ekranu jazdy
+
+- **A7 gotowe:** status w tabeli zadań i lista gotowych rzeczy w „Co jest w repo”.
+- **Opis A7, punkt 5:** pętla `drv` na `setTimeout` ze stałym rozkładem zamiast `setInterval`. Pierwsza wersja z `setInterval` przy ruchu drążka dawała 16–18 ramek/s, prawdopodobnie przez sumowanie się spóźnień tyknięć; opis problemu i poprawki pod kodem. Ekran pokazuje moc i skręt (`setShown`), nie samą moc.
+- **Opis A7, punkt 6:** `usePanGesture` zamiast przestarzałego w RNGH 3 `Gesture.Pan()`.
+- **Opis A7, punkt 10:** DRIVE z Home już jest (B8); doszedł przycisk „‹ WSTECZ”.
+- **Plan B w A7 i ryzyko „Dwa palce naraz nie działają”:** rozstrzygnięte — dwa `GestureDetector` działają jednocześnie.
+- **Kryterium A3 „aplikacja w tle”:** `FAILSAFE` sprawdzony w A7.
 
 ### 1.26 (28 XI) — A6: synchronizacja po połączeniu
 
