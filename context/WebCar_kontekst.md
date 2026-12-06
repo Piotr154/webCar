@@ -1,10 +1,10 @@
 # WebCar — kontekst projektu
 
-Stan: 29 listopada 2026 · wersja dokumentu 2.46
+Stan: 6 grudnia 2026 · wersja dokumentu 2.47
 
 ## 0. Jak korzystać z tego dokumentu
 
-To jest **jedyny plik z kontekstem projektu** (podział pracy i zadania są osobno, w `context/plan_sprintu_1.md`). Opisuje sprzęt, połączenia, firmware, protokół i aplikację mobilną (tylko iOS, iPhone).
+To jest **jedyny plik z kontekstem projektu** (podział pracy i zadania są osobno: `context/plan_sprintu_1.md` — podział pracy, zasady i Sprint 1; `context/plan_sprintu_2.md` — Sprint 2). Opisuje sprzęt, połączenia, firmware, protokół i aplikację mobilną (tylko iOS, iPhone).
 
 Oznaczenia w tekście:
 
@@ -462,6 +462,10 @@ Zadania i ich opis: plan Sprintu 1 (`context/plan_sprintu_1.md`). A = Piotrek (j
 | B8 | Ekran Home (08, 08A) | B | gotowe: `src/app/index.tsx` jak makiety 08 i 08A — „HELLO <nazwa>” i `MenuButton`, kreska i WEBCAR (`Heading` 88 z ujemnym `marginVertical`, bo wiersz bez `lineHeight` jest dużo wyższy od liter), puste miejsce na rysunek auta (zwykły `View` bez tła — auto będzie bezpośrednio na tle ekranu, bez szarego kafelka i ściętego rogu z makiety 08; `flex: 1` z `maxHeight: 250` — na niższym ekranie samo się zmniejsza, żeby DRIVE się zmieścił), kafelki DRIVER / CONNECTION / STEERING / POWER LIMIT z aktywnego profilu (OFFLINE z czerwonym ✕ z 08A), DRIVE (`PrimaryButton` `large`, nieaktywny bez połączenia, prowadzi na `/drive`). Górny odstęp z `useSafeAreaInsets()`, dolny co najmniej pasek Home. Stan połączenia z `useConnection()` (A5). Wejście na `/dev`: przytrzymanie WEBCAR, tylko gdy `__DEV__` (punkt 3 z B9) |
 | B9 | Ekran `/dev` | B | gotowe: `src/app/dev.tsx` — wejście przez przytrzymanie WEBCAR na Home (tylko `__DEV__`, z B8); katalog komponentów B6 we wszystkich stanach (`SignalBars` 0–4 w obu rozmiarach, `PrimaryButton` aktywny i wyłączony, `Dialog` z kwadracikiem i bez); przyciski: Reset bazy (`resetDb()`, potem `reload()` — ekrany odświeżają się bez przeładowania aplikacji), + Dodaj profil (`TEST<n>`), Aktywuj następny (po kolei w kolejności `id`, bo `getProfiles()` stawia aktywny profil na początku), Profile z makiet (KAROL, MAJA, DEMO / EXPO, BENCH z ustawieniami z planu, aktywuje KAROL; ponowne naciśnięcie nie tworzy duplikatów). Profile z makiet są tylko danymi deweloperskimi — powstają wyłącznie po naciśnięciu przycisku |
 | B10 | Rysunek auta na Home | A (moduł B) | gotowe: `assets/images/car.png` (+ `@2x`, `@3x`, PNG z przezroczystym tłem, przycięte do samego auta) jako `Image` (`width: '80%'`, `aspectRatio` z pliku, `flexShrink: 1`, `resizeMode="contain"`) w `View` z miejscem na auto na Home, bezpośrednio na tle ekranu. Odstęp pod autem to połowa odstępu nad nim (`marginTop: 36` = 2 × 18 nad kafelkami, wolne miejsce dzielone 2:1 przez dwa puste `View`), a WEBCAR jest bliżej górnego wiersza (`paddingTop` 16 zamiast 34) — obie zmiany względem makiety 08. Opakowanie jest potrzebne, bo `Image` z `require` dostaje szerokość z pliku i nie rozciąga się na szerokość rodzica |
+
+### Stan prac aplikacji — Sprint 2
+
+Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`, szkic do uzgodnienia na planowaniu). Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A9–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Żadne zadanie nie jest jeszcze zaczęte.
 
 ## 9. Protokół
 
