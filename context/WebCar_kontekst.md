@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 6 grudnia 2026 · wersja dokumentu 2.47
+Stan: 11 grudnia 2026 · wersja dokumentu 2.48
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -465,7 +465,7 @@ Zadania i ich opis: plan Sprintu 1 (`context/plan_sprintu_1.md`). A = Piotrek (j
 
 ### Stan prac aplikacji — Sprint 2
 
-Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`, szkic do uzgodnienia na planowaniu). Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A9–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Żadne zadanie nie jest jeszcze zaczęte.
+Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`), tablica GitHub Projects „WebCar — Sprint 2”. Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A10–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Żadne zadanie nie jest jeszcze zaczęte.
 
 ## 9. Protokół
 
@@ -523,7 +523,7 @@ Makiety to jeden statyczny plik HTML ze wszystkimi ekranami. Każdy stan ekranu 
 - **Wymiary trzeba przeskalować, a nie kopiować w punktach.** Ekran poziomy w makiecie ma 812×440, a iPhone 12–14 w poziomie ma 844×390 punktów (iPhone 15 ok. 852×393) — makieta jest o ok. 50 punktów wyższa niż prawdziwy ekran, więc po skopiowaniu wymiarów drążek i pedały wyszłyby poza ekran. Ekran pionowy w makiecie ma 372×844, iPhone 12–14 ma 390×844. Układ dopasowujemy do rzeczywistego rozmiaru ekranu, zachowując rozmieszczenie i proporcje elementów.
 - **Obszar bezpieczny (safe area).** Makiety nie uwzględniają wycięcia ekranu (notch / Dynamic Island) ani paska stanu. W poziomie wycięcie zasłania kilkadziesiąt punktów z boku, w pionie górne elementy (np. „HELLO KAROL”) trafiłyby pod pasek stanu. Aplikacja używa `react-native-safe-area-context` (`SafeAreaView` / `useSafeAreaInsets`).
 - **Czcionki:** Saira Condensed (700, kursywa) — nagłówki, wartości i przyciski; JetBrains Mono (500/700, wielkie litery) — etykiety i dane. Obie z Google Fonts (licencja OFL), dołączone do aplikacji. Saira Condensed nie ma wersji kursywnej — przeglądarka tylko pochyla zwykłą. Sprawdzone na iPhonie: iOS w React Native jej nie pochyla (`fontStyle: 'italic'` nic nie zmienia), więc nagłówki pochyla `transform: [{ skewX: '-10deg' }]` w komponencie `Heading` (`src/components/Typography.tsx`). **`Heading` bez `lineHeight`:** makiety mają `font: … 34px/1`, ale przy `lineHeight` równym rozmiarowi czcionki iOS ucina górę i dół liter Saira Condensed (sprawdzone na iPhonie w B6) — odstępy ustawiamy marginesami.
-- **Zaślepki:** pasiasty prostokąt „camera frame” to miejsce na strumień MJPEG z kamery (sekcja 8), a rysunek auta na ekranie głównym zostanie zastąpiony właściwym obrazkiem — bez tła i ramki, bezpośrednio na tle ekranu (odstępstwo od makiety 08). Grafika: `assets/images/car.png` (+ `@2x`, `@3x`), PNG z przezroczystym tłem (zadanie B10).
+- **Zaślepki:** pasiasty prostokąt „camera frame” to miejsce na strumień MJPEG z kamery (sekcja 8), a rysunek auta na ekranie głównym jest zastąpiony właściwym obrazkiem — bez tła i ramki, bezpośrednio na tle ekranu (odstępstwo od makiety 08). Grafika: `assets/images/car.png` (+ `@2x`, `@3x`), PNG z przezroczystym tłem (zadanie B10).
 
 ### Jazda — orientacja pozioma
 
