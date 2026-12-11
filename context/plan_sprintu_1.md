@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 30 listopada 2026 · wersja dokumentu 1.31 · zgodna z kontekstem v2.46 i makietami z 3 XI (lista zmian na końcu)
+Stan: 11 grudnia 2026 · wersja dokumentu 1.32 · zgodna z kontekstem v2.48 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -25,6 +25,7 @@ Projekt aplikacji istnieje (Expo SDK 58): gotowe są ekrany Home z rysunkiem aut
 | `context/WebCar_kontekst.md` | sprzęt, łączność (sekcja 3), zachowanie funkcji (4, 7), stack i stan prac (8), protokół (9), ekrany (11), stałe (12) | główne źródło — zadania niżej odwołują się do jego sekcji |
 | `context/WebCar_-_all_screens.html` | makiety 25 stanów ekranów (01–19, w tym 05A) | kolory, czcionki, teksty, układ; przy różnicy wygrywa opis z kontekstu |
 | `context/plan_sprintu_1.md` | ten plik: podział pracy, harmonogram, zadania Sprintu 1 | każde zadanie to jedno issue na GitHubie z tym samym ID |
+| `context/plan_sprintu_2.md` | zadania Sprintu 2 (zasady i kontrakt jak tutaj) | jak wyżej, tablica „WebCar — Sprint 2” |
 | `README.md` | uruchomienie projektu, komendy, struktura, decyzje (np. kursywa przez `skewX`) | pierwsze kroki po `git clone` |
 
 Poza repo zostają materiały zespołu nieistotne dla aplikacji: stary plan sprzętowy z lipca (`WebCar_plan_pracy.pdf`, nieaktualna mapa pinów — obowiązuje kontekst), schemat, PCB/Gerber i kosztorys.
@@ -68,13 +69,13 @@ W tej aplikacji nie ma serwera. „Backend” to warstwa logiki w telefonie: Web
 |---|---|---|
 | Łączność: WebSocket, ping | A → B: status i kreski łącza | Motyw, czcionki, komponenty |
 | Wskaźnik jakości łącza, synchronizacja | B → A: aktywny profil (cfg) | Nawigacja, Home, Menu |
-| Symulator auta (Node) | A → B: `send()`, `setLed()`, sync | SQLite: profile i sesje |
+| Symulator auta (Node) | A → B: `send()`, `onTelemetry()`, `setLed()`, sync | SQLite: profile i sesje |
 | Ekran jazdy 01–07 | A → B: zapisane sesje jazdy | Profile, Drive settings (autozapis) |
 | Sesje i statystyki | | Light & sound, Radio, Telemetry |
 
 Moduł A rozmawia z autem (ESP32 + kamera Xiao; firmware: Wojtas i Wojtek) przez WebSocket i wideo MJPEG.
 
-Tylko A rozmawia z autem. B korzysta z łączności przez `useConnection()`, `send()` oraz dwie funkcje synchronizacji (`syncActiveProfile()`, `setLed()`), a A czyta profile przez `getActiveProfile()`.
+Tylko A rozmawia z autem. B korzysta z łączności przez `useConnection()`, `send()`, `onTelemetry()` oraz dwie funkcje synchronizacji (`syncActiveProfile()`, `setLed()`), a A czyta profile przez `getActiveProfile()`.
 
 ## Harmonogram: 6 tygodni
 
@@ -86,7 +87,7 @@ Tylko A rozmawia z autem. B korzysta z łączności przez `useConnection()`, `se
 | **B** (Jagoda) | Motyw, czcionki, menu; SQLite + profil DRIVER; Home (08, 08A) | Profile (10–11B); Drive settings (13); Light & sound, Radio | Telemetry (15–17); safe area, dopracowanie; zrzuty ekranów do pracy | |
 | **Razem** (+ Wojtas i Wojtek) | Protokół v1; demo | Test hotspot + ESP32 (W3, przeniesiony ze Sprintu 1); jazda z apki (koła w powietrzu); demo | Testy na aucie, poprawki; koniec funkcji; nagranie demo | |
 
-Kolejność jest celowa: najbardziej ryzykowne rzeczy (łączność, multi-touch, jazda) idą najwcześniej, a ekrany formularzowe później. Sprint 1 jest rozpisany niżej; Sprinty 2 i 3 rozpiszecie na planowaniu (W4).
+Kolejność jest celowa: najbardziej ryzykowne rzeczy (łączność, multi-touch, jazda) idą najwcześniej, a ekrany formularzowe później. Sprint 1 jest rozpisany niżej, Sprint 2 — w `context/plan_sprintu_2.md`; Sprint 3 rozpiszecie na koniec Sprintu 2 (W6).
 
 ## Zasady pracy
 
@@ -94,7 +95,7 @@ Gałąź `main` zawsze działa na iPhonie.
 
 - **Repo:** `Piotr154/webCar` na GitHubie. Praca na gałęziach `a/A3-connection`, `b/B4-sqlite` (osoba + ID zadania). Pull request → merge.
 - **Commity i PR po polsku.** Opis commita i tytuł PR: `ID: co zmienia`, np. `A2: symulator auta`. Zmiany samej dokumentacji: `Kontekst v2.22, plan 1.5: co zmienia`. W opisie PR krótko, co się zmienia, i linijka `Closes #10` z numerem issue zadania — GitHub zamknie je po merge'u. Numer issue to nie ID zadania (A2 = #10), sprawdź go na tablicy.
-- **Tablica:** GitHub Projects z kolumnami Do zrobienia / W toku / Gotowe. Każde zadanie z tego dokumentu to jedno issue z tym samym ID.
+- **Tablica:** osobna tablica GitHub Projects na każdy sprint („WebCar — Sprint 1”, „WebCar — Sprint 2”) z kolumnami Todo / In Progress / Done. Każde zadanie z planu sprintu to jedno issue z tym samym ID i etykietą sprintu (`sprint-1`, `sprint-2`).
 - **Kod:** TypeScript bez przesady — wystarczą typy protokołu i profilu. Nazwy w kodzie po angielsku, formatowanie Prettier. Wszystkie stałe aplikacji z sekcji 12 kontekstu w jednym pliku `src/config.ts`.
 - **Kontrakt:** pliki `src/connection/protocol.ts`, `src/connection/connection.ts`, `src/connection/sync.ts`, `src/db/profiles.ts` i oba konteksty zmienia tylko właściciel.
 - **Zmiana protokołu:** aktualizacja sekcji 9 kontekstu, podbicie wersji `fw` i wiadomość do Wojtasa i Wojtka.
@@ -167,7 +168,7 @@ export function setLed(on: 0 | 1): void;              // stan taśmy; ponawiany 
 // src/state/ConnectionContext.tsx — A
 useConnection(): { status: ConnStatus; bars: 0 | 1 | 2 | 3 | 4 }
 // pingMs, telemetry, send, retryNow dojdą w zadaniach, które ich użyją (Sprint 2–3);
-// send i retryNow można też importować wprost z connection.ts
+// send, retryNow i onTelemetry można też importować wprost z connection.ts
 
 // src/db/profiles.ts — właściciel B
 export type Profile = { id: number; name: string; steering: 'STICK' | 'GYRO'; camera: boolean;
@@ -207,7 +208,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 | B9 | Ekran `/dev` — katalog komponentów | B | B6 | Może poczekać | Gotowe |
 | B10 | Rysunek auta na Home | A (moduł B, uzgodnione z Jagodą) | B8 | Może poczekać | Gotowe |
 | W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja | A+B | A3, firmware | Musi | Przeniesione do Sprintu 2 |
-| W4 | Demo, plan Sprintu 2 | A+B | wszystkie | Musi | W toku |
+| W4 | Demo, plan Sprintu 2 | A+B | wszystkie | Musi | Gotowe |
 
 ## Sprint 1 — zadania wspólne
 
@@ -308,7 +309,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 
 **A + B · koniec Sprintu 1**
 
-**Demo zaliczone (30 XI):** wszystkie 6 punktów scenariusza przeszły na iPhonie z symulatorem, nic nie przechodzi do Sprintu 2. Został krok 2.
+**Demo zaliczone (30 XI):** wszystkie 6 punktów scenariusza przeszły na iPhonie z symulatorem, nic nie przechodzi do Sprintu 2. **Gotowe (11 XII):** zadania Sprintu 2 są na tablicy „WebCar — Sprint 2” z właścicielami.
 
 1. Odegrajcie scenariusz demo z sekcji Sprint 1, punkt po punkcie. Co nie działa, przechodzi do Sprintu 2.
 2. Rozpiszcie zadania Sprintu 2 w tym samym formacie co tutaj (cele w harmonogramie).
@@ -989,6 +990,13 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.32 (11 XII) — Sprint 2 rozpisany
+
+- **W4 gotowe:** zadania Sprintu 2 są na tablicy „WebCar — Sprint 2” z właścicielami, issue #8 zamknięte.
+- **Kontrakt:** komentarz przy `useConnection()` wymienia też `onTelemetry` wśród funkcji, które B importuje wprost z `connection.ts` (zamiast zadania A9, skreślonego w planie Sprintu 2 w wersji 2.1). To samo w tabeli modułów i w zdaniu „B korzysta z łączności przez…”.
+- **Tablica:** osobna na każdy sprint, kolumny Todo / In Progress / Done, etykiety `sprint-1` / `sprint-2` (zasady pracy).
+- **Odsyłacze do planu Sprintu 2:** tabela plików w repo, harmonogram (Sprint 3 rozpisuje W6), W4.
 
 ### 1.31 (30 XI) — demo Sprintu 1 zaliczone
 
