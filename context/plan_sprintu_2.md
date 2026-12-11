@@ -1,0 +1,314 @@
+# WebCar — aplikacja mobilna: plan Sprintu 2
+
+Stan: 6 grudnia 2026 · wersja dokumentu 2.0 (szkic do uzgodnienia na planowaniu) · zgodna z kontekstem v2.47 i planem Sprintu 1 w wersji 1.31
+
+## W skrócie
+
+Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B są takie same jak w Sprincie 1 (`context/plan_sprintu_1.md`). Ten plik opisuje tylko zadania Sprintu 2. Numeracja zadań ciągnie się dalej: A9…, B11…, W5…
+
+- **A — Jazda i łączność (Piotrek):** pełny ekran jazdy STICK (01–03, 06, 07).
+- **B — Profile i ustawienia (Jagoda):** profile (10–11B), Drive settings (13), Light & sound (14, 19), Radio (18, 18A).
+- **Razem (+ Wojtas i Wojtek):** test hotspot + ESP32 (W3, przeniesiony ze Sprintu 1), pierwsza jazda z aplikacji z kołami w powietrzu, demo.
+
+**Cel Sprintu 2:** auto jedzie sterowane z aplikacji (koła w powietrzu). Ekran jazdy STICK ma wszystkie funkcje z makiet 01–03, 06 i 07. Profile i trzy ekrany ustawień działają z autozapisem, a każda zmiana od razu trafia do auta.
+
+**Gdy brakuje czasu,** przesuwacie zadania oznaczone „Może poczekać”. Zawór bezpieczeństwa z planu Sprintu 1: jeśli po Sprincie 2 ktoś jest w tyle, ekran Telemetry (15–17) przechodzi do drugiej osoby.
+
+## Sprint 2: pełna jazda i ustawienia
+
+**Demo — scenariusz do odegrania na iPhonie (z symulatorem; punkty 7–8 na prawdziwym aucie):**
+
+1. Menu → Driver profiles → + NEW PROFILE → nazwa `MAJA` → CREATE. Próba utworzenia `maja` drugi raz: CREATE nieaktywny.
+2. Zaznaczenie MAJA → USE THIS PROFILE → karta MAJA ma ACTIVE, symulator wypisuje `cfg` profilu MAJA. Edycja nazwy ołówkiem, usunięcie innego profilu przez okno potwierdzenia.
+3. Drive settings: zmiana POWER LIMIT i BLINKERS → symulator od razu wypisuje `cfg`, Home pokazuje nowy limit.
+4. Light & sound: po wejściu symulator wypisuje `act led` z `on: 1`, po wyjściu z `on: 0`. Zmiana koloru i jasności → `cfg`. TEST HORN z symulatorem → `act horn`; bez symulatora → okienko NO CONNECTION.
+5. Radio: wybór stacji → `act radio`, NOW PLAYING i korektor pokazują grającą stację; OFF → NOW PLAYING „—”.
+6. DRIVE → ekran jazdy wygląda jak 01/01A. CRUISE (02), E-STOP z zwolnieniem przytrzymaniem (03), HORN, LED, menu w trakcie jazdy (07) i BACK TO DRIVING, pauza symulatora → CONNECTION LOST (06) z RETRY i QUIT.
+7. Prawdziwe ESP32 w hotspocie: Home ONLINE, reset ESP32 → OFFLINE i samo ONLINE (W3).
+8. Jazda z aplikacji z kołami w powietrzu: FWD/REV kręcą kołami, serwo skręca stopniowo z drążkiem, failsafe po zamknięciu aplikacji (W5).
+
+**Zadania Sprintu 2** — szczegóły każdego zadania w kolejnych sekcjach.
+
+| ID | Zadanie | Kto | Zależy od | Priorytet | Status |
+|---|---|---|---|---|---|
+| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | Do zrobienia |
+| A9 | Telemetria i `send` dla modułu B | A | A5 | Musi (na start) | Do zrobienia |
+| A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | Do zrobienia |
+| A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | Do zrobienia |
+| A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | Do zrobienia |
+| A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | Do zrobienia |
+| A14 | CONNECTION LOST (06) | A | A10 | Musi | Do zrobienia |
+| B11 | Komponenty ustawień | B | B6 | Musi (na start) | Do zrobienia |
+| B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | Do zrobienia |
+| B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | Do zrobienia |
+| B14 | Ekran Drive settings (13) | B | B11 | Musi | Do zrobienia |
+| B15 | Ekran Light & sound (14, 19) | B | B11, A9 | Musi | Do zrobienia |
+| B16 | Ekran Radio (18, 18A) | B | B11, A9 | Musi | Do zrobienia |
+| B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | Do zrobienia |
+| W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware `drv` | Musi | Do zrobienia |
+| W6 | Demo Sprintu 2, plan Sprintu 3 | A+B | wszystkie | Musi | Do zrobienia |
+
+**Kolejność.** A9 i B11 idą pierwsze, bo blokują resztę: bez A9 nie da się zrobić B15 i B16, bez B11 żadnego ekranu ustawień. B potem: B12 → B13 → B14 → B15 → B16.
+
+## Do ustalenia na planowaniu
+
+1. **A9 czy import wprost?** Kontekst `useConnection()` daje dziś tylko `status` i `bars`. Kontrakt pozwala importować `send()` i `onTelemetry()` wprost z `connection.ts` — jeśli tak zostaje, A9 można skreślić, a B15 i B16 zależą tylko od B11.
+2. **Kiedy płytka i firmware `drv`?** W3 i W5 zależą od Wojtasa i Wojtka. Jeśli pod koniec Sprintu 2 auto nie jedzie z aplikacji — rozmowa całego zespołu o priorytetach (ryzyka w planie Sprintu 1).
+3. **Właściciele** — przypisanie A/B jak w Sprincie 1; potwierdźcie i dodajcie issues z etykietą `sprint-2`.
+
+## Sprint 2 — zadania wspólne
+
+### W3 — Test na sprzęcie: hotspot + ESP32 + aplikacja
+
+**A + B + Wojtas albo Wojtek · gdy płytka główna i firmware mają serwer WebSocket**
+
+Kroki i kryteria bez zmian — w planie Sprintu 1 (sekcja W3). Issue #7.
+
+### W5 — Pierwsza jazda z aplikacji (koła w powietrzu)
+
+**A + B + Wojtas albo Wojtek · zależy od: W3, A10–A12, firmware `drv`**
+
+**Po co:** jazda z aplikacji na aucie ma twardy termin — koniec Sprintu 2. To pierwszy test napędu i serwa sterowanych przez aplikację.
+
+**Warunek:** firmware obsługuje `drv` (PWM ESC i serwa, `1500 + s × 2,5` µs obcięte do 1250…1750) i failsafe 300 ms. Regulator w trybie Fwd/Rev i skalibrowany (sekcja 4 kontekstu).
+
+1. Auto na podstawce, koła w powietrzu. Profil z limitem mocy 30 % (domyślny).
+2. DRIVE → FWD i REV: koła kręcą się w odpowiednią stronę, moc rośnie i spada stopniowo jak w symulatorze.
+3. Drążek: serwo skręca proporcjonalnie do wychylenia, bez drgań w środku. Kierunkowskazy włączają się przy wyraźnym skręcie i gasną przy powrocie (jeśli firmware je ma).
+4. E-STOP: koła stają, pedały nie działają. Zwolnienie przytrzymaniem.
+5. Failsafe: zamknięcie aplikacji albo wyłączenie hotspotu w trakcie jazdy → koła stają i prostują się w ok. 300 ms.
+6. Zapiszcie w sekcji 12 kontekstu, czy strefa martwa drążka i tempo pedałów wymagają zmiany.
+
+**Gotowe, gdy:**
+
+- [ ] auto reaguje na pedały, drążek i E-STOP zgodnie z sekcją 4 kontekstu
+- [ ] failsafe zatrzymuje koła po utracie połączenia
+- [ ] uwagi do stałych są w sekcji 12, lista problemów trafiła do Wojtasa i Wojtka
+
+### W6 — Demo Sprintu 2, plan Sprintu 3
+
+**A + B · koniec Sprintu 2**
+
+1. Odegrajcie scenariusz demo z sekcji Sprint 2, punkt po punkcie. Co nie działa, przechodzi do Sprintu 3.
+2. Rozpiszcie zadania Sprintu 3 w tym samym formacie (cele w harmonogramie planu Sprintu 1: GYRO, kamera, sesje i statystyki, tempomat z auto-stopem, Telemetry, dopracowanie).
+
+**Gotowe, gdy:**
+
+- [ ] demo odegrane, wyniki zapisane w planie
+- [ ] zadania Sprintu 3 są na tablicy z właścicielami
+
+## Sprint 2 — zadania Osoby A (jazda i łączność)
+
+Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkcji: sekcje 3, 4 i 7 kontekstu, wygląd: makiety 01–07, skalowanie w poziomie: sekcja 11.
+
+### A9 — Telemetria i `send` dla modułu B
+
+**A · zależy od: A5 · na start sprintu**
+
+1. Udostępnij modułowi B ostatnią telemetrię (przynajmniej `r` — grająca stacja radia) i `send()`. Albo przez `useConnection()`, albo potwierdź, że B importuje `send()` i `onTelemetry()` wprost z `connection.ts` (patrz „Do ustalenia”).
+2. Zaktualizuj kontrakt w planie Sprintu 1 i sekcję 8 kontekstu.
+
+**Gotowe, gdy:**
+
+- [ ] B ma udokumentowany sposób, żeby wysłać `act horn` i czytać `r`
+
+### A10 — Ekran jazdy STICK — wygląd (01, 01A)
+
+**A · zależy od: A7, B6**
+
+- Wygląd z makiet 01 i 01A na prototypie z A7, skalowany do szerokości iPhone'a w poziomie (sekcja 11).
+- Imię kierowcy (`activeProfile.name`) i czas sesji; kafelek jakości łącza: `SignalBars` + ping w ms, kolor z `pingColor(bars)` (4 i 3 kreski: biały, 2: żółty, 1: czerwony).
+- Wskaźnik POWER pokazuje dokładnie wysyłaną moc, bez znaku przy jeździe wstecz; podświetlony pedał REV przy mocy ujemnej.
+- Miejsce na kamerę z napisem CAMERA OFF (sama kamera — Sprint 3).
+
+**Gotowe, gdy:**
+
+- [ ] ekran zgodny z 01 i 01A (zrzuty w PR)
+- [ ] dalej 20 ramek `drv` na sekundę przy dwóch palcach
+
+### A11 — CRUISE i E-STOP (02, 03)
+
+**A · zależy od: A10**
+
+- CRUISE wg sekcji 4: tylko przy mocy > 0, wyłącza się przy FWD, REV, E-STOP, menu, auto-stopie i utracie połączenia.
+- E-STOP: włączenie jednym dotknięciem, zwolnienie przytrzymaniem ok. 1 s, stan z telemetrii `es` (subskrypcja `onTelemetry` wprost, nie przez kontekst). Skręt, HORN i LED działają dalej.
+
+**Gotowe, gdy:**
+
+- [ ] stany 02 i 03 zgodne z makietami
+- [ ] po zerwaniu połączenia klawiszem `k` w symulatorze i ponownym połączeniu przycisk E-STOP ma stan z `es`
+
+### A12 — HORN, LED, początek i koniec sesji
+
+**A · zależy od: A10**
+
+- HORN → `act horn`; LED → `setLed()`.
+- Po wejściu na ekran stan domyślny (moc 0, koła prosto, CRUISE i E-STOP wyłączone, LED wyłączone) wysłany do auta.
+- Koniec sesji (wyjście przez menu): `drv` z mocą 0 i skrętem 0, wyłączony tempomat, `setLed(0)`, dopiero potem koniec ramek. QUIT w CONNECTION LOST niczego nie wysyła.
+
+**Gotowe, gdy:**
+
+- [ ] symulator pokazuje `act horn`, `act led` (`on: 1` i `on: 0`), a przy wyjściu ramki `drv` przestają przychodzić po ostatniej z zerami
+
+### A13 — Menu w trakcie jazdy (07)
+
+**A · zależy od: A10, B7**
+
+- Menu nałożone na ekran jazdy z `MENU_ITEMS` (B7) i przyciskiem BACK TO DRIVING.
+- Otwarcie: moc 0 natychmiast, koła prosto, tempomat wyłączony; E-STOP i LED bez zmian; ramki `drv` z zerami lecą dalej (sesja trwa).
+- Wybór innego ekranu kończy sesję jak w A12.
+
+**Gotowe, gdy:**
+
+- [ ] stan 07 zgodny z makietą; po BACK TO DRIVING moc 0 i działający drążek
+
+### A14 — CONNECTION LOST (06)
+
+**A · zależy od: A10**
+
+- Po ok. 2 s bez telemetrii `Dialog` CONNECTION LOST z RETRY (`retryNow()`) i QUIT (koniec sesji, Home). Ekran pod spodem zastyga, kafelek łącza czerwony, „— MS”, kreski zgaszone. Okienko przykrywa też otwarte menu.
+- Po odzyskaniu połączenia: moc 0, E-STOP i LED jak przed utratą, sesja trwa.
+
+**Gotowe, gdy:**
+
+- [ ] klawisz `p` w symulatorze pokazuje i chowa okienko zgodnie z opisem
+- [ ] stan 06 zgodny z makietą
+
+## Sprint 2 — zadania Osoby B (profile i ustawienia)
+
+Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
+
+- **Autozapis, bez SAVE.** Każda zmiana idzie przez `update(activeProfile.id, changes)` z `useProfiles()` — zapisuje w SQLite i woła `syncActiveProfile()`, więc auto dostaje `cfg` od razu, gdy jest połączenie.
+- **Suwaki** zapisują po puszczeniu palca, nie przy każdym ruchu.
+- **Bez połączenia** zmiana też się zapisuje, bez żadnego okienka (wyjątek: TEST HORN → 19).
+- Ekrany składają się z komponentów B6 i B11, kolory i czcionki tylko z `theme.ts` i `Typography`.
+
+### B11 — Komponenty ustawień
+
+**B · zależy od: B6 · na start sprintu**
+
+**Po co:** ekrany 10–18 powtarzają te same klocki. Zrobione raz i pokazane na `/dev` — ekrany B12–B16 tylko je składają.
+
+| Komponent | Gdzie |
+|---|---|
+| `SegmentedSlider({ value, min, max, step, onChangeEnd })` — suwak segmentowy z wartością | 13 (POWER LIMIT, AUTO-STOP), 14 (jasność, VOLUME), 18 (VOLUME) |
+| `Toggle({ options, value, onChange })` — przełącznik dwóch wartości (OFF/ON, STICK/GYRO) | 13 |
+| `ListRow({ label, selected, onPress, right })` — wiersz listy z zaznaczeniem | 14 (dźwięki klaksonu), 18 (stacje) |
+| `ColorPicker({ colors, value, onChange })` — 7 próbników z `underglowColors` | 14 |
+| `FormDialog({ visible, title, onClose, children })` — okno formularza: czarne tło, ramka 1,5, żółta pochylona kreska, ✕, ścięty róg 18 (`CutCornerView`) | 11, 11A |
+
+**Wskazówki:**
+
+- Suwak: wartość w trakcie przesuwania trzymaj w stanie lokalnym, a `onChangeEnd` wołaj dopiero po puszczeniu palca (sekcja 7).
+- `FormDialog` na bazie `Modal` jak `Dialog` z B6; pole tekstowe w środku ma `maxLength={MAX_NAME_LENGTH}`.
+- Kafelek statystyki (15) zostaje na Sprint 3 razem z ekranem Telemetry.
+
+**Gotowe, gdy:**
+
+- [ ] każdy komponent jest na `/dev` we wszystkich stanach, obok zrzutu z makiety
+- [ ] suwak oddaje wartość dopiero po puszczeniu palca
+- [ ] komponenty używają tylko `theme.ts` i `Typography`
+
+### B12 — Ekran Driver profiles (10, 10A)
+
+**B · zależy od: B5, B11**
+
+1. `src/app/profiles.tsx`: `ScreenHeader` DRIVER PROFILES, lista kart z `profiles` z `useProfiles()`.
+2. Karta: kwadracik w kolorze `ledColor` przed nazwą; ołówek (edycja nazwy, B13) i kosz (usuwanie, B13). Karta aktywnego profilu ma dodatkowo LIMIT, HORN i znacznik ACTIVE i nie ma kosza.
+3. Dotknięcie karty ją zaznacza (10A). Na dole „USE THIS PROFILE” → `activate(id)`; przycisk nie pojawia się, gdy zaznaczony jest profil już aktywny. Bez zaznaczenia na dole „+ NEW PROFILE”.
+4. Lista przewija się, gdy profili jest więcej niż mieści ekran.
+
+**Gotowe, gdy:**
+
+- [ ] stany 10 i 10A zgodne z makietami (profile z makiet z `/dev`)
+- [ ] po USE THIS PROFILE karta ma ACTIVE, Home pokazuje nowy profil, symulator wypisuje `cfg`
+- [ ] aktywny profil nie ma kosza
+
+### B13 — Okna profili (11, 11A, 11B)
+
+**B · zależy od: B12**
+
+1. **11 New profile:** `FormDialog` z pustym polem nazwy i CREATE → `create(name)`. Nowy profil dostaje wartości domyślne (robi to już `createProfile`).
+2. **11A Edit profile:** to samo okno z wypełnioną nazwą i SAVE → `rename(id, name)`. Zmienia tylko nazwę.
+3. CREATE / SAVE są nieaktywne, gdy `isNameValid(name, profiles, excludeId)` zwraca `false` — bez dodatkowego komunikatu. Przy edycji `excludeId` = id edytowanego profilu, więc własną nazwę można zostawić.
+4. **11B Delete profile:** `Dialog` „DELETE <NAZWA>'S PROFILE?” z CANCEL (outline) i DELETE (danger) → `remove(id)`.
+
+**Gotowe, gdy:**
+
+- [ ] spacje na początku i końcu nazwy są obcinane, nie da się wpisać więcej niż 12 znaków
+- [ ] duplikat (także `maja` przy istniejącym `MAJA`) blokuje CREATE / SAVE
+- [ ] stany 11, 11A i 11B zgodne z makietami
+
+### B14 — Ekran Drive settings (13)
+
+**B · zależy od: B11**
+
+1. `src/app/drive-settings.tsx`: STEERING MODE (`Toggle` STICK / GYRO), POWER LIMIT (suwak 0–100 %), AUTO-STOP (suwak 0–100 cm, z dopiskiem, że działa tylko przy tempomacie), BLINKERS (`Toggle` OFF / ON), CAMERA (`Toggle` OFF / ON).
+2. Każda zmiana → `update(activeProfile.id, { … })`. Bez SAVE.
+
+**Gotowe, gdy:**
+
+- [ ] stan 13 zgodny z makietą
+- [ ] zmiana od razu widoczna na Home (STEERING, POWER LIMIT) i w symulatorze (`cfg`)
+- [ ] bez symulatora zmiana się zapisuje, a po jego włączeniu auto dostaje aktualne ustawienia
+
+### B15 — Ekran Light & sound (14, 19)
+
+**B · zależy od: B11, A9**
+
+1. `src/app/light-sound.tsx`: UNDERGLOW — `ColorPicker` i suwak jasności; HORN — lista 6 dźwięków (01 BEEP … 06 SIREN, `ListRow`); VOLUME (suwak 0–30); na dole `PrimaryButton` TEST HORN z ikoną głośnika.
+2. Podgląd podświetlenia: po wejściu na ekran `setLed(1)`, po wyjściu `setLed(0)`. Użyj `useFocusEffect` z expo-router — ekran pod menu zostaje zamontowany, więc samo `useEffect` nie wyłapie wyjścia.
+3. Wybór dźwięku zapisuje się od razu (`update`), więc TEST HORN wysyła samo `{ t: 'act', a: 'horn' }` przez `send()`.
+4. Gdy `send()` zwróci `false` (brak połączenia) → `Dialog` NO CONNECTION z kwadracikiem i CLOSE (19).
+
+**Gotowe, gdy:**
+
+- [ ] stany 14 i 19 zgodne z makietami
+- [ ] symulator: `act led` z `on: 1` po wejściu, z `on: 0` po wyjściu (także przez menu)
+- [ ] TEST HORN → `act horn` w symulatorze; bez symulatora → okienko 19
+- [ ] VOLUME pokazuje tę samą wartość co na ekranie Radio
+
+### B16 — Ekran Radio (18, 18A)
+
+**B · zależy od: B11, A9**
+
+1. `src/app/radio.tsx`: NOW PLAYING, VOLUME (suwak 0–30, to samo pole `volume` co na 14), lista: OFF i 5 stacji (`ListRow`).
+2. Dotknięcie wiersza → `update(activeProfile.id, { radio: n })` (0 = OFF). `syncActiveProfile()` wysyła wtedy `act radio`. Bez połączenia tylko zapis, bez komunikatu.
+3. NOW PLAYING i ikonka korektora przy stacji, która **faktycznie gra** — z `r` w telemetrii, nie z zaznaczenia. Przy `r` = 0 albo bez połączenia NOW PLAYING „—” (18A).
+
+**Gotowe, gdy:**
+
+- [ ] stany 18 i 18A zgodne z makietami
+- [ ] wybór stacji → `act radio` w symulatorze, NOW PLAYING się zmienia
+- [ ] klawisz `r` w symulatorze zmienia NOW PLAYING i korektor bez dotykania telefonu
+
+### B17 — Testy jednostkowe reguł nazwy profilu (może poczekać)
+
+**B · zależy od: B13**
+
+1. `src/db/profiles.test.ts` (Jest, jak w A8 — `npm test`) dla `normalizeName` i `isNameValid`.
+2. Przypadki: pusta nazwa, same spacje, 12 i 13 znaków, spacje na brzegach, duplikat innej wielkości liter, własna nazwa przy edycji (`excludeId`).
+
+**Gotowe, gdy:**
+
+- [ ] `npm test` przechodzi, wszystkie przypadki z punktu 2 są pokryte
+
+## Czego potrzebujecie od Wojtasa i Wojtka w Sprincie 2
+
+Z tabeli w planie Sprintu 1, wiersze „2”:
+
+| Co firmware ma umieć | Do czego w aplikacji |
+|---|---|
+| ESP32 w hotspocie, stały IP `172.20.10.13`, `WiFi.setSleep(false)`, `/ws`: `hello`, `tel`, `pong` | W3 |
+| `drv`: PWM ESC i serwa, failsafe 300 ms | W5 |
+| E-STOP z zatrzaskiem i `es`; `act led`, zamykanie połączenia po 2 s ciszy i gaszenie taśmy; `cfg`: `limit`, `blk`; kierunkowskazy, światła automatyczne | A11, A12, B14 na aucie |
+| DFPlayer: `act horn`, `act radio`, `r` w telemetrii; `cfg`: `vol`, `horn`, `led`, `bri`; zapis do NVS z opóźnieniem | B15, B16 na aucie |
+
+Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
+
+## Zmiany w tej wersji
+
+### 2.0 (6 XII) — szkic planu Sprintu 2
+
+- **Kontekst v2.47:** sekcja 0 i README odsyłają też do planu Sprintu 2; w sekcji 8 nowa podsekcja „Stan prac aplikacji — Sprint 2”.
+- Pierwsza wersja: cel, scenariusz demo, tabela zadań W3, W5, W6, A9–A14, B11–B17, kryteria „Gotowe, gdy”. Do potwierdzenia na planowaniu (sekcja „Do ustalenia”).
