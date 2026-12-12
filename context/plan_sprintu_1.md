@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 11 grudnia 2026 · wersja dokumentu 1.32 · zgodna z kontekstem v2.48 i makietami z 3 XI (lista zmian na końcu)
+Stan: 12 grudnia 2026 · wersja dokumentu 1.33 · zgodna z kontekstem v2.51 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -836,7 +836,7 @@ Lista nie obejmuje rzadkich odcieni z makiet (np. `#7d8085` — MIN/MAX w statys
    - `createProfile(name)` → nowe id z polami domyślnymi; `renameProfile(id, name)` — edycja profilu zmienia tylko nazwę (sekcja 7);
    - `updateProfile(id, changes)` — dla ekranów ustawień w Sprincie 2 (autozapis);
    - `deleteProfile(id)` — rzuca błąd dla aktywnego profilu, więc zawsze zostaje co najmniej jeden;
-   - `normalizeName(raw)` = `raw.trim()`; `isNameValid(name, profiles, excludeId?)` — 1–12 znaków po obcięciu i brak duplikatu bez względu na wielkość liter (sekcja 7);
+   - `normalizeName(raw)` = `raw.trim().toUpperCase()`; `isNameValid(name, profiles, excludeId?)` — 1–12 znaków po normalizacji i brak duplikatu bez względu na wielkość liter (sekcja 7);
    - mapowanie pól z bazy (`power_limit`) na typ `Profile` (`powerLimit`); `camera` i `blinkers` z 0/1 na `boolean`;
    - parametry zawsze przez `?` (`db.runAsync('UPDATE profiles SET name = ? WHERE id = ?', name, id)`), nigdy przez sklejanie tekstu — nazwę wpisuje użytkownik.
 5. `resetDb()` do celów deweloperskich: usuwa tabele, ustawia `PRAGMA user_version = 0` i migruje od nowa (przycisk w B9).
@@ -990,6 +990,11 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.33 (12 XII) — nazwy profili wielkimi literami
+
+- **Kontrakt B4:** `normalizeName` obcina spacje i zamienia litery na wielkie, więc nazwy trafiają do bazy wielkimi literami; `isNameValid` porównuje nazwy po normalizacji, bez osobnego `toLowerCase`.
+- **Kontekst v2.51:** reguły nazwy w sekcji 7.
 
 ### 1.32 (11 XII) — Sprint 2 rozpisany
 

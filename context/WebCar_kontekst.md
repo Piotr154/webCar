@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.50
+Stan: 12 grudnia 2026 · wersja dokumentu 2.51
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -363,7 +363,7 @@ Profil obejmuje wszystko z ekranów Drive settings, Light & sound i Radio:
 
 - **Aktywacja:** dotknięcie karty profilu go zaznacza; na dole pojawia się przycisk „USE THIS PROFILE", który ustawia zaznaczony profil jako aktywny (znacznik ACTIVE). Przycisk nie pojawia się, gdy zaznaczony jest profil już aktywny. Po aktywacji aplikacja od razu wysyła ustawienia profilu do pojazdu (`cfg` i stację radia).
 - **Nowy profil:** okno z nazwą; pozostałe pola dostają wartości domyślne (tabela wyżej).
-- **Reguły nazwy** (przy tworzeniu i edycji): spacje na początku i końcu są obcinane; nazwa nie może być pusta, ma najwyżej 12 znaków (pole tekstowe nie pozwala wpisać więcej) i nie może powtarzać nazwy innego profilu. Duplikaty porównujemy bez rozróżniania wielkości liter, bo makiety pokazują nazwy wielkimi literami. Przy niepoprawnej nazwie (także przy duplikacie) przycisk CREATE / SAVE jest po prostu nieaktywny — bez dodatkowego komunikatu.
+- **Reguły nazwy** (przy tworzeniu i edycji): spacje na początku i końcu są obcinane, a litery zamieniane na wielkie; nazwa nie może być pusta, ma najwyżej 12 znaków (pole tekstowe nie pozwala wpisać więcej) i nie może powtarzać nazwy innego profilu. Duplikaty porównujemy bez rozróżniania wielkości liter. Przy niepoprawnej nazwie (także przy duplikacie) przycisk CREATE / SAVE jest po prostu nieaktywny — bez dodatkowego komunikatu.
 - **Edycja:** ikona ołówka otwiera okno z nazwą — edycja zmienia tylko nazwę. Parametry jazdy, światła i dźwięku zmienia się na ekranach Drive settings, Light & sound i Radio (dla aktywnego profilu).
 - **Usuwanie:** ikona kosza, z oknem potwierdzenia. Aktywnego profilu nie można usunąć (brak ikony kosza) — zawsze istnieje co najmniej jeden profil.
 - Sesje usuniętego profilu zostają w historii — sesja przechowuje nazwę kierowcy jako tekst.

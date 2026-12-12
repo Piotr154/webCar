@@ -89,7 +89,7 @@ export async function getProfiles(): Promise<Profile[]> {
 export const MAX_NAME_LENGTH = 12;
 
 export function normalizeName(raw: string): string {
-  return raw.trim();
+  return raw.trim().toUpperCase();
 }
 
 export function isNameValid(
@@ -101,9 +101,8 @@ export function isNameValid(
   if (normalized.length < 1 || normalized.length > MAX_NAME_LENGTH) {
     return false;
   }
-  const lower = normalized.toLowerCase();
   return !profiles.some(
-    (p) => p.id !== excludeId && p.name.toLowerCase() === lower,
+    (p) => p.id !== excludeId && p.name === normalized,
   );
 }
 
