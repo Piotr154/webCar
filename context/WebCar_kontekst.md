@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.52
+Stan: 12 grudnia 2026 · wersja dokumentu 2.53
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -434,6 +434,7 @@ Doświadczenia z konfiguracji:
 - Expo Go potrzebuje zgody na sieć lokalną (iPhone: Ustawienia → Prywatność i ochrona → Sieć lokalna). Bez niej nie połączy się z Metro ani z ESP32.
 - Komunikat `Unable to run simctl` przy `npx expo start` dotyczy symulatora iOS z Xcode — nie używamy go, można ignorować.
 - `console.count` z aplikacji nie pojawia się w terminalu Metro, `console.log` tak. Do liczenia renderów: tymczasowy `console.log` w komponencie.
+- **React Compiler jest włączony** (`app.json`: `experiments.reactCompiler`). Sam zapamiętuje obliczenia w komponentach, więc wywołanie zwykłej funkcji w renderze, które nie zależy od propsów ani stanu (np. `getPingAvg()`), wykona się tylko przy pierwszym renderze, a potem zawsze zwróci ten sam wynik — nawet gdy ekran przerysowuje się z innego powodu. Takie wartości czytamy w `useEffect`, pętli albo subskrypcji i zapisujemy w stanie (A10: ping na ekranie jazdy).
 
 ### Stan prac aplikacji — Sprint 1
 
