@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.51
+Stan: 12 grudnia 2026 · wersja dokumentu 2.52
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -465,7 +465,7 @@ Zadania i ich opis: plan Sprintu 1 (`context/plan_sprintu_1.md`). A = Piotrek (j
 
 ### Stan prac aplikacji — Sprint 2
 
-Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`), tablica GitHub Projects „WebCar — Sprint 2”. Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A10–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Gotowe: B11 (komponenty ustawień: `Toggle`, `ListRow`, `ColorPicker`, `FormDialog`, `SegmentedSlider`), B12 (ekran Driver profiles).
+Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`), tablica GitHub Projects „WebCar — Sprint 2”. Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A10–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Gotowe: B11 (komponenty ustawień: `Toggle`, `ListRow`, `ColorPicker`, `FormDialog`, `SegmentedSlider`), B12 (ekran Driver profiles), A10 (wygląd ekranu jazdy STICK z makiet 01 i 01A: `src/app/drive.tsx` z elementami z `src/components/drive/`, wymiary z makiety pomnożone przez jedną skalę — mniejszą z proporcji szerokości bez wycięcia ekranu do 812 i wysokości do 440; `pingColor(bars)` w `src/connection/linkQuality.ts`; CRUISE, E-STOP, HORN i LED bez akcji do A11 i A12, a ☰ do czasu menu z A13 wraca do ekranu głównego).
 
 ## 9. Protokół
 
@@ -528,6 +528,8 @@ Makiety to jeden statyczny plik HTML ze wszystkimi ekranami. Każdy stan ekranu 
 ### Jazda — orientacja pozioma
 
 Wspólne elementy: przycisk menu, imię kierowcy i czas sesji, wskaźnik jakości łącza (kafelek pod imieniem i czasem: cztery kreski i ping w ms, sekcja 3), obraz z kamery, CRUISE (nieaktywny przy mocy 0 i ujemnej), E-STOP, HORN, LED (podświetlenie), wskaźnik POWER (%), pedały REV i FWD.
+
+**Wskaźnik POWER** to półkole z 31 kresek: żółte do aktualnej mocy (bez znaku), reszta szara. Limitu mocy na nim nie ma — ciemnożółte kreski i biała wskazówka z makiety 01 są pominięte. Podświetlony jest pedał w kierunku mocy: FWD przy mocy dodatniej, REV przy ujemnej.
 
 - **01 Stick drive** — skręt okrągłym drążkiem, proporcjonalny do wychylenia gałki w poziomie; na makiecie gałka wychylona w lewo.
 - **01A Stick drive — idle** — postój, moc 0 %, CRUISE wyszarzony (niedostępny przy mocy 0).

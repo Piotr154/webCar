@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.5 · zgodna z kontekstem v2.51 i planem Sprintu 1 w wersji 1.33
+Stan: 12 grudnia 2026 · wersja dokumentu 2.6 · zgodna z kontekstem v2.52 i planem Sprintu 1 w wersji 1.34
 
 ## W skrócie
 
@@ -32,7 +32,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | ID | Zadanie | Kto | Zależy od | Priorytet | Issue | Status |
 |---|---|---|---|---|---|---|
 | W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | #7 | Do zrobienia |
-| A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | #63 | Do zrobienia |
+| A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | #63 | Gotowe |
 | A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | Do zrobienia |
 | A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Do zrobienia |
 | A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | Do zrobienia |
@@ -298,6 +298,13 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.6 (12 XII) — A10 gotowe
+
+- **A10 gotowe:** status w tabeli zadań. `src/app/drive.tsx` z elementami z `src/components/drive/` (`StatusTiles`, `PowerGauge`, `Stick`, `Pedal`, `SideButtons`) i `pingColor(bars)` w `src/connection/linkQuality.ts` z testem. Pętla 20 Hz i gesty bez zmian względem A7.
+- **Odstępstwo od makiety 01:** wskaźnik POWER bez limitu mocy — bez ciemnożółtych kresek i białej wskazówki, tylko żółte do aktualnej mocy i szare.
+- **Do czasu A11–A13:** CRUISE, E-STOP, HORN i LED są narysowane bez akcji (LED jako wyłączony); ☰ wraca do ekranu głównego, bo menu doda A13.
+- **Kontekst v2.52:** A10 w sekcji 8, opis wskaźnika POWER w sekcji 11. **Plan Sprintu 1 w wersji 1.34:** `src/components/drive/` w strukturze projektu.
 
 ### 2.5 (12 XII) — kosz na zaznaczonej karcie profilu
 

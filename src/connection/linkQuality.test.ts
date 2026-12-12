@@ -1,4 +1,5 @@
-import { computeLinkBars } from '@/connection/linkQuality';
+import { computeLinkBars, pingColor } from '@/connection/linkQuality';
+import { colors } from '@/theme';
 
 test.each([
   { rssi: -50, ping: 20, ms: 100, bars: 4, why: 'spełnia progi 4 kresek' },
@@ -38,4 +39,14 @@ test.each([
   },
 ])('$why → $bars', ({ rssi, ping, ms, bars }) => {
   expect(computeLinkBars(rssi, ping, ms)).toBe(bars);
+});
+
+test.each([
+  { bars: 4, color: colors.text },
+  { bars: 3, color: colors.text },
+  { bars: 2, color: colors.accent },
+  { bars: 1, color: colors.danger },
+  { bars: 0, color: colors.danger },
+])('pingColor($bars) → $color', ({ bars, color }) => {
+  expect(pingColor(bars)).toBe(color);
 });

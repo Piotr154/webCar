@@ -49,7 +49,7 @@ Nie uruchamiajcie `npm audit fix --force` — podmienia wersje paczek na niezgod
 
 ```
 src/app/          ekrany (expo-router) — każdy plik to ekran
-src/components/   wspólne komponenty UI (B)
+src/components/   wspólne komponenty UI (B); drive/ — elementy ekranu jazdy (A)
 src/connection/   łączność z autem (A)
 src/drive/        model pedałów i skręt (A); pętla 20 Hz jest w src/app/drive.tsx
 src/db/           SQLite (B: profile, A: sesje)

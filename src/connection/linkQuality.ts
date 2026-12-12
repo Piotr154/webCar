@@ -1,4 +1,5 @@
 import { LINK_LEVELS, TEL_LOST_MS, TEL_STALE_MS } from '@/config';
+import { colors } from '@/theme';
 
 export function computeLinkBars(
   rssi: number | null,
@@ -13,4 +14,10 @@ export function computeLinkBars(
     }
   }
   return 1;
+}
+
+export function pingColor(bars: number): string {
+  if (bars >= 3) return colors.text;
+  if (bars === 2) return colors.accent;
+  return colors.danger;
 }
