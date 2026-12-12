@@ -19,7 +19,7 @@ type Props = {
 
 // Karta profilu z makiet 10 i 10A.
 // Aktywna: większa, ACTIVE, kafelki LIMIT i HORN, bez kosza.
-// Zaznaczona (10A): żółtawe tło i obwódka, też bez kosza.
+// Zaznaczona (10A): żółtawe tło i obwódka.
 export function ProfileCard({
   profile,
   active,
@@ -81,13 +81,7 @@ export function ProfileCard({
           {name}
         </Heading>
         <IconButton path={PENCIL} label={`Edit ${name}`} onPress={onEdit} />
-        {!selected && (
-          <IconButton
-            path={TRASH}
-            label={`Delete ${name}`}
-            onPress={onDelete}
-          />
-        )}
+        <IconButton path={TRASH} label={`Delete ${name}`} onPress={onDelete} />
       </View>
     </Pressable>
   );

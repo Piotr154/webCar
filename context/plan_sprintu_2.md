@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.4 · zgodna z kontekstem v2.51 i planem Sprintu 1 w wersji 1.33
+Stan: 12 grudnia 2026 · wersja dokumentu 2.5 · zgodna z kontekstem v2.51 i planem Sprintu 1 w wersji 1.33
 
 ## W skrócie
 
@@ -298,6 +298,10 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.5 (12 XII) — kosz na zaznaczonej karcie profilu
+
+- **B12, sprostowanie do 2.3:** zaznaczona karta ma ołówek i kosz, zgodnie z makietą 10A i opisem B12. Kosza nie ma tylko karta aktywnego profilu.
 
 ### 2.4 (12 XII) — nazwy profili wielkimi literami
 
