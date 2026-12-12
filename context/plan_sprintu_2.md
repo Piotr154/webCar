@@ -1,10 +1,10 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.1 (szkic do uzgodnienia na planowaniu) · zgodna z kontekstem v2.48 i planem Sprintu 1 w wersji 1.31
+Stan: 12 grudnia 2026 · wersja dokumentu 2.2 · zgodna z kontekstem v2.49 i planem Sprintu 1 w wersji 1.32
 
 ## W skrócie
 
-Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B są takie same jak w Sprincie 1 (`context/plan_sprintu_1.md`). Ten plik opisuje tylko zadania Sprintu 2. Numeracja zadań ciągnie się dalej: A9…, B11…, W5…
+Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B są takie same jak w Sprincie 1 (`context/plan_sprintu_1.md`). Ten plik opisuje tylko zadania Sprintu 2. Numeracja zadań ciągnie się dalej: A10…, B11…, W5… (A9 skreślone w wersji 2.1).
 
 - **A — Jazda i łączność (Piotrek):** pełny ekran jazdy STICK (01–03, 06, 07).
 - **B — Profile i ustawienia (Jagoda):** profile (10–11B), Drive settings (13), Light & sound (14, 19), Radio (18, 18A).
@@ -29,32 +29,31 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 
 **Zadania Sprintu 2** — szczegóły każdego zadania w kolejnych sekcjach.
 
-| ID | Zadanie | Kto | Zależy od | Priorytet | Status |
-|---|---|---|---|---|---|
-| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | Do zrobienia |
-| A9 | Telemetria i `send` dla modułu B | A | A5 | Musi (na start) | Do zrobienia |
-| A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | Do zrobienia |
-| A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | Do zrobienia |
-| A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | Do zrobienia |
-| A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | Do zrobienia |
-| A14 | CONNECTION LOST (06) | A | A10 | Musi | Do zrobienia |
-| B11 | Komponenty ustawień | B | B6 | Musi (na start) | Gotowe |
-| B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | Do zrobienia |
-| B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | Do zrobienia |
-| B14 | Ekran Drive settings (13) | B | B11 | Musi | Do zrobienia |
-| B15 | Ekran Light & sound (14, 19) | B | B11, A9 | Musi | Do zrobienia |
-| B16 | Ekran Radio (18, 18A) | B | B11, A9 | Musi | Do zrobienia |
-| B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | Do zrobienia |
-| W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware `drv` | Musi | Do zrobienia |
-| W6 | Demo Sprintu 2, plan Sprintu 3 | A+B | wszystkie | Musi | Do zrobienia |
+| ID | Zadanie | Kto | Zależy od | Priorytet | Issue | Status |
+|---|---|---|---|---|---|---|
+| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | #7 | Do zrobienia |
+| A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | #63 | Do zrobienia |
+| A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | Do zrobienia |
+| A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Do zrobienia |
+| A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | Do zrobienia |
+| A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | Do zrobienia |
+| B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Gotowe |
+| B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Do zrobienia |
+| B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Do zrobienia |
+| B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Do zrobienia |
+| B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Do zrobienia |
+| B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Do zrobienia |
+| B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | #74 | Do zrobienia |
+| W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware `drv` | Musi | #75 | Do zrobienia |
+| W6 | Demo Sprintu 2, plan Sprintu 3 | A+B | wszystkie | Musi | #76 | Do zrobienia |
 
-**Kolejność.** A9 i B11 idą pierwsze, bo blokują resztę: bez A9 nie da się zrobić B15 i B16, bez B11 żadnego ekranu ustawień. B potem: B12 → B13 → B14 → B15 → B16.
+**Tablica:** GitHub Projects „WebCar — Sprint 2” (osobna od tablicy Sprintu 1). Każde zadanie to issue z etykietą `sprint-2` i właścicielem.
 
-## Do ustalenia na planowaniu
+**Kolejność.** A zaczyna od A10, bo A11–A14 dokładają do niego funkcje. B zaczyna od B11, bo bez niego nie powstanie żaden ekran ustawień; potem B12 → B13 → B14 → B15 → B16.
 
-1. **A9 czy import wprost?** Kontekst `useConnection()` daje dziś tylko `status` i `bars`. Kontrakt pozwala importować `send()` i `onTelemetry()` wprost z `connection.ts` — jeśli tak zostaje, A9 można skreślić, a B15 i B16 zależą tylko od B11.
-2. **Kiedy płytka i firmware `drv`?** W3 i W5 zależą od Wojtasa i Wojtka. Jeśli pod koniec Sprintu 2 auto nie jedzie z aplikacji — rozmowa całego zespołu o priorytetach (ryzyka w planie Sprintu 1).
-3. **Właściciele** — przypisanie A/B jak w Sprincie 1; potwierdźcie i dodajcie issues z etykietą `sprint-2`.
+## Do ustalenia
+
+1. **Kiedy płytka i firmware `drv`?** W3 i W5 zależą od Wojtasa i Wojtka. Jeśli pod koniec Sprintu 2 auto nie jedzie z aplikacji — rozmowa całego zespołu o priorytetach (ryzyka w planie Sprintu 1).
 
 ## Sprint 2 — zadania wspólne
 
@@ -101,23 +100,12 @@ Kroki i kryteria bez zmian — w planie Sprintu 1 (sekcja W3). Issue #7.
 
 Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkcji: sekcje 3, 4 i 7 kontekstu, wygląd: makiety 01–07, skalowanie w poziomie: sekcja 11.
 
-### A9 — Telemetria i `send` dla modułu B
-
-**A · zależy od: A5 · na start sprintu**
-
-1. Udostępnij modułowi B ostatnią telemetrię (przynajmniej `r` — grająca stacja radia) i `send()`. Albo przez `useConnection()`, albo potwierdź, że B importuje `send()` i `onTelemetry()` wprost z `connection.ts` (patrz „Do ustalenia”).
-2. Zaktualizuj kontrakt w planie Sprintu 1 i sekcję 8 kontekstu.
-
-**Gotowe, gdy:**
-
-- [ ] B ma udokumentowany sposób, żeby wysłać `act horn` i czytać `r`
-
 ### A10 — Ekran jazdy STICK — wygląd (01, 01A)
 
 **A · zależy od: A7, B6**
 
 - Wygląd z makiet 01 i 01A na prototypie z A7, skalowany do szerokości iPhone'a w poziomie (sekcja 11).
-- Imię kierowcy (`activeProfile.name`) i czas sesji; kafelek jakości łącza: `SignalBars` + ping w ms, kolor z `pingColor(bars)` (4 i 3 kreski: biały, 2: żółty, 1: czerwony).
+- Imię kierowcy (`activeProfile.name`) i czas sesji; kafelek jakości łącza: `SignalBars` + ping w ms (`getPingAvg()`), kolor z nowej funkcji `pingColor(bars)` (4 i 3 kreski: biały, 2: żółty, 1: czerwony).
 - Wskaźnik POWER pokazuje dokładnie wysyłaną moc, bez znaku przy jeździe wstecz; podświetlony pedał REV przy mocy ujemnej.
 - Miejsce na kamerę z napisem CAMERA OFF (sama kamera — Sprint 3).
 
@@ -182,6 +170,7 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 - **Suwaki** zapisują po puszczeniu palca, nie przy każdym ruchu.
 - **Bez połączenia** zmiana też się zapisuje, bez żadnego okienka (wyjątek: TEST HORN → 19).
 - Ekrany składają się z komponentów B6 i B11, kolory i czcionki tylko z `theme.ts` i `Typography`.
+- **Łączność:** `send()` i `onTelemetry()` importujecie wprost z `src/connection/connection.ts` (kontrakt w planie Sprintu 1), `setLed()` z `src/connection/sync.ts`.
 
 ### B11 — Komponenty ustawień
 
@@ -246,6 +235,8 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 1. `src/app/drive-settings.tsx`: STEERING MODE (`Toggle` STICK / GYRO), POWER LIMIT (suwak 0–100 %), AUTO-STOP (suwak 0–100 cm, z dopiskiem, że działa tylko przy tempomacie), BLINKERS (`Toggle` OFF / ON), CAMERA (`Toggle` OFF / ON).
 2. Każda zmiana → `update(activeProfile.id, { … })`. Bez SAVE.
 
+GYRO i kamera to Sprint 3 — tu przełączniki tylko zapisują ustawienie.
+
 **Gotowe, gdy:**
 
 - [ ] stan 13 zgodny z makietą
@@ -254,7 +245,7 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 
 ### B15 — Ekran Light & sound (14, 19)
 
-**B · zależy od: B11, A9**
+**B · zależy od: B11**
 
 1. `src/app/light-sound.tsx`: UNDERGLOW — `ColorPicker` i suwak jasności; HORN — lista 6 dźwięków (01 BEEP … 06 SIREN, `ListRow`); VOLUME (suwak 0–30); na dole `PrimaryButton` TEST HORN z ikoną głośnika.
 2. Podgląd podświetlenia: po wejściu na ekran `setLed(1)`, po wyjściu `setLed(0)`. Użyj `useFocusEffect` z expo-router — ekran pod menu zostaje zamontowany, więc samo `useEffect` nie wyłapie wyjścia.
@@ -270,7 +261,7 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 
 ### B16 — Ekran Radio (18, 18A)
 
-**B · zależy od: B11, A9**
+**B · zależy od: B11**
 
 1. `src/app/radio.tsx`: NOW PLAYING, VOLUME (suwak 0–30, to samo pole `volume` co na 14), lista: OFF i 5 stacji (`ListRow`).
 2. Dotknięcie wiersza → `update(activeProfile.id, { radio: n })` (0 = OFF). `syncActiveProfile()` wysyła wtedy `act radio`. Bez połączenia tylko zapis, bez komunikatu.
@@ -308,10 +299,17 @@ Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze
 
 ## Zmiany w tej wersji
 
-### 2.1 (12 XII) — B11 gotowe
+### 2.2 (12 XII) — B11 gotowe
 
 - **B11 gotowe:** status w tabeli zadań. W `src/components/` są `Toggle`, `ListRow` (z `EqualizerIcon`), `ColorPicker`, `FormDialog` (z `NameField`) i `SegmentedSlider`, wszystkie na `/dev`.
-- **Kontekst v2.48:** w sekcji 8 („Stan prac aplikacji — Sprint 2”) B11 jako gotowe.
+- **Kontekst v2.49:** w sekcji 8 („Stan prac aplikacji — Sprint 2”) B11 jako gotowe.
+
+### 2.1 (11 XII) — tablica Sprintu 2, bez A9
+
+- **A9 skreślone:** `send()` i `onTelemetry()` są już eksportowane z `connection.ts`, kontrakt pozwala B importować je wprost. B15 i B16 zależą tylko od B11. Zmienione: tabela zadań, kolejność, zasady ekranów ustawień (punkt „Łączność”), B15, B16.
+- **Tablica „WebCar — Sprint 2”** na GitHub Projects, issues #63–#76 i #7 (W3) z etykietą `sprint-2`; numery w nowej kolumnie „Issue”. Tablica Sprintu 1 nie dodaje już nowych issues automatycznie (wyłączone „Auto-add to project”).
+- **„Do ustalenia”:** zostało tylko pytanie o płytkę i firmware `drv`; właściciele przypisani na tablicy.
+- **A10:** ping z `getPingAvg()`, `pingColor` do napisania. **B14:** przełączniki GYRO i CAMERA tylko zapisują ustawienie.
 
 ### 2.0 (6 XII) — szkic planu Sprintu 2
 
