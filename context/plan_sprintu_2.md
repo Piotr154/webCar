@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.7 · zgodna z kontekstem v2.53 i planem Sprintu 1 w wersji 1.34
+Stan: 12 grudnia 2026 · wersja dokumentu 2.8 · zgodna z kontekstem v2.54 i planem Sprintu 1 w wersji 1.34
 
 ## W skrócie
 
@@ -204,7 +204,7 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 
 1. `src/app/profiles.tsx`: `ScreenHeader` DRIVER PROFILES, lista kart z `profiles` z `useProfiles()`.
 2. Karta: kwadracik w kolorze `ledColor` przed nazwą; ołówek (edycja nazwy, B13) i kosz (usuwanie, B13). Karta aktywnego profilu ma dodatkowo LIMIT, HORN i znacznik ACTIVE i nie ma kosza.
-3. Dotknięcie karty ją zaznacza (10A). Na dole „USE THIS PROFILE” → `activate(id)`; przycisk nie pojawia się, gdy zaznaczony jest profil już aktywny. Bez zaznaczenia na dole „+ NEW PROFILE”.
+3. Dotknięcie karty ją zaznacza (10A). Na dole „USE THIS PROFILE” → `activate(id)`; przycisk nie pojawia się, gdy zaznaczony jest profil już aktywny. „+ NEW PROFILE” to kafelek na końcu listy, widoczny zawsze, także przy zaznaczeniu (makiety 10 i 10A).
 4. Lista przewija się, gdy profili jest więcej niż mieści ekran.
 
 **Gotowe, gdy:**
@@ -298,6 +298,12 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.8 (12 XII) — strefa martwa drążka skalowana razem z drążkiem
+
+- **A10, poprawka:** strefa martwa drążka to ułamek promienia (`STICK_DEADZONE = 0.15` w `src/config.ts`), a nie stałe 15 pt. W A10 promień drążka zmalał ze 100 pt do 72 × skala (ok. 64 pt na iPhonie 12 Pro), więc 15 pt dawało ok. 23 % wychylenia zamiast 15 % z A7. Teraz na każdym ekranie jest 15 %, jak w A7. Test `stickToSteer` z promieniem 64. Sprostowanie do 2.6: w A10 zmieniła się geometria drążka; bez zmian zostały pętla 20 Hz i obsługa gestów.
+- **B12, punkt 3:** „+ NEW PROFILE” opisane jako kafelek na końcu listy, widoczny zawsze — jak w kodzie i w odstępstwie z 2.3.
+- **Kontekst v2.54:** sekcja 1 (etap: lista profili i wygląd ekranu jazdy gotowe), sekcja 8 (A10: strefa martwa skaluje się z drążkiem), sekcja 12 (strefa martwa drążka ok. 15 % promienia).
 
 ### 2.7 (12 XII) — poprawki A10
 

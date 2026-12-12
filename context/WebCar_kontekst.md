@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.53
+Stan: 12 grudnia 2026 · wersja dokumentu 2.54
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -35,7 +35,7 @@ Praca inżynierska na studiach informatycznych, zespół czteroosobowy (Piotrek,
 
 Cel: zdalnie sterowany model samochodu z rozbudowaną elektroniką, sterowany z aplikacji na iPhonie przez WiFi, z podglądem wideo i telemetrią.
 
-Etap: sprzęt w trakcie montażu i testów podzespołów; schemat płytki głównej gotowy; działa blokujący program testowy (start/stop przyciskiem BOOT, sekcja 2), a docelowy firmware jest do zrobienia (sekcja 6). Projekt aplikacji założony (Expo SDK 58): gotowe są ekrany Home i Menu oraz prototyp ekranu jazdy, pozostałe ekrany są jeszcze zaślepkami; gotowe są typy protokołu, symulator auta, łączność (ping, wskaźnik jakości łącza, synchronizacja po połączeniu), baza SQLite z profilami (z `useProfiles()` dla ekranów), komponenty bazowe interfejsu i testy jednostkowe — stan prac w sekcji 8. Istnieją makiety ekranów (sekcja 11).
+Etap: sprzęt w trakcie montażu i testów podzespołów; schemat płytki głównej gotowy; działa blokujący program testowy (start/stop przyciskiem BOOT, sekcja 2), a docelowy firmware jest do zrobienia (sekcja 6). Projekt aplikacji założony (Expo SDK 58): gotowe są ekrany Home i Menu, lista profili (jeszcze bez okien nowego profilu, edycji i usuwania) oraz wygląd ekranu jazdy STICK (przyciski jeszcze bez akcji, bez menu), pozostałe ekrany są jeszcze zaślepkami; gotowe są typy protokołu, symulator auta, łączność (ping, wskaźnik jakości łącza, synchronizacja po połączeniu), baza SQLite z profilami (z `useProfiles()` dla ekranów), komponenty interfejsu (bazowe i do ekranów ustawień) i testy jednostkowe — stan prac w sekcji 8. Istnieją makiety ekranów (sekcja 11).
 
 ## 2. Platforma sprzętowa
 
@@ -466,7 +466,7 @@ Zadania i ich opis: plan Sprintu 1 (`context/plan_sprintu_1.md`). A = Piotrek (j
 
 ### Stan prac aplikacji — Sprint 2
 
-Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`), tablica GitHub Projects „WebCar — Sprint 2”. Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A10–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Gotowe: B11 (komponenty ustawień: `Toggle`, `ListRow`, `ColorPicker`, `FormDialog`, `SegmentedSlider`), B12 (ekran Driver profiles), A10 (wygląd ekranu jazdy STICK z makiet 01 i 01A: `src/app/drive.tsx` z elementami z `src/components/drive/`, wymiary z makiety pomnożone przez jedną skalę — mniejszą z proporcji szerokości bez wycięcia ekranu do 812 i wysokości do 440; `pingColor(bars)` w `src/connection/linkQuality.ts`; CRUISE, E-STOP, HORN i LED bez akcji do A11 i A12, a ☰ do czasu menu z A13 wraca do ekranu głównego).
+Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`), tablica GitHub Projects „WebCar — Sprint 2”. Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A10–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Gotowe: B11 (komponenty ustawień: `Toggle`, `ListRow`, `ColorPicker`, `FormDialog`, `SegmentedSlider`), B12 (ekran Driver profiles), A10 (wygląd ekranu jazdy STICK z makiet 01 i 01A: `src/app/drive.tsx` z elementami z `src/components/drive/`, wymiary z makiety pomnożone przez jedną skalę — mniejszą z proporcji szerokości bez wycięcia ekranu do 812 i wysokości do 440; strefa martwa drążka to ułamek jego promienia, więc skaluje się razem z nim (sekcja 12); `pingColor(bars)` w `src/connection/linkQuality.ts`; CRUISE, E-STOP, HORN i LED bez akcji do A11 i A12, a ☰ do czasu menu z A13 wraca do ekranu głównego).
 
 ## 9. Protokół
 
@@ -575,7 +575,7 @@ Wszystkie poniższe to stałe w kodzie — nie ma ich w ustawieniach aplikacji. 
 | strefa martwa GYRO (przechył dający `s` = 0) | aplikacja | ok. 3° |
 | przechył GYRO dający pełny skręt (`s` = ±100) | aplikacja | ok. 30° |
 | wygładzanie GYRO: `s = s_poprz + k × (s_cel − s_poprz)` co ramkę | aplikacja | k ok. 0,3 |
-| strefa martwa drążka STICK | aplikacja | mała, ok. 15 pt |
+| strefa martwa drążka STICK | aplikacja | ok. 15 % promienia drążka (skaluje się razem z drążkiem) |
 | kierunkowskaz: włączenie / wyłączenie przy \|`s`\| | firmware | ≥ ok. 30 / < ok. 20 |
 | czas przytrzymania do zwolnienia E-STOP | aplikacja | ok. 1 s |
 | timeout failsafe (brak ramki `drv`) | firmware | ok. 300 ms |
