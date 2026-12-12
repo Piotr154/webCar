@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 11 grudnia 2026 · wersja dokumentu 2.1 · zgodna z kontekstem v2.48 i planem Sprintu 1 w wersji 1.32
+Stan: 12 grudnia 2026 · wersja dokumentu 2.2 · zgodna z kontekstem v2.49 i planem Sprintu 1 w wersji 1.32
 
 ## W skrócie
 
@@ -37,7 +37,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Do zrobienia |
 | A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | Do zrobienia |
 | A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | Do zrobienia |
-| B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Do zrobienia |
+| B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Gotowe |
 | B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Do zrobienia |
 | B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Do zrobienia |
 | B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Do zrobienia |
@@ -298,6 +298,11 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.2 (12 XII) — B11 gotowe
+
+- **B11 gotowe:** status w tabeli zadań. W `src/components/` są `Toggle`, `ListRow` (z `EqualizerIcon`), `ColorPicker`, `FormDialog` (z `NameField`) i `SegmentedSlider`, wszystkie na `/dev`.
+- **Kontekst v2.49:** w sekcji 8 („Stan prac aplikacji — Sprint 2”) B11 jako gotowe.
 
 ### 2.1 (11 XII) — tablica Sprintu 2, bez A9
 

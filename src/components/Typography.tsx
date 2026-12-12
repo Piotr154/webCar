@@ -65,3 +65,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.mono,
   },
 });
+
+// Pismo nagłówka dla pól tekstowych (TextInput w FormDialog), żeby fontFamily
+// zostało tylko w tym pliku i w theme.ts.
+export const headingTextStyle = styles.heading;
