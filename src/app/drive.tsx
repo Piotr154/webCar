@@ -2,17 +2,38 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { router, useFocusEffect } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Heading } from '@/components/Typography';
 import { DRV_INTERVAL_MS } from '@/config';
-import { send } from '@/connection/connection';
-import { nextPower, type Pedal } from '@/drive/pedals';
+import { getPingAvg, send } from '@/connection/connection';
+import { nextPower, type Pedal as PedalName } from '@/drive/pedals';
 import { stickToSteer } from '@/drive/steering';
+import { Pedal } from '@/components/drive/Pedal';
+import { PowerGauge } from '@/components/drive/PowerGauge';
+import {
+  CruiseButton,
+  EStopButton,
+  RoundButton,
+  SIDE_BUTTON_WIDTH,
+} from '@/components/drive/SideButtons';
+import { DriverTile, LinkTile } from '@/components/drive/StatusTiles';
+import { STICK_SIZE, Stick } from '@/components/drive/Stick';
+import { useConnection } from '@/state/ConnectionContext';
+import { useProfiles } from '@/state/ProfileContext';
 import { colors } from '@/theme';
 
-const STICK_RADIUS = 100;
-const KNOB_SIZE = 60;
+const MOCKUP_WIDTH = 812;
+const MOCKUP_HEIGHT = 440;
+
+function formatClock(ms: number): string {
+  const total = Math.floor(ms / 1000);
+  const min = String(Math.floor(total / 60)).padStart(2, '0');
+  const sec = String(total % 60).padStart(2, '0');
+  return `${min}:${sec}`;
+}
 
 export default function DriveScreen() {
   useKeepAwake();
@@ -29,21 +50,34 @@ export default function DriveScreen() {
     }, []),
   );
 
-  const pedalRef = useRef<Pedal>(null);
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const scale = Math.min(
+    (width - insets.left - insets.right) / MOCKUP_WIDTH,
+    height / MOCKUP_HEIGHT,
+  );
+  const stickRadius = (STICK_SIZE / 2) * scale;
+  const { activeProfile } = useProfiles();
+  const { bars } = useConnection();
+
+  const pedalRef = useRef<PedalName>(null);
   const steerRef = useRef(0);
   const powerRef = useRef(0);
-  const [shown, setShown] = useState({ g: 0, s: 0 });
-  const [knobX, setKnobX] = useState(0);
+  const [power, setPower] = useState(0);
+  const [deflection, setDeflection] = useState(0);
+  const [clock, setClock] = useState(formatClock(0));
 
   useEffect(() => {
-    let next = Date.now() + DRV_INTERVAL_MS;
+    const startedAt = Date.now();
+    let next = startedAt + DRV_INTERVAL_MS;
     let timer: ReturnType<typeof setTimeout>;
 
     function tick() {
       powerRef.current = nextPower(powerRef.current, pedalRef.current);
       const g = Math.round(powerRef.current);
       send({ t: 'drv', g, s: steerRef.current, c: 0 });
-      setShown({ g, s: steerRef.current });
+      setPower(g);
+      setClock(formatClock(Date.now() - startedAt));
       next = Math.max(next + DRV_INTERVAL_MS, Date.now());
       timer = setTimeout(tick, next - Date.now());
     }
@@ -56,14 +90,14 @@ export default function DriveScreen() {
   }, []);
 
   function updateStick(x: number) {
-    const dx = x - STICK_RADIUS;
-    steerRef.current = stickToSteer(dx, STICK_RADIUS);
-    setKnobX(Math.max(-STICK_RADIUS, Math.min(STICK_RADIUS, dx)));
+    const dx = x - stickRadius;
+    steerRef.current = stickToSteer(dx, stickRadius);
+    setDeflection(Math.max(-1, Math.min(1, dx / stickRadius)));
   }
 
   function resetStick() {
     steerRef.current = 0;
-    setKnobX(0);
+    setDeflection(0);
   }
 
   function pressPedal(p: 'FWD' | 'REV') {
@@ -94,33 +128,76 @@ export default function DriveScreen() {
     onFinalize: () => releasePedal('FWD'),
   });
 
-  return (
-    <View style={styles.screen}>
-      <GestureDetector gesture={stick}>
-        <View style={styles.stick}>
-          <View style={[styles.knob, { transform: [{ translateX: knobX }] }]} />
-        </View>
-      </GestureDetector>
+  const ping = getPingAvg();
 
-      <View style={styles.center}>
-        <Text style={styles.value}>{shown.g}%</Text>
-        <Text style={styles.value}>S {shown.s}</Text>
-        <Pressable style={styles.back} onPress={() => router.back()}>
-          <Text style={styles.backText}>‹ WSTECZ</Text>
-        </Pressable>
+  return (
+    <View
+      style={[
+        styles.screen,
+        {
+          paddingLeft: insets.left + 20 * scale,
+          paddingRight: insets.right + 20 * scale,
+          paddingVertical: 16 * scale,
+          gap: 16 * scale,
+        },
+      ]}
+    >
+      <View style={styles.side}>
+        <View style={{ gap: 8 * scale }}>
+          <DriverTile
+            name={activeProfile?.name ?? ''}
+            time={clock}
+            onMenu={() => router.back()}
+            scale={scale}
+          />
+          <LinkTile bars={bars} ping={ping} scale={scale} />
+        </View>
+        <View style={[styles.bottomRow, { gap: 12 * scale }]}>
+          <GestureDetector gesture={stick}>
+            <View>
+              <Stick deflection={deflection} scale={scale} />
+            </View>
+          </GestureDetector>
+          <View style={{ gap: 10 * scale }}>
+            <RoundButton label="Horn" scale={scale} />
+            <RoundButton label="Led" scale={scale} />
+          </View>
+        </View>
       </View>
 
-      <View style={styles.pedals}>
-        <GestureDetector gesture={rev}>
-          <View style={styles.pedal}>
-            <Text style={styles.pedalText}>REV</Text>
-          </View>
-        </GestureDetector>
-        <GestureDetector gesture={fwd}>
-          <View style={styles.pedal}>
-            <Text style={styles.pedalText}>FWD</Text>
-          </View>
-        </GestureDetector>
+      <View style={{ width: 300 * scale, gap: 12 * scale }}>
+        <View
+          style={[
+            styles.camera,
+            { borderWidth: 1.5 * scale, borderRadius: 6 * scale },
+          ]}
+        >
+          <Heading size={34 * scale} color={colors.dim}>
+            Camera off
+          </Heading>
+        </View>
+        <View style={[styles.gauge, { height: 164 * scale }]}>
+          <PowerGauge power={power} scale={scale} />
+        </View>
+      </View>
+
+      <View style={[styles.side, styles.sideRight]}>
+        <View style={{ width: SIDE_BUTTON_WIDTH * scale, gap: 14 * scale }}>
+          <CruiseButton enabled={power > 0} scale={scale} />
+          <EStopButton scale={scale} />
+        </View>
+        <View style={[styles.bottomRow, { gap: 12 * scale }]}>
+          <GestureDetector gesture={rev}>
+            <View>
+              <Pedal label="REV" lit={power < 0} size="small" scale={scale} />
+            </View>
+          </GestureDetector>
+          <GestureDetector gesture={fwd}>
+            <View>
+              <Pedal label="FWD" lit={power > 0} size="large" scale={scale} />
+            </View>
+          </GestureDetector>
+        </View>
       </View>
     </View>
   );
@@ -130,38 +207,17 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 48,
     backgroundColor: colors.background,
   },
-  stick: {
-    width: STICK_RADIUS * 2,
-    height: STICK_RADIUS * 2,
-    borderRadius: STICK_RADIUS,
-    borderWidth: 2,
-    borderColor: colors.border,
+  side: { flex: 1, justifyContent: 'space-between', alignItems: 'flex-start' },
+  sideRight: { alignItems: 'flex-end' },
+  bottomRow: { flexDirection: 'row', alignItems: 'flex-end' },
+  camera: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    borderStyle: 'dashed',
+    borderColor: colors.segmentOff,
   },
-  knob: {
-    width: KNOB_SIZE,
-    height: KNOB_SIZE,
-    borderRadius: KNOB_SIZE / 2,
-    backgroundColor: colors.accent,
-  },
-  center: { alignItems: 'center' },
-  value: { color: colors.text, fontSize: 40, fontWeight: '700' },
-  back: { marginTop: 24, padding: 12 },
-  backText: { color: colors.muted, fontSize: 16 },
-  pedals: { flexDirection: 'row', gap: 24 },
-  pedal: {
-    width: 110,
-    height: 180,
-    borderWidth: 2,
-    borderColor: colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pedalText: { color: colors.text, fontSize: 24, fontWeight: '700' },
+  gauge: { justifyContent: 'flex-end', alignItems: 'center' },
 });

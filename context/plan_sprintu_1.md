@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 12 grudnia 2026 · wersja dokumentu 1.33 · zgodna z kontekstem v2.51 i makietami z 3 XI (lista zmian na końcu)
+Stan: 12 grudnia 2026 · wersja dokumentu 1.34 · zgodna z kontekstem v2.52 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -141,6 +141,7 @@ webCar/
 │  ├─ theme.ts              kolory, czcionki, odstępy          B
 │  ├─ navigation.ts         openMenu, navigateFromMenu         B
 │  ├─ components/           wspólne komponenty UI              B
+│  │  └─ drive/             elementy ekranu jazdy (01–07)      A
 │  ├─ connection/           protocol, connection, linkQuality, sync   A
 │  ├─ drive/                model pedałów, skręt (czyste funkcje)  A
 │  ├─ db/                   db, profiles (B), sessions (A, Sprint 3)
@@ -990,6 +991,11 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.34 (12 XII) — elementy ekranu jazdy w `src/components/drive/`
+
+- **Struktura projektu:** `src/components/drive/` z elementami ekranu jazdy (A10) należy do A; reszta `src/components/` dalej do B. To samo w `README.md`.
+- **Kontekst v2.52:** A10 w sekcji 8, opis wskaźnika POWER w sekcji 11.
 
 ### 1.33 (12 XII) — nazwy profili wielkimi literami
 
