@@ -28,7 +28,9 @@ export function ListRow({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        if (!selected) onPress();
+      }}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       style={({ pressed }) => [
