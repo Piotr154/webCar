@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Pattern, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
 
 import { Label } from '@/components/Typography';
 import { colors } from '@/theme';
@@ -36,20 +36,22 @@ export function Pedal({ label, lit, size, scale }: Props) {
       ]}
     >
       <Svg style={StyleSheet.absoluteFill}>
-        <Pattern
-          id={patternId}
-          width={14 * scale}
-          height={14 * scale}
-          patternUnits="userSpaceOnUse"
-        >
-          <Circle
-            cx={7 * scale}
-            cy={7 * scale}
-            r={1.6 * scale}
-            fill={dot}
-            fillOpacity={lit ? 0.5 : 0.4}
-          />
-        </Pattern>
+        <Defs>
+          <Pattern
+            id={patternId}
+            width={14 * scale}
+            height={14 * scale}
+            patternUnits="userSpaceOnUse"
+          >
+            <Circle
+              cx={7 * scale}
+              cy={7 * scale}
+              r={1.6 * scale}
+              fill={dot}
+              fillOpacity={lit ? 0.5 : 0.4}
+            />
+          </Pattern>
+        </Defs>
         <Rect width="100%" height="100%" fill={`url(#${patternId})`} />
       </Svg>
       <Label
