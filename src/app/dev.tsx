@@ -100,7 +100,7 @@ export default function DevScreen() {
   async function addMockupProfiles() {
     let karolId: number | null = null;
     for (const mock of MOCKUP_PROFILES) {
-      const existing = profiles.find((p) => p.name.toUpperCase() === mock.name);
+      const existing = profiles.find((p) => p.name === mock.name);
       const id = existing ? existing.id : await create(mock.name);
       await update(id, mock.changes);
       if (mock.name === 'KAROL') karolId = id;
