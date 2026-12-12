@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 6 grudnia 2026 · wersja dokumentu 2.47
+Stan: 12 grudnia 2026 · wersja dokumentu 2.48
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -465,7 +465,7 @@ Zadania i ich opis: plan Sprintu 1 (`context/plan_sprintu_1.md`). A = Piotrek (j
 
 ### Stan prac aplikacji — Sprint 2
 
-Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`, szkic do uzgodnienia na planowaniu). Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A9–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Żadne zadanie nie jest jeszcze zaczęte.
+Zadania i ich opis: plan Sprintu 2 (`context/plan_sprintu_2.md`, szkic do uzgodnienia na planowaniu). Cel: jazda z aplikacji na aucie (koła w powietrzu), pełny ekran jazdy STICK (A9–A14), profile i ekrany ustawień z autozapisem (B11–B17), test W3 przeniesiony ze Sprintu 1. Gotowe: B11 (komponenty ustawień: `Toggle`, `ListRow`, `ColorPicker`, `FormDialog`, `SegmentedSlider`).
 
 ## 9. Protokół
 
