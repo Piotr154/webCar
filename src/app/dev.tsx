@@ -1,11 +1,18 @@
 import { Button } from '@/components/Button';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Dialog } from '@/components/Dialog';
+import { FormDialog, NameField } from '@/components/FormDialog';
+import { EqualizerIcon } from '@/components/EqualizerIcon';
 import { InfoTile } from '@/components/InfoTile';
+import { ListRow } from '@/components/ListRow';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { SegmentedSlider } from '@/components/SegmentedSlider';
 import { SignalBars } from '@/components/SignalBars';
+import { Toggle } from '@/components/Toggle';
 import { Heading, Label, Mono } from '@/components/Typography';
 import { resetDb } from '@/db/db';
+import { isNameValid } from '@/db/profiles';
 import type { ProfileChanges } from '@/db/profiles';
 import { useProfiles } from '@/state/ProfileContext';
 import { colors, space, underglowColors } from '@/theme';
@@ -40,10 +47,43 @@ const MOCKUP_PROFILES: { name: string; changes: ProfileChanges }[] = [
   },
 ];
 
+// Nazwy z makiet 14 i 18 — w B15 i B16 trafią do wspólnego miejsca.
+const HORN_SOUNDS = ['Beep', 'Tram bell', 'Airhorn', 'Duck', 'Truck', 'Siren'];
+const STATIONS = [
+  'Skibidi67',
+  'Tikitiki phonk',
+  'JagodaFM',
+  'Wojtek&Wojtek',
+  'Pizzazkebabem',
+];
+
+function pad2(n: number) {
+  return String(n).padStart(2, '0');
+}
+
 export default function DevScreen() {
   const { profiles, activeProfile, activate, create, update, reload } =
     useProfiles();
   const [dialog, setDialog] = useState<'delete' | 'noConnection' | null>(null);
+  const [steering, setSteering] = useState<'STICK' | 'GYRO'>('STICK');
+  const [blinkers, setBlinkers] = useState(true);
+  const [horn, setHorn] = useState(3);
+  const [radio, setRadio] = useState(1);
+  const [ledColor, setLedColor] = useState(underglowColors[0]);
+  const [powerLimit, setPowerLimit] = useState(45);
+  const [autostop, setAutostop] = useState(20);
+  const [brightness, setBrightness] = useState(60);
+  const [volume, setVolume] = useState(22);
+  // 11: nowy profil (puste pole), 11A: edycja aktywnego profilu.
+  const [form, setForm] = useState<'new' | 'edit' | null>(null);
+  const [name, setName] = useState('');
+  const editedId = form === 'edit' ? activeProfile?.id : undefined;
+  const nameValid = isNameValid(name, profiles, editedId);
+
+  function openForm(kind: 'new' | 'edit') {
+    setName(kind === 'edit' ? (activeProfile?.name ?? '') : '');
+    setForm(kind);
+  }
 
   function activateNext() {
     if (profiles.length < 2) return;
@@ -178,6 +218,154 @@ export default function DevScreen() {
         >
           <Button label="Close" cutCorner onPress={() => setDialog(null)} />
         </Dialog>
+        <Label style={styles.gap}>SegmentedSlider (B11, 13)</Label>
+        <View style={styles.stack}>
+          <SegmentedSlider
+            label="Power limit"
+            size="large"
+            unit="%"
+            value={powerLimit}
+            min={0}
+            max={100}
+            step={5}
+            onChangeEnd={(v) => {
+              console.log('onChangeEnd powerLimit', v);
+              setPowerLimit(v);
+            }}
+          />
+          <SegmentedSlider
+            label="Auto-stop"
+            size="large"
+            unit="cm"
+            maxLabel="100 cm"
+            color={colors.info}
+            value={autostop}
+            min={0}
+            max={100}
+            step={5}
+            onChangeEnd={(v) => {
+              console.log('onChangeEnd autostop', v);
+              setAutostop(v);
+            }}
+          />
+        </View>
+        <Label style={styles.gap}>SegmentedSlider (B11, 14, 18)</Label>
+        <View style={styles.stack}>
+          <SegmentedSlider
+            label="Brightness"
+            unit="%"
+            segments={15}
+            color={ledColor}
+            value={brightness}
+            min={0}
+            max={100}
+            step={5}
+            onChangeEnd={(v) => {
+              console.log('onChangeEnd brightness', v);
+              setBrightness(v);
+            }}
+          />
+          <SegmentedSlider
+            label="Volume"
+            segments={15}
+            color={colors.muted3}
+            value={volume}
+            min={0}
+            max={30}
+            step={1}
+            onChangeEnd={(v) => {
+              console.log('onChangeEnd volume', v);
+              setVolume(v);
+            }}
+          />
+        </View>
+        <Label style={styles.gap}>FormDialog (B11, 11, 11A)</Label>
+        <View style={styles.buttonRow}>
+          <Button label="11" onPress={() => openForm('new')} />
+          <Button label="11A" onPress={() => openForm('edit')} />
+        </View>
+        <FormDialog
+          visible={form !== null}
+          title={form === 'edit' ? 'Edit profile' : 'New profile'}
+          onClose={() => setForm(null)}
+        >
+          <NameField value={name} onChangeText={setName} />
+          <PrimaryButton
+            label={form === 'edit' ? 'Save' : 'Create'}
+            disabled={!nameValid}
+            onPress={() => {
+              console.log(form, JSON.stringify(name.trim()));
+              setForm(null);
+            }}
+          />
+        </FormDialog>
+        <Label style={styles.gap}>ColorPicker (B11, 14)</Label>
+        <View style={styles.panel}>
+          <Label size={13}>Underglow</Label>
+          <View style={styles.panelBody}>
+            <ColorPicker
+              colors={underglowColors}
+              value={ledColor}
+              onChange={setLedColor}
+            />
+          </View>
+        </View>
+        <Label style={styles.gap}>ListRow — sound (B11, 14)</Label>
+        <View style={styles.list}>
+          {HORN_SOUNDS.map((name, i) => (
+            <ListRow
+              key={name}
+              variant="sound"
+              number={pad2(i + 1)}
+              label={name}
+              selected={horn === i + 1}
+              onPress={() => setHorn(i + 1)}
+            />
+          ))}
+        </View>
+        <Label style={styles.gap}>ListRow — station (B11, 18)</Label>
+        <View style={styles.list}>
+          <ListRow
+            label="Off"
+            selected={radio === 0}
+            onPress={() => setRadio(0)}
+          />
+          {STATIONS.map((name, i) => (
+            <ListRow
+              key={name}
+              number={pad2(i + 1)}
+              label={name}
+              selected={radio === i + 1}
+              onPress={() => setRadio(i + 1)}
+              right={radio === i + 1 ? <EqualizerIcon /> : undefined}
+            />
+          ))}
+        </View>
+        <Label style={styles.gap}>Toggle (B11)</Label>
+        <View style={styles.stack}>
+          <Toggle
+            size="large"
+            options={[
+              { label: 'Stick', value: 'STICK' },
+              { label: 'Gyro', value: 'GYRO' },
+            ]}
+            value={steering}
+            onChange={setSteering}
+          />
+          <View style={styles.toggleRow}>
+            <Label size={18} color={colors.muted2}>
+              Blinkers
+            </Label>
+            <Toggle
+              options={[
+                { label: 'Off', value: false },
+                { label: 'On', value: true },
+              ]}
+              value={blinkers}
+              onChange={setBlinkers}
+            />
+          </View>
+        </View>
         <Label style={styles.gap}>Heading 88</Label>
         <Heading size={88}>WebCar</Heading>
         <Label style={styles.gap}>Heading 34</Label>
@@ -251,6 +439,18 @@ const styles = StyleSheet.create({
   tile: { flex: 1 },
   stack: { gap: space.m, marginTop: space.s },
   buttonRow: { flexDirection: 'row', gap: 10, marginTop: space.s },
+  panel: {
+    backgroundColor: colors.surface,
+    padding: 18,
+    marginTop: space.s,
+  },
+  panelBody: { marginTop: space.m },
+  list: { gap: 8, marginTop: space.s },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   profileItem: { paddingVertical: space.s },
   connection: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   barsRow: {
