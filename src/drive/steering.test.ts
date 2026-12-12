@@ -13,3 +13,12 @@ test.each([
 ])('$why: dx $dx → s $s', ({ dx, s }) => {
   expect(stickToSteer(dx, 100)).toBe(s);
 });
+
+// Promień 64 — drążek na iPhonie 12 Pro po skalowaniu (A10).
+test.each([
+  { dx: 9, s: 0, why: 'strefa martwa (15 % promienia = 9,6)' },
+  { dx: 36.8, s: 50, why: 'połowa zakresu' },
+  { dx: -64, s: -100, why: 'krawędź w lewo' },
+])('promień 64, $why: dx $dx → s $s', ({ dx, s }) => {
+  expect(stickToSteer(dx, 64)).toBe(s);
+});
