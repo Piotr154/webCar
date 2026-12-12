@@ -101,9 +101,7 @@ export function isNameValid(
   if (normalized.length < 1 || normalized.length > MAX_NAME_LENGTH) {
     return false;
   }
-  return !profiles.some(
-    (p) => p.id !== excludeId && p.name === normalized,
-  );
+  return !profiles.some((p) => p.id !== excludeId && p.name === normalized);
 }
 
 // Między tym sprawdzeniem a UPDATE inny kod może usunąć ten profil.
