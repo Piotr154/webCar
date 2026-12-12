@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.3 · zgodna z kontekstem v2.50 i planem Sprintu 1 w wersji 1.32
+Stan: 12 grudnia 2026 · wersja dokumentu 2.4 · zgodna z kontekstem v2.51 i planem Sprintu 1 w wersji 1.33
 
 ## W skrócie
 
@@ -278,7 +278,7 @@ GYRO i kamera to Sprint 3 — tu przełączniki tylko zapisują ustawienie.
 **B · zależy od: B13**
 
 1. `src/db/profiles.test.ts` (Jest, jak w A8 — `npm test`) dla `normalizeName` i `isNameValid`.
-2. Przypadki: pusta nazwa, same spacje, 12 i 13 znaków, spacje na brzegach, duplikat innej wielkości liter, własna nazwa przy edycji (`excludeId`).
+2. Przypadki: pusta nazwa, same spacje, 12 i 13 znaków, spacje na brzegach, zamiana na wielkie litery, duplikat innej wielkości liter, własna nazwa przy edycji (`excludeId`).
 
 **Gotowe, gdy:**
 
@@ -298,6 +298,11 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.4 (12 XII) — nazwy profili wielkimi literami
+
+- **B17:** nowy przypadek testowy — zamiana na wielkie litery w `normalizeName`.
+- **Kontekst v2.51, plan Sprintu 1 w wersji 1.33:** `normalizeName` zamienia litery na wielkie, nazwy trafiają do bazy wielkimi literami.
 
 ### 2.3 (12 XII) — B12 gotowe
 
