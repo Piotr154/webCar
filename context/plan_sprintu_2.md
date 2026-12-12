@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.2 · zgodna z kontekstem v2.49 i planem Sprintu 1 w wersji 1.32
+Stan: 12 grudnia 2026 · wersja dokumentu 2.3 · zgodna z kontekstem v2.50 i planem Sprintu 1 w wersji 1.32
 
 ## W skrócie
 
@@ -38,7 +38,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | Do zrobienia |
 | A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | Do zrobienia |
 | B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Gotowe |
-| B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Do zrobienia |
+| B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Gotowe |
 | B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Do zrobienia |
 | B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Do zrobienia |
 | B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Do zrobienia |
@@ -298,6 +298,12 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.3 (12 XII) — B12 gotowe
+
+- **B12 gotowe:** status w tabeli zadań. `src/app/profiles.tsx` z listą kart `ProfileCard` (`src/components/`) i USE THIS PROFILE → `activate(id)`.
+- **Odstępstwa od opisu B12, zgodnie z makietami 10 i 10A:** „+ NEW PROFILE” to kafelek na końcu listy, widoczny zawsze (także przy zaznaczeniu, gdy na dole jest USE THIS PROFILE); zaznaczona karta ma tylko ołówek, bez kosza.
+- **Kontekst v2.50:** w sekcji 8 („Stan prac aplikacji — Sprint 2”) B12 jako gotowe.
 
 ### 2.2 (12 XII) — B11 gotowe
 
