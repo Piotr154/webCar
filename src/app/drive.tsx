@@ -66,6 +66,7 @@ export default function DriveScreen() {
   const [power, setPower] = useState(0);
   const [deflection, setDeflection] = useState(0);
   const [clock, setClock] = useState(formatClock(0));
+  const [ping, setPing] = useState<number | null>(null);
 
   useEffect(() => {
     const startedAt = Date.now();
@@ -78,6 +79,7 @@ export default function DriveScreen() {
       send({ t: 'drv', g, s: steerRef.current, c: 0 });
       setPower(g);
       setClock(formatClock(Date.now() - startedAt));
+      setPing(getPingAvg());
       next = Math.max(next + DRV_INTERVAL_MS, Date.now());
       timer = setTimeout(tick, next - Date.now());
     }
@@ -127,8 +129,6 @@ export default function DriveScreen() {
     onBegin: () => pressPedal('FWD'),
     onFinalize: () => releasePedal('FWD'),
   });
-
-  const ping = getPingAvg();
 
   return (
     <View

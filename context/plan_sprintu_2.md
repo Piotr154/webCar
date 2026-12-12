@@ -304,6 +304,7 @@ Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze
 - **A10 gotowe:** status w tabeli zadań. `src/app/drive.tsx` z elementami z `src/components/drive/` (`StatusTiles`, `PowerGauge`, `Stick`, `Pedal`, `SideButtons`) i `pingColor(bars)` w `src/connection/linkQuality.ts` z testem. Pętla 20 Hz i gesty bez zmian względem A7.
 - **Odstępstwo od makiety 01:** wskaźnik POWER bez limitu mocy — bez ciemnożółtych kresek i białej wskazówki, tylko żółte do aktualnej mocy i szare.
 - **Do czasu A11–A13:** CRUISE, E-STOP, HORN i LED są narysowane bez akcji (LED jako wyłączony); ☰ wraca do ekranu głównego, bo menu doda A13.
+- **Poprawki po przeglądzie:** ping czytany w pętli 20 Hz do stanu, a nie w renderze — React Compiler zapamiętywał wynik `getPingAvg()` z pierwszego renderu i ping się nie zmieniał; wzór kropek na pedałach w `<Defs>`.
 - **Kontekst v2.52:** A10 w sekcji 8, opis wskaźnika POWER w sekcji 11. **Plan Sprintu 1 w wersji 1.34:** `src/components/drive/` w strukturze projektu.
 
 ### 2.5 (12 XII) — kosz na zaznaczonej karcie profilu
