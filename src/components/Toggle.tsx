@@ -33,7 +33,7 @@ export function Toggle<T>({
           <Pressable
             key={option.label}
             accessibilityRole="radio"
-            accessibilityState={{ selected }}
+            accessibilityState={{ checked: selected }}
             onPress={() => {
               if (!selected) onChange(option.value);
             }}
@@ -60,7 +60,7 @@ export function Toggle<T>({
 const styles = StyleSheet.create({
   largeRow: { flexDirection: 'row', gap: 8 },
   // Obie komórki mają ramkę, żeby były tej samej wysokości;
-  // zaznaczona dostaje ramkę w kolorze tła (styles.selected).
+  // zaznaczona dostaje żółtą ramkę (styles.selectedBorder), żeby zlewała się z tłem.
   largeCell: {
     flex: 1,
     padding: 16,

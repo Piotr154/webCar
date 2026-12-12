@@ -23,7 +23,7 @@ export function ColorPicker({ colors, value, onChange }: Props) {
             key={color}
             accessibilityRole="radio"
             accessibilityLabel={`Color ${i + 1}`}
-            accessibilityState={{ selected }}
+            accessibilityState={{ checked: selected }}
             onPress={() => {
               if (!selected) onChange(color);
             }}

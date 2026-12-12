@@ -30,7 +30,7 @@ export function ListRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityState={{ checked: selected }}
       style={({ pressed }) => [
         styles.row,
         station ? styles.station : styles.sound,
