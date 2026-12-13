@@ -12,6 +12,7 @@ type Props = {
   size?: keyof typeof SIZES;
   color?: string;
   offColor?: string;
+  scale?: number;
 };
 
 export function SignalBars({
@@ -19,17 +20,22 @@ export function SignalBars({
   size = 'small',
   color = colors.accent,
   offColor = colors.disabled,
+  scale = 1,
 }: Props) {
   const { width, heights } = SIZES[size];
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { gap: 3 * scale }]}>
       {heights.map((height, i) => (
         <View
           key={i}
           style={[
             styles.bar,
-            { width, height, backgroundColor: i < level ? color : offColor },
+            {
+              width: width * scale,
+              height: height * scale,
+              backgroundColor: i < level ? color : offColor,
+            },
           ]}
         />
       ))}
@@ -38,6 +44,6 @@ export function SignalBars({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  row: { flexDirection: 'row', alignItems: 'flex-end' },
   bar: { transform: [{ skewX: '-14deg' }] },
 });
