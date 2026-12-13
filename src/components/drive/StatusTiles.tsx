@@ -83,6 +83,7 @@ export function LinkTile({ bars, ping, scale }: LinkTileProps) {
         <SignalBars
           level={bars}
           size="large"
+          scale={scale}
           color={weak ? colors.danger : colors.accent}
         />
         <Heading size={32 * scale} color={pingColor(bars)}>

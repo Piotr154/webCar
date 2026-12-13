@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 12 grudnia 2026 · wersja dokumentu 1.34 · zgodna z kontekstem v2.52 i makietami z 3 XI (lista zmian na końcu)
+Stan: 13 grudnia 2026 · wersja dokumentu 1.35 · zgodna z kontekstem v2.55 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -374,7 +374,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
    export const ACCEL_0_100_MS = 4000;
    export const DECEL_100_0_MS = 6000;
    export const BRAKE_100_0_MS = 3000;
-   export const STICK_DEADZONE_PT = 15;             // strefa martwa drążka: s = 0
+   export const STICK_DEADZONE = 0.15;              // strefa martwa drążka (ułamek promienia): s = 0
    export const GYRO_DEADZONE_DEG = 3;              // strefa martwa przechyłu: s = 0
    export const GYRO_MAX_DEG = 30;                  // przechył dający pełny skręt (s = ±100)
    export const GYRO_SMOOTHING = 0.3;               // wygładzanie: s += k × (cel − s) co ramkę
@@ -555,10 +555,12 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
 
    ```ts
    // dx — poziome odchylenie palca od środka drążka (pt), radius — zasięg gałki (pt)
+   // Strefa martwa to ułamek promienia, więc skaluje się razem z drążkiem.
    export function stickToSteer(dx: number, radius: number): number {
+     const deadzone = STICK_DEADZONE * radius;
      const dist = Math.abs(dx);
-     if (dist < STICK_DEADZONE_PT) return 0;
-     const ratio = Math.min(1, (dist - STICK_DEADZONE_PT) / (radius - STICK_DEADZONE_PT));
+     if (dist < deadzone) return 0;
+     const ratio = Math.min(1, (dist - deadzone) / (radius - deadzone));
      return Math.round(Math.sign(dx) * ratio * 100);
    }
    ```
@@ -640,7 +642,7 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
 1. `npx expo install jest-expo jest @types/jest -- --save-dev`; w `package.json`: `"test": "jest"` w `scripts` i `"jest": { "preset": "jest-expo" }`. `@types/jest` jest potrzebny, żeby `npx tsc --noEmit` znał `test` i `expect`. Dwie pułapki: `expo install` zapisał paczki w `dependencies` mimo `--save-dev` — przeniesione ręcznie do `devDependencies` (potem `npm install`, żeby poprawić `package-lock.json`); TypeScript 6 nie dołączył sam typów z `@types/jest`, więc w `tsconfig.json` jest `"types": ["jest"]`. Alias `@/` działa w Jest bez `moduleNameMapper` — `jest-expo` czyta ścieżki z `tsconfig.json`.
 2. `src/connection/linkQuality.test.ts` — wszystkie przypadki z tabeli w A4. Dodatkowo progi włącznie: RSSI −55 i ping 30 → 4 kreski, dokładnie 0,5 s bez telemetrii → jeszcze 4, dokładnie 2 s → jeszcze 1 (nie 0).
 3. `src/drive/pedals.test.ts` — co najmniej: `nextPower(0, 'FWD') > 0`; `nextPower(0, 'REV') < 0`; `nextPower(100, 'FWD') === 100`; `nextPower(0.5, null) === 0` (zwalnianie nie przechodzi przez zero); hamowanie szybsze niż zwalnianie: `50 - nextPower(50, 'REV') > 50 - nextPower(50, null)`. Dodatkowo: to samo dla jazdy wstecz (−100, −0,5); REV w trakcie jazdy do przodu hamuje, a potem rusza wstecz; czasy 0 → 100 (FWD), 100 → 0 (bez pedału) i hamowanie 100 → 0 (REV) zgodne z `ACCEL_0_100_MS`, `DECEL_100_0_MS` i `BRAKE_100_0_MS` z tolerancją ±1 ramka — przez zaokrąglenia liczb z przecinkiem zwalnianie trwa 121 ramek, a nie 120, a hamowanie kończy się na −0,00…, a nie dokładnie na 0.
-4. `src/drive/steering.test.ts` — co najmniej (dla `radius = 100`, `STICK_DEADZONE_PT = 15`): `stickToSteer(0, 100) === 0`; `stickToSteer(14, 100) === 0` (strefa martwa); `stickToSteer(15, 100) === 0` (brak skoku na skraju strefy martwej); `stickToSteer(100, 100) === 100`; `stickToSteer(-100, 100) === -100`; `stickToSteer(150, 100) === 100` (obcięcie); `stickToSteer(57.5, 100) === 50` (połowa zakresu). Dodatkowo symetria w lewo: −14 → 0, −57,5 → −50. Bez przypadku −15: funkcja zwraca tam `-0`, a `toBe(0)` w Jest odróżnia `-0` od `0` (do auta i tak idzie `0`, bo `JSON.stringify` zapisuje `-0` jako `0`).
+4. `src/drive/steering.test.ts` — co najmniej (dla `radius = 100`, czyli strefa martwa 15): `stickToSteer(0, 100) === 0`; `stickToSteer(14, 100) === 0` (strefa martwa); `stickToSteer(15, 100) === 0` (brak skoku na skraju strefy martwej); `stickToSteer(100, 100) === 100`; `stickToSteer(-100, 100) === -100`; `stickToSteer(150, 100) === 100` (obcięcie); `stickToSteer(57.5, 100) === 50` (połowa zakresu). Dodatkowo symetria w lewo: −14 → 0, −57,5 → −50. Bez przypadku −15: funkcja zwraca tam `-0`, a `toBe(0)` w Jest odróżnia `-0` od `0` (do auta i tak idzie `0`, bo `JSON.stringify` zapisuje `-0` jako `0`).
 5. `npm test` przed każdym PR, który zmienia te pliki.
 
 **Gotowe, gdy:**
@@ -876,7 +878,7 @@ Lista nie obejmuje rzadkich odcieni z makiet (np. `#7d8085` — MIN/MAX w statys
 | `PrimaryButton({ label, onPress, disabled, size, icon })` | tło accent, napis Heading 44 (DRIVE) albo 28 (pozostałe) w kolorze `onAccent`, po prawej dwie strzałki » (TEST HORN: ikona głośnika), ścięty prawy dolny róg 18 (DRIVE) albo 14; wyłączony: tło `disabledBackground`, napis i strzałki `dim` (08A) | DRIVE, CREATE i SAVE (okna profilu), USE THIS PROFILE, TEST HORN, CLEAR HISTORY, START DRIVING, BACK TO DRIVING |
 | `Button({ label, variant })` | wysokość 52, napis Heading 24; `outline`: ramka 1,5 `border`, napis `text2`; `danger`: tło danger, napis prawie czarny, ścięty róg 10 (CLOSE w 19 też ma ścięty róg) | outline: CANCEL, QUIT, CLOSE; danger: DELETE, CLEAR, RETRY |
 | `InfoTile({ label, children })` | tło surface, lewa krawędź 4 `borderSoft`, Label 12, wartość Heading 26 | Home (4 kafelki) |
-| `SignalBars({ level, color, size, offColor })` | 4 paski pochylone o −14°, odstęp 3; Home: szerokość 5, wysokości 9/14/19/24; ekran jazdy: szerokość 6, wysokości 10/16/22/28; zgaszone w kolorze `disabled`, w 06 (CONNECTION LOST) czerwonawe `#4a3432` | Home, ekran jazdy |
+| `SignalBars({ level, color, size, offColor, scale })` | 4 paski pochylone o −14°, odstęp 3; Home: szerokość 5, wysokości 9/14/19/24; ekran jazdy: szerokość 6, wysokości 10/16/22/28; `scale` (domyślnie 1) mnoży wymiary i odstęp — ekran jazdy podaje swoją skalę (A10); zgaszone w kolorze `disabled`, w 06 (CONNECTION LOST) czerwonawe `#4a3432` | Home, ekran jazdy |
 | `Dialog({ visible, title, marker, children })` | pod spodem `overlay`; panel surface z lewym czerwonym paskiem 3; tytuł Heading 32 (na ekranie jazdy 34); kwadracik 13×13 przed tytułem tylko przy błędach połączenia (06, 19) | 06, 11B, 16, 19 |
 
 **Wskazówki:**
@@ -991,6 +993,13 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.35 (13 XII) — strefa martwa drążka i `SignalBars` jak w kodzie
+
+- **A1, A7, A8:** `STICK_DEADZONE = 0.15` (ułamek promienia drążka) zamiast `STICK_DEADZONE_PT = 15`, jak w kodzie od poprawki A10 (plan Sprintu 2, 2.8). Dla promienia 100 strefa martwa to dalej 15, więc przypadki testowe z A8 się nie zmieniają.
+- **Tabela B6, `SignalBars`:** nowy prop `scale` (domyślnie 1) mnoży wymiary i odstęp; ekran jazdy podaje swoją skalę (A10).
+- **Kontrakt B4:** `isNameValid` normalizuje też nazwy istniejących profili, więc wynik nie zależy od tego, jak nazwa trafiła do bazy. Opis kontraktu bez zmian.
+- **Zgodność z kontekstem v2.55:** sekcja 12 — strefa martwa drążka ok. 15 % promienia; sekcja 8 (B6) — `scale` w opisie `SignalBars`.
 
 ### 1.34 (12 XII) — elementy ekranu jazdy w `src/components/drive/`
 
