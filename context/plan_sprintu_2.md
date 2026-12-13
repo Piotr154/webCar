@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 12 grudnia 2026 · wersja dokumentu 2.8 · zgodna z kontekstem v2.54 i planem Sprintu 1 w wersji 1.34
+Stan: 13 grudnia 2026 · wersja dokumentu 2.9 · zgodna z kontekstem v2.54 i planem Sprintu 1 w wersji 1.35
 
 ## W skrócie
 
@@ -298,6 +298,13 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.9 (13 XII) — poprawki po przeglądzie
+
+- **B11, poprawka:** `SegmentedSlider` w przewijanej liście. Wcześniej przewijanie zaczęte palcem na suwaku przewijało stronę, a suwak i tak zapisywał wartość spod palca. Teraz, dopóki palec nie przesunie się wyraźnie w poziomie (8 pt), gest może przejąć `ScrollView` — wtedy suwak wraca do `value` bez `onChangeEnd`. Ważne dla suwaków w B14–B16.
+- **B4, poprawka:** `isNameValid` i „Profile z makiet” na `/dev` porównują nazwy po normalizacji obu stron.
+- **A10, poprawka:** kreski `SignalBars` na ekranie jazdy skalują się razem z resztą ekranu (prop `scale`).
+- **Plan Sprintu 1 w wersji 1.35:** A1, A7 i A8 ze `STICK_DEADZONE = 0.15` (dopełnienie 2.8), `scale` w tabeli B6.
 
 ### 2.8 (12 XII) — strefa martwa drążka skalowana razem z drążkiem
 
