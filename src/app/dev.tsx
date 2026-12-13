@@ -12,7 +12,7 @@ import { SignalBars } from '@/components/SignalBars';
 import { Toggle } from '@/components/Toggle';
 import { Heading, Label, Mono } from '@/components/Typography';
 import { resetDb } from '@/db/db';
-import { isNameValid } from '@/db/profiles';
+import { isNameValid, normalizeName } from '@/db/profiles';
 import type { ProfileChanges } from '@/db/profiles';
 import { useProfiles } from '@/state/ProfileContext';
 import { colors, space, underglowColors } from '@/theme';
@@ -100,7 +100,9 @@ export default function DevScreen() {
   async function addMockupProfiles() {
     let karolId: number | null = null;
     for (const mock of MOCKUP_PROFILES) {
-      const existing = profiles.find((p) => p.name === mock.name);
+      const existing = profiles.find(
+        (p) => normalizeName(p.name) === mock.name,
+      );
       const id = existing ? existing.id : await create(mock.name);
       await update(id, mock.changes);
       if (mock.name === 'KAROL') karolId = id;
