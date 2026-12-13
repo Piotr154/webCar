@@ -9,6 +9,8 @@ import {
 import { Heading, Label, Mono } from '@/components/Typography';
 import { colors } from '@/theme';
 
+const SLIDE_SLOP = 8;
+
 type Props = {
   label: string;
   value: number;
@@ -61,13 +63,19 @@ export function SegmentedSlider({
   const dragValue = useRef<number | null>(null);
   const trackLeft = useRef(0);
   const trackWidth = useRef(0);
+  const touchStart = useRef({ x: 0, y: 0 });
+  const sliding = useRef(false);
 
   useEffect(() => {
     if (dragValue.current === null) setShown(value);
   }, [value]);
 
   function move(e: GestureResponderEvent) {
-    const x = e.nativeEvent.pageX - trackLeft.current;
+    const { pageX, pageY } = e.nativeEvent;
+    const dx = Math.abs(pageX - touchStart.current.x);
+    const dy = Math.abs(pageY - touchStart.current.y);
+    if (dx > SLIDE_SLOP && dx > dy) sliding.current = true;
+    const x = pageX - trackLeft.current;
     const next = valueAt(x, trackWidth.current, min, max, step);
     dragValue.current = next;
     setShown(next);
@@ -77,6 +85,8 @@ export function SegmentedSlider({
     // Lewy brzeg toru na ekranie liczymy przy każdym dotknięciu
     // (segmenty mają pointerEvents="none", więc locationX liczy się od toru).
     trackLeft.current = e.nativeEvent.pageX - e.nativeEvent.locationX;
+    touchStart.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+    sliding.current = false;
     move(e);
   }
 
@@ -84,6 +94,11 @@ export function SegmentedSlider({
     const final = dragValue.current;
     dragValue.current = null;
     if (final !== null && final !== value) onChangeEnd(final);
+  }
+
+  function cancel() {
+    dragValue.current = null;
+    setShown(value);
   }
 
   // Dostępność (VoiceOver): przesuwanie w górę/dół zmienia o jeden krok.
@@ -129,12 +144,12 @@ export function SegmentedSlider({
         }}
         onStartShouldSetResponder={() => true}
         onMoveShouldSetResponder={() => true}
-        // Nie oddajemy gestu ScrollView, gdy palec zjedzie trochę w pionie.
-        onResponderTerminationRequest={() => false}
+        // Przewijanie może przejąć gest, dopóki palec nie ruszył w poziomie.
+        onResponderTerminationRequest={() => !sliding.current}
         onResponderGrant={start}
         onResponderMove={move}
         onResponderRelease={finish}
-        onResponderTerminate={finish}
+        onResponderTerminate={cancel}
       >
         <View style={styles.track} pointerEvents="none">
           {Array.from({ length: segments }, (_, i) => (
