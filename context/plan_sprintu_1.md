@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 13 grudnia 2026 · wersja dokumentu 1.35 · zgodna z kontekstem v2.54 i makietami z 3 XI (lista zmian na końcu)
+Stan: 13 grudnia 2026 · wersja dokumentu 1.35 · zgodna z kontekstem v2.55 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -999,7 +999,7 @@ Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 
 - **A1, A7, A8:** `STICK_DEADZONE = 0.15` (ułamek promienia drążka) zamiast `STICK_DEADZONE_PT = 15`, jak w kodzie od poprawki A10 (plan Sprintu 2, 2.8). Dla promienia 100 strefa martwa to dalej 15, więc przypadki testowe z A8 się nie zmieniają.
 - **Tabela B6, `SignalBars`:** nowy prop `scale` (domyślnie 1) mnoży wymiary i odstęp; ekran jazdy podaje swoją skalę (A10).
 - **Kontrakt B4:** `isNameValid` normalizuje też nazwy istniejących profili, więc wynik nie zależy od tego, jak nazwa trafiła do bazy. Opis kontraktu bez zmian.
-- **Zgodność z kontekstem v2.54:** sekcja 12 — strefa martwa drążka ok. 15 % promienia.
+- **Zgodność z kontekstem v2.55:** sekcja 12 — strefa martwa drążka ok. 15 % promienia; sekcja 8 (B6) — `scale` w opisie `SignalBars`.
 
 ### 1.34 (12 XII) — elementy ekranu jazdy w `src/components/drive/`
 

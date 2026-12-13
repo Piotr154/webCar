@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 13 grudnia 2026 · wersja dokumentu 2.9 · zgodna z kontekstem v2.54 i planem Sprintu 1 w wersji 1.35
+Stan: 13 grudnia 2026 · wersja dokumentu 2.9 · zgodna z kontekstem v2.55 i planem Sprintu 1 w wersji 1.35
 
 ## W skrócie
 
@@ -305,6 +305,7 @@ Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze
 - **B4, poprawka:** `isNameValid` i „Profile z makiet” na `/dev` porównują nazwy po normalizacji obu stron.
 - **A10, poprawka:** kreski `SignalBars` na ekranie jazdy skalują się razem z resztą ekranu (prop `scale`).
 - **Plan Sprintu 1 w wersji 1.35:** A1, A7 i A8 ze `STICK_DEADZONE = 0.15` (dopełnienie 2.8), `scale` w tabeli B6.
+- **Kontekst v2.55:** w sekcji 8 (B6) `scale` w opisie `SignalBars`.
 
 ### 2.8 (12 XII) — strefa martwa drążka skalowana razem z drążkiem
 
