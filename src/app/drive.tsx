@@ -3,13 +3,24 @@ import { router, useFocusEffect } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import {
+  GestureDetector,
+  useLongPressGesture,
+  usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Heading } from '@/components/Typography';
-import { DRV_INTERVAL_MS } from '@/config';
-import { getPingAvg, send } from '@/connection/connection';
-import { nextPower, type Pedal as PedalName } from '@/drive/pedals';
+import { DRV_INTERVAL_MS, ESTOP_HOLD_MS } from '@/config';
+import {
+  getPingAvg,
+  getStatus,
+  onTelemetry,
+  send,
+} from '@/connection/connection';
+import { driveStep, toggleCruise, type DriveState } from '@/drive/driveStep';
+import { type Pedal as PedalName } from '@/drive/pedals';
 import { stickToSteer } from '@/drive/steering';
 import { Pedal } from '@/components/drive/Pedal';
 import { PowerGauge } from '@/components/drive/PowerGauge';
@@ -62,11 +73,26 @@ export default function DriveScreen() {
 
   const pedalRef = useRef<PedalName>(null);
   const steerRef = useRef(0);
-  const powerRef = useRef(0);
+  const driveRef = useRef<DriveState>({ power: 0, cruise: false });
+  const estopRef = useRef(false);
+  const autoStopRef = useRef(false);
+  const estopAtTouchRef = useRef(false);
   const [power, setPower] = useState(0);
+  const [cruise, setCruise] = useState(false);
+  const [estop, setEstop] = useState(false);
   const [deflection, setDeflection] = useState(0);
   const [clock, setClock] = useState(formatClock(0));
   const [ping, setPing] = useState<number | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onTelemetry((t) => {
+      estopRef.current = t.es === 1;
+      autoStopRef.current = t.as === 1;
+      if (t.es === 1) pedalRef.current = null;
+      setEstop(t.es === 1);
+    });
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const startedAt = Date.now();
@@ -74,10 +100,17 @@ export default function DriveScreen() {
     let timer: ReturnType<typeof setTimeout>;
 
     function tick() {
-      powerRef.current = nextPower(powerRef.current, pedalRef.current);
-      const g = Math.round(powerRef.current);
-      send({ t: 'drv', g, s: steerRef.current, c: 0 });
+      const drive = driveStep(driveRef.current, {
+        pedal: pedalRef.current,
+        estop: estopRef.current,
+        autoStop: autoStopRef.current,
+        offline: getStatus() === 'offline',
+      });
+      driveRef.current = drive;
+      const g = Math.round(drive.power);
+      send({ t: 'drv', g, s: steerRef.current, c: drive.cruise ? 1 : 0 });
       setPower(g);
+      setCruise(drive.cruise);
       setClock(formatClock(Date.now() - startedAt));
       setPing(getPingAvg());
       next = Math.max(next + DRV_INTERVAL_MS, Date.now());
@@ -103,11 +136,29 @@ export default function DriveScreen() {
   }
 
   function pressPedal(p: 'FWD' | 'REV') {
+    if (estopRef.current) return;
     if (pedalRef.current === null) pedalRef.current = p;
   }
 
   function releasePedal(p: 'FWD' | 'REV') {
     if (pedalRef.current === p) pedalRef.current = null;
+  }
+
+  function pressCruise() {
+    driveRef.current = toggleCruise(driveRef.current, estopRef.current);
+    setCruise(driveRef.current.cruise);
+  }
+
+  function engageEstop() {
+    estopAtTouchRef.current = estopRef.current;
+    if (estopRef.current) return;
+    send({ t: 'act', a: 'estop', on: 1 });
+    driveRef.current = { power: 0, cruise: false };
+    setCruise(false);
+  }
+
+  function releaseEstopIfWasOn() {
+    if (estopAtTouchRef.current) send({ t: 'act', a: 'estop', on: 0 });
   }
 
   const stick = usePanGesture({
@@ -128,6 +179,16 @@ export default function DriveScreen() {
     minDistance: 0,
     onBegin: () => pressPedal('FWD'),
     onFinalize: () => releasePedal('FWD'),
+  });
+  const cruiseTap = useTapGesture({
+    runOnJS: true,
+    onActivate: () => pressCruise(),
+  });
+  const estopPress = useLongPressGesture({
+    runOnJS: true,
+    minDuration: ESTOP_HOLD_MS,
+    onBegin: () => engageEstop(),
+    onActivate: () => releaseEstopIfWasOn(),
   });
 
   return (
@@ -177,16 +238,33 @@ export default function DriveScreen() {
           </Heading>
         </View>
         <View style={[styles.gauge, { height: 164 * scale }]}>
-          <PowerGauge power={power} scale={scale} />
+          <PowerGauge power={power} cruise={cruise} scale={scale} />
         </View>
       </View>
 
       <View style={[styles.side, styles.sideRight]}>
         <View style={{ width: SIDE_BUTTON_WIDTH * scale, gap: 14 * scale }}>
-          <CruiseButton enabled={power > 0} scale={scale} />
-          <EStopButton scale={scale} />
+          <GestureDetector gesture={cruiseTap}>
+            <View>
+              <CruiseButton
+                enabled={power > 0 && !estop}
+                engaged={cruise}
+                scale={scale}
+              />
+            </View>
+          </GestureDetector>
+          <GestureDetector gesture={estopPress}>
+            <View>
+              <EStopButton engaged={estop} scale={scale} />
+            </View>
+          </GestureDetector>
         </View>
-        <View style={[styles.bottomRow, { gap: 12 * scale }]}>
+        <View
+          style={[
+            styles.bottomRow,
+            { gap: 12 * scale, opacity: estop ? 0.35 : 1 },
+          ]}
+        >
           <GestureDetector gesture={rev}>
             <View>
               <Pedal label="REV" lit={power < 0} size="small" scale={scale} />
@@ -194,7 +272,12 @@ export default function DriveScreen() {
           </GestureDetector>
           <GestureDetector gesture={fwd}>
             <View>
-              <Pedal label="FWD" lit={power > 0} size="large" scale={scale} />
+              <Pedal
+                label="FWD"
+                lit={power > 0 && !cruise}
+                size="large"
+                scale={scale}
+              />
             </View>
           </GestureDetector>
         </View>

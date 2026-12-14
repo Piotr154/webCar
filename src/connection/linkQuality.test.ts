@@ -8,7 +8,7 @@ test.each([
   { rssi: -80, ping: 20, ms: 100, bars: 1, why: 'RSSI poniżej -75' },
   { rssi: -50, ping: 120, ms: 100, bars: 1, why: 'ping powyżej 100' },
   { rssi: -50, ping: 20, ms: 700, bars: 1, why: 'ponad 0,5 s bez telemetrii' },
-  { rssi: -50, ping: 20, ms: 2500, bars: 0, why: 'CONNECTION LOST' },
+  { rssi: -50, ping: 20, ms: 1500, bars: 0, why: 'CONNECTION LOST' },
   {
     rssi: -60,
     ping: null,
@@ -33,9 +33,9 @@ test.each([
   {
     rssi: -50,
     ping: 20,
-    ms: 2000,
+    ms: 1000,
     bars: 1,
-    why: 'dokładnie 2 s to jeszcze nie LOST',
+    why: 'dokładnie 1 s to jeszcze nie LOST',
   },
 ])('$why → $bars', ({ rssi, ping, ms, bars }) => {
   expect(computeLinkBars(rssi, ping, ms)).toBe(bars);

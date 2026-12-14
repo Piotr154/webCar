@@ -25,10 +25,11 @@ const LINES = Array.from({ length: TICKS }, (_, i) => {
 
 type Props = {
   power: number;
+  cruise: boolean;
   scale: number;
 };
 
-export function PowerGauge({ power, scale }: Props) {
+export function PowerGauge({ power, cruise, scale }: Props) {
   const gaugeScale = scale * ZOOM;
   const percent = Math.abs(power);
   const lit = Math.ceil((percent / 100) * TICKS);
@@ -57,7 +58,7 @@ export function PowerGauge({ power, scale }: Props) {
           color={colors.accent}
           style={{ letterSpacing: 2.2 * gaugeScale }}
         >
-          Power
+          {cruise ? 'Cruise' : 'Power'}
         </Label>
         <View style={[styles.value, { gap: 5 * gaugeScale }]}>
           <Heading size={58 * gaugeScale}>{percent}</Heading>

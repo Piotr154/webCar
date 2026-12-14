@@ -1,5 +1,6 @@
 const { WebSocketServer } = require('ws');
 const server = new WebSocketServer({ port: 8080, path: '/ws' });
+const LINK_TIMEOUT_MS = 1000;
 const car = {
   es: 0,
   as: 0,
@@ -15,6 +16,7 @@ const car = {
 };
 let drvCount = 0,
   lastDrv = 0,
+  lastDrvG = 0,
   maxGap = 0,
   lastMsgAt = 0;
 
@@ -34,7 +36,7 @@ server.on('connection', (client) => {
   });
   console.log('klient połączony');
   lastMsgAt = Date.now();
-  client.send(JSON.stringify({ t: 'hello', fw: 'mock-1.0' }));
+  client.send(JSON.stringify({ t: 'hello', fw: 'mock-1.1' }));
   client.on('close', () => {
     if (server.clients.size > 0) return;
     lastMsgAt = 0;
@@ -57,6 +59,7 @@ server.on('connection', (client) => {
       const now = Date.now();
       if (lastDrv) maxGap = Math.max(maxGap, now - lastDrv);
       lastDrv = now;
+      lastDrvG = msg.g;
       drvCount++;
       if (msg.g === 0) car.as = 0;
       const blocked = car.es || (car.as && msg.g > 0);
@@ -92,17 +95,24 @@ setInterval(() => {
 }, 100);
 
 setInterval(() => {
-  if (lastDrv && Date.now() - lastDrv > 300) {
-    console.log('FAILSAFE: brak drv > 300 ms → moc 0, koła prosto');
+  if (lastDrv && Date.now() - lastDrv > LINK_TIMEOUT_MS) {
+    console.log('FAILSAFE: brak drv > 1 s → moc 0, koła prosto');
+    if (lastDrvG !== 0) {
+      car.es = 1;
+      console.log('FAILSAFE w trakcie jazdy → E-STOP');
+    }
     car.g = 0;
     car.s = 0;
     lastDrv = 0;
   }
-  if (lastMsgAt && Date.now() - lastMsgAt > 2000) {
-    console.log('brak wiadomości > 2 s → zamykam połączenie');
+  if (lastMsgAt && Date.now() - lastMsgAt > LINK_TIMEOUT_MS) {
+    console.log('brak wiadomości > 1 s → zamykam połączenie');
     server.clients.forEach((client) => client.terminate());
     lastMsgAt = 0;
   }
+}, 10);
+
+setInterval(() => {
   if (drvCount) {
     console.log(
       `drv ${drvCount}/s, max przerwa ${maxGap} ms, g=${car.g} s=${car.s} c=${car.c}`,

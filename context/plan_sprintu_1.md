@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 13 grudnia 2026 · wersja dokumentu 1.35 · zgodna z kontekstem v2.55 i makietami z 3 XI (lista zmian na końcu)
+Stan: 14 grudnia 2026 · wersja dokumentu 1.36 · zgodna z kontekstem v2.56 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -35,7 +35,7 @@ Poza repo zostają materiały zespołu nieistotne dla aplikacji: stary plan sprz
 | Obszar | Stany ekranów | Trudność | Co jest trudne |
 |---|---|---|---|
 | Ekran jazdy | 01–07 (9) | wysoka | drążek i pedał naraz (multi-touch), skręt proporcjonalny do wychylenia, pętla 20 Hz, model pedałów, CRUISE, E-STOP, auto-stop, CONNECTION LOST, GYRO, wideo MJPEG i CAMERA CONNECTION LOST (05A) |
-| Łączność | — (używana wszędzie) | wysoka | wznawianie połączenia, ping co 0,5 s, wskaźnik 4 kresek, synchronizacja po połączeniu (cfg, radio, podświetlenie) |
+| Łączność | — (używana wszędzie) | wysoka | wznawianie połączenia, ping co 0,25 s, wskaźnik 4 kresek, synchronizacja po połączeniu (cfg, radio, podświetlenie) |
 | Ustawienia z autozapisem | 13, 14, 18, 18A, 19 (5) | średnia | zapis i wysyłanie zmian od razu (bez SAVE), podgląd podświetlenia na Light & sound, TEST HORN i NO CONNECTION, synchronizacja radia |
 | Profile | 10–11B (5) | niska–średnia | dodawanie, zmiana nazwy, usuwanie, walidacja nazw |
 | Home, Menu, Telemetry | 08, 08A, 09, 15–17 (6) | niska | wyświetlanie danych z bazy i telemetrii |
@@ -361,10 +361,10 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 
    // Stałe z sekcji 12 [SZACUNEK] — zmieniamy tylko tutaj
    export const DRV_INTERVAL_MS = 50;               // ramki drv 20 Hz
-   export const PING_INTERVAL_MS = 500;             // ping na każdym ekranie
+   export const PING_INTERVAL_MS = 250;             // ping na każdym ekranie
    export const RECONNECT_DELAY_MS = 1000;
    export const TEL_STALE_MS = 500;                 // > 0,5 s bez telemetrii = 1 kreska
-   export const TEL_LOST_MS = 2000;                 // > 2 s = OFFLINE / CONNECTION LOST
+   export const TEL_LOST_MS = 1000;                 // > 1 s = OFFLINE / CONNECTION LOST
    export const CAMERA_RETRY_MS = 3000;             // ponowne otwarcie strumienia (05A)
    export const LINK_LEVELS = [                     // od najlepszego; decyduje gorszy pomiar
      { bars: 4, minRssi: -55, maxPing: 30 },
@@ -395,12 +395,12 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 1. Folder `tools/mock-car`, w nim `npm init -y` i `npm i ws`.
 2. `tools/mock-car/server.js` (Node + `ws`, port 8080, ścieżka `/ws`) — kod jest w repo, tu tylko co robi:
    - po połączeniu `hello`, potem `tel` co 100 ms; `pong` na `ping`;
-   - `drv`: E-STOP i blokada auto-stopu zerują moc, skręt obcięty do ±100; failsafe po 300 ms bez `drv` (moc 0, koła prosto);
+   - `drv`: E-STOP i blokada auto-stopu zerują moc, skręt obcięty do ±100; failsafe po 1 s bez `drv` (moc 0, koła prosto, a gdy ostatnie `g` ≠ 0 — także E-STOP);
    - `act` zapisuje E-STOP, LED i radio; `act` i `cfg` wypisuje w konsoli, `drv` tylko jako statystykę co sekundę (liczba ramek, najdłuższa przerwa i bieżące `g`, `s`, `c`);
    - nowe połączenie zastępuje stare (`zamykam poprzednie połączenie` w konsoli).
 3. Klawisze: `p` pauza telemetrii (utrata łącza), `k` zerwanie połączenia, `l` opóźnienie `pong` +120 ms, `w` słaby sygnał (RSSI −80), `e` błąd przedniego czujnika, `a` auto-stop (tylko przy `c` = 1; `as` = 1 aż do ramki `drv` z `g` = 0, jak w sekcji 4), `r` radio gra / nie gra (test synchronizacji radia w A6), `q` wyjście. Opisane w `tools/mock-car/README.md`.
-4. Symulator, tak jak firmware (sekcja 6), zamyka połączenie po 2 s bez żadnej wiadomości od aplikacji (odliczanie od nawiązania połączenia), a po zamknięciu połączenia gasi podświetlenie — w konsoli widać wtedy `LED OFF`. Sprawdzane raz na sekundę, więc w symulatorze po 2–3 s; failsafe tak samo po 0,3–1,3 s.
-5. Test bez aplikacji: `npx wscat -c ws://localhost:8080/ws`, wklej w ciągu 2 s `{"t":"ping","id":1}` → ma wrócić `pong`. Bez kolejnych wiadomości symulator po 2–3 s zamyka połączenie — tak ma być.
+4. Symulator, tak jak firmware (sekcja 6), zamyka połączenie po 1 s bez żadnej wiadomości od aplikacji (odliczanie od nawiązania połączenia), a po zamknięciu połączenia gasi podświetlenie — w konsoli widać wtedy `LED OFF`. Progi zamykania połączenia i failsafe sprawdzane co 10 ms, więc oba działają praktycznie równo po 1 s.
+5. Test bez aplikacji: `npx wscat -c ws://localhost:8080/ws -x '{"t":"ping","id":1}' -w 2` — `wscat` wysyła ping zaraz po połączeniu i czeka 2 s. Ma wrócić `pong`, a bez kolejnych wiadomości symulator po ok. 1 s zamyka połączenie — tak ma być.
 
 **Gotowe, gdy:**
 
@@ -429,7 +429,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 
 - [ ] start aplikacji przy działającym symulatorze → `online` w mniej niż 2 s
 - [ ] klawisz `k` → aplikacja łączy się ponownie w ok. 1–2 s
-- [ ] symulator zatrzymany (Ctrl+C) → `offline` po 2 s, próby co 1 s bez zalewania logów; ponowny start symulatora → `online` samo
+- [ ] symulator zatrzymany (Ctrl+C) → `offline` po 1 s, próby co 1 s bez zalewania logów; ponowny start symulatora → `online` samo
 - [ ] po kilku Fast Refresh w konsoli symulatora nie pojawia się `zamykam poprzednie połączenie` (aplikacja nie otwiera drugiego połączenia)
 - [ ] aplikacja w tle → `[conn] background`; powrót → `online`. `FAILSAFE` w symulatorze sprawdzony w A7 (wymaga ramek `drv`), a `LED OFF` — Sprint 2 (taśmę włącza dopiero przycisk LED albo ekran Light & sound)
 
@@ -439,7 +439,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 
 **Po co:** cztery kreski na Home i na ekranie jazdy (sekcja 3) oraz ping w ms. Ping jest też dla firmware znakiem, że aplikacja jest połączona (gaszenie taśmy, sekcja 6).
 
-1. W module łączności co `PING_INTERVAL_MS` (0,5 s), na każdym ekranie, wysyłaj `{ t: 'ping', id }` (rosnące `id`) przez `send()` i zapisz czas wysłania w `Map` tylko, gdy `send()` zwróci `true`. Bez otwartego gniazda (także w tle) ping po prostu nie idzie — osobne zatrzymywanie nie jest potrzebne.
+1. W module łączności co `PING_INTERVAL_MS` (0,25 s), na każdym ekranie, wysyłaj `{ t: 'ping', id }` (rosnące `id`) przez `send()` i zapisz czas wysłania w `Map` tylko, gdy `send()` zwróci `true`. Bez otwartego gniazda (także w tle) ping po prostu nie idzie — osobne zatrzymywanie nie jest potrzebne.
 2. Przy `pong`: `rtt = Date.now() - sentAt`. Trzymaj 3 ostatnie RTT (zerowane przy każdym nowym połączeniu). Usuwaj z mapy pingi starsze niż 3 s.
 3. `getPingAvg()`: średnia z zapisanych RTT, zaokrąglona do ms; `null`, gdy nie ma pomiarów albo przez 3 s nie przyszedł żaden `pong` — UI pokaże „— MS”.
 4. `src/connection/linkQuality.ts` — czysta funkcja bez Reacta:
@@ -474,7 +474,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 **Gotowe, gdy:**
 
 - [ ] wszystkie przypadki z tabeli dają oczekiwany wynik (testy w A8 albo ręcznie)
-- [ ] połączenie z symulatorem nie zrywa się co 2–3 s (ping co 0,5 s jest znakiem obecności aplikacji)
+- [ ] połączenie z symulatorem nie zrywa się co ok. 1 s (ping co 0,25 s jest znakiem obecności aplikacji)
 
 Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kreski.
 
@@ -494,7 +494,7 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
 
 - [ ] B używa `useConnection()` na Home
 - [ ] tymczasowy `console.log` w `HomeScreen` pokazuje najwyżej ok. 4 rendery na sekundę (`console.count` nie trafia do terminala Metro)
-- [ ] symulator, klawisz `l` → po ok. 1,5–2 s jedna kreska na Home (średnia z 3 pingów co 0,5 s); ponownie `l` → wraca do 4 (kryterium z A4)
+- [ ] symulator, klawisz `l` → po ok. 0,75–1 s jedna kreska na Home (średnia z 3 pingów co 0,25 s); ponownie `l` → wraca do 4 (kryterium z A4)
 - [ ] klawisz `w` → jedna kreska na Home (kryterium z A4)
 
 ### A6 — Synchronizacja po połączeniu: profil, radio, podświetlenie
@@ -640,7 +640,7 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
 **Po co:** model pedałów, skręt i wskaźnik łącza to czyste funkcje — łatwo je przetestować, a testy przydadzą się w rozdziale pracy o weryfikacji.
 
 1. `npx expo install jest-expo jest @types/jest -- --save-dev`; w `package.json`: `"test": "jest"` w `scripts` i `"jest": { "preset": "jest-expo" }`. `@types/jest` jest potrzebny, żeby `npx tsc --noEmit` znał `test` i `expect`. Dwie pułapki: `expo install` zapisał paczki w `dependencies` mimo `--save-dev` — przeniesione ręcznie do `devDependencies` (potem `npm install`, żeby poprawić `package-lock.json`); TypeScript 6 nie dołączył sam typów z `@types/jest`, więc w `tsconfig.json` jest `"types": ["jest"]`. Alias `@/` działa w Jest bez `moduleNameMapper` — `jest-expo` czyta ścieżki z `tsconfig.json`.
-2. `src/connection/linkQuality.test.ts` — wszystkie przypadki z tabeli w A4. Dodatkowo progi włącznie: RSSI −55 i ping 30 → 4 kreski, dokładnie 0,5 s bez telemetrii → jeszcze 4, dokładnie 2 s → jeszcze 1 (nie 0).
+2. `src/connection/linkQuality.test.ts` — wszystkie przypadki z tabeli w A4. Dodatkowo progi włącznie: RSSI −55 i ping 30 → 4 kreski, dokładnie 0,5 s bez telemetrii → jeszcze 4, dokładnie 1 s → jeszcze 1 (nie 0).
 3. `src/drive/pedals.test.ts` — co najmniej: `nextPower(0, 'FWD') > 0`; `nextPower(0, 'REV') < 0`; `nextPower(100, 'FWD') === 100`; `nextPower(0.5, null) === 0` (zwalnianie nie przechodzi przez zero); hamowanie szybsze niż zwalnianie: `50 - nextPower(50, 'REV') > 50 - nextPower(50, null)`. Dodatkowo: to samo dla jazdy wstecz (−100, −0,5); REV w trakcie jazdy do przodu hamuje, a potem rusza wstecz; czasy 0 → 100 (FWD), 100 → 0 (bez pedału) i hamowanie 100 → 0 (REV) zgodne z `ACCEL_0_100_MS`, `DECEL_100_0_MS` i `BRAKE_100_0_MS` z tolerancją ±1 ramka — przez zaokrąglenia liczb z przecinkiem zwalnianie trwa 121 ramek, a nie 120, a hamowanie kończy się na −0,00…, a nie dokładnie na 0.
 4. `src/drive/steering.test.ts` — co najmniej (dla `radius = 100`, czyli strefa martwa 15): `stickToSteer(0, 100) === 0`; `stickToSteer(14, 100) === 0` (strefa martwa); `stickToSteer(15, 100) === 0` (brak skoku na skraju strefy martwej); `stickToSteer(100, 100) === 100`; `stickToSteer(-100, 100) === -100`; `stickToSteer(150, 100) === 100` (obcięcie); `stickToSteer(57.5, 100) === 50` (połowa zakresu). Dodatkowo symetria w lewo: −14 → 0, −57,5 → −50. Bez przypadku −15: funkcja zwraca tam `-0`, a `toBe(0)` w Jest odróżnia `-0` od `0` (do auta i tak idzie `0`, bo `JSON.stringify` zapisuje `-0` jako `0`).
 5. `npm test` przed każdym PR, który zmienia te pliki.
@@ -967,8 +967,8 @@ Aplikacja do końca Sprintu 1 nie potrzebuje auta, ale od Sprintu 2 każda funkc
 |---|---|---|
 | 1 | protokół v1 zamrożony (W2), w tym skręt `s` −100…100 | symulator, typy, cała dalsza praca |
 | 2 | ESP32 w hotspocie ze stałym IP `172.20.10.13`, `WiFi.setSleep(false)`, serwer `/ws`: `hello`, `tel` (mogą być sztuczne wartości), `pong` | test W3, Home ONLINE/OFFLINE na prawdziwym aucie |
-| 2 | `drv`: PWM ESC i serwa — serwo proporcjonalnie do `s` (`1500 + s × 2,5` µs, obcięte do 1250…1750); failsafe 300 ms (moc 0 i koła prosto) | pierwsza jazda z aplikacji, koła w powietrzu |
-| 2 | E-STOP z zatrzaskiem i `es` w telemetrii; `act led`, zamykanie połączenia po 2 s bez wiadomości i gaszenie taśmy po zamknięciu połączenia; `cfg`: `limit`, `blk`; kierunkowskazy (włączenie przy \|s\| ≥ ok. 30, wyłączenie poniżej ok. 20) i światła automatyczne | pełny ekran jazdy (Sprint 2) |
+| 2 | `drv`: PWM ESC i serwa — serwo proporcjonalnie do `s` (`1500 + s × 2,5` µs, obcięte do 1250…1750); failsafe po ok. 1 s (moc 0 i koła prosto, a gdy ostatnie `g` ≠ 0 — także E-STOP; protokół v1.1) | pierwsza jazda z aplikacji, koła w powietrzu |
+| 2 | E-STOP z zatrzaskiem i `es` w telemetrii; `act led`, zamykanie połączenia po 1 s bez wiadomości i gaszenie taśmy po zamknięciu połączenia; `cfg`: `limit`, `blk`; kierunkowskazy (włączenie przy \|s\| ≥ ok. 30, wyłączenie poniżej ok. 20) i światła automatyczne | pełny ekran jazdy (Sprint 2) |
 | 2 | DFPlayer: `act horn` (dźwięk z `cfg.horn`), `act radio`, `r` w telemetrii, klakson w trybie advert; `cfg`: `vol`, `horn`, `led`, `bri`; zapis ustawień do NVS z opóźnieniem | klakson na ekranie jazdy, ekrany Light & sound i Radio (Sprint 2) |
 | 3 | kamera Xiao: CameraWebServer, stały IP `172.20.10.14`, `/stream` na porcie 81 | podgląd wideo, CAMERA OFF i CAMERA CONNECTION LOST (Sprint 3) |
 | 3 | czujniki ToF (`d1`, `d2`), auto-stop przy `c` = 1 i flaga `as`, pikanie przy cofaniu | tempomat z auto-stopem, statystyki sesji (Sprint 3) |
@@ -993,6 +993,12 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.36 (14 XII) — protokół v1.1: utrata łącza po 1 s
+
+- **Tabela dla firmware (wiersze „2”):** failsafe po ok. 1 s zamiast 300 ms, a gdy ostatnia ramka `drv` miała `g` ≠ 0 — także E-STOP; zamykanie połączenia po 1 s ciszy zamiast 2 s.
+- **A1:** `PING_INTERVAL_MS = 250`, `TEL_LOST_MS = 1000`, jak w kodzie. **A2:** failsafe i zamykanie połączenia w symulatorze po 1 s, progi sprawdzane co 10 ms, test bez aplikacji z `wscat -x`. **A3, A4, A8:** liczby w krokach i kryteriach z pingiem co 0,25 s i progiem 1 s. Scenariusz demo i W2 bez zmian — to zapis tego, co już się odbyło.
+- **Zgodność z kontekstem v2.56:** sekcje 3, 4, 6, 7, 8, 9 i 12 (protokół v1.1).
 
 ### 1.35 (13 XII) — strefa martwa drążka i `SignalBars` jak w kodzie
 
