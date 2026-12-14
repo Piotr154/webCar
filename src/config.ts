@@ -8,10 +8,10 @@ export const CAR_WS_URL = USE_MOCK
 export const CAMERA_URL = 'http://172.20.10.14:81/stream';
 
 export const DRV_INTERVAL_MS = 50;
-export const PING_INTERVAL_MS = 500;
+export const PING_INTERVAL_MS = 250;
 export const RECONNECT_DELAY_MS = 1000;
 export const TEL_STALE_MS = 500;
-export const TEL_LOST_MS = 2000;
+export const TEL_LOST_MS = 1000;
 export const CAMERA_RETRY_MS = 3000;
 export const LINK_LEVELS = [
   { bars: 4, minRssi: -55, maxPing: 30 },

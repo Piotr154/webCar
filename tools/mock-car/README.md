@@ -23,8 +23,9 @@ pojedyncze klawisze i bez terminala się nie uruchomi.
 - po połączeniu wysyła `hello`, potem telemetrię `tel` co 100 ms
 - odpowiada `pong` na `ping`
 - `drv`: E-STOP i blokada auto-stopu zerują moc, skręt obcięty do −100…100
-- failsafe: brak `drv` > 300 ms → moc 0, koła prosto (sprawdzane raz na sekundę)
-- po 2 s bez żadnej wiadomości od aplikacji zamyka połączenie (sprawdzane raz na sekundę, więc po 2–3 s; samo połączenie liczy się jak wiadomość)
+- failsafe: brak `drv` > 1 s → moc 0, koła prosto; jeśli ostatnie `g` z aplikacji było ≠ 0 (auto jechało), włącza też E-STOP (`es` = 1, w konsoli `FAILSAFE w trakcie jazdy → E-STOP`)
+- po 1 s bez żadnej wiadomości od aplikacji zamyka połączenie (samo połączenie liczy się jak wiadomość)
+- oba progi sprawdza co 10 ms, więc działają praktycznie równo po 1 s
 - po zamknięciu połączenia gasi podświetlenie (`LED OFF` w konsoli)
 - nowe połączenie zamyka poprzednie (`zamykam poprzednie połączenie` w konsoli)
 - co sekundę wypisuje, ile ramek `drv` przyszło, jaka była najdłuższa przerwa i bieżące `g`, `s`, `c`
@@ -45,10 +46,10 @@ pojedyncze klawisze i bez terminala się nie uruchomi.
 ## Test bez aplikacji
 
 ```sh
-npx wscat -c ws://localhost:8080/ws
+npx wscat -c ws://localhost:8080/ws -x '{"t":"ping","id":1}' -w 2
 ```
 
-Powinny lecieć ramki `tel`. Wklej (szybko, w ciągu 2 s) `{"t":"ping","id":1}` — ma wrócić `{"t":"pong","id":1}`.
-Bez kolejnych wiadomości serwer po 2–3 s zamknie połączenie — tak ma być.
+`wscat` wysyła ping zaraz po połączeniu (`-x`) i czeka 2 s (`-w 2`). Ręcznie nie da się tego zrobić, bo serwer zamyka połączenie po 1 s ciszy.
+Powinny przyjść `hello`, ramki `tel` i `{"t":"pong","id":1}`, a ok. 1 s później serwer zamknie połączenie — tak ma być.
 
-Żeby sprawdzić `a`, najpierw wyślij `{"t":"drv","g":30,"s":0,"c":1}`.
+Klawisz `a` sprawdzaj z aplikacją: jazda do przodu, CRUISE, potem `a`.
