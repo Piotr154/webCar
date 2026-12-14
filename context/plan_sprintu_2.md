@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 14 grudnia 2026 · wersja dokumentu 2.10 · zgodna z kontekstem v2.56 i planem Sprintu 1 w wersji 1.36
+Stan: 14 grudnia 2026 · wersja dokumentu 2.11 · zgodna z kontekstem v2.57 i planem Sprintu 1 w wersji 1.36
 
 ## W skrócie
 
@@ -33,7 +33,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 |---|---|---|---|---|---|---|
 | W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | #7 | Do zrobienia |
 | A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | #63 | Gotowe |
-| A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | Do zrobienia |
+| A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | W toku |
 | A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Do zrobienia |
 | A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | Do zrobienia |
 | A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | Do zrobienia |
@@ -119,13 +119,19 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 **A · zależy od: A10**
 
-- CRUISE wg sekcji 4: tylko przy mocy > 0, wyłącza się przy FWD, REV, E-STOP, menu, auto-stopie i utracie połączenia.
-- E-STOP: włączenie jednym dotknięciem, zwolnienie przytrzymaniem ok. 1 s, stan z telemetrii `es` (subskrypcja `onTelemetry` wprost, nie przez kontekst). Skręt, HORN i LED działają dalej.
+- CRUISE wg sekcji 4: włącza się dotknięciem tylko przy mocy > 0 (na wskaźniku co najmniej 1 %); wyłącza się przy CRUISE, FWD, REV, E-STOP, menu (A13), auto-stopie i po ok. 1 s bez telemetrii. Sam z powrotem się nie włącza.
+- E-STOP: `act estop` w chwili dotknięcia, zwolnienie przytrzymaniem ok. 1 s, stan przycisku z telemetrii `es` (subskrypcja `onTelemetry` wprost, nie przez kontekst). Przy włączonym E-STOP pedały nie działają — także pedał trzymany w chwili włączenia, więc po zwolnieniu trzeba go nacisnąć ponownie. Skręt, HORN i LED działają dalej.
+- Auto-stop: dopóki telemetria ma `as` = 1, aplikacja zamiast mocy dodatniej wysyła 0 i wyłącza tempomat; REV działa (sekcja 4 kontekstu).
+- Ok. 1 s bez telemetrii (`getStatus() === 'offline'`): moc 0 i tempomat wyłączony — także gdy `drv` dochodzi do auta, a telemetria nie wraca (sekcja 3 kontekstu).
+- Zasady mocy i tempomatu w czystych funkcjach `driveStep` i `toggleCruise` (`src/drive/driveStep.ts`) z testami.
 
 **Gotowe, gdy:**
 
-- [ ] stany 02 i 03 zgodne z makietami
-- [ ] po zerwaniu połączenia klawiszem `k` w symulatorze i ponownym połączeniu przycisk E-STOP ma stan z `es`
+- [ ] stany 02 i 03 zgodne z makietami (zrzuty w PR)
+- [ ] tempomat wyłącza każde z: CRUISE, FWD, REV, E-STOP, klawisz `a` w symulatorze, klawisz `p` w symulatorze (po ok. 1 s)
+- [ ] po `a` przy włączonym tempomacie: tempomat wyłączony, moc 0, a po naciśnięciu FWD log symulatora pokazuje `g` > 0 (blokada zdjęta)
+- [ ] symulator wypisuje `act estop` z `on: 1` już przy dotknięciu; krótkie dotknięcie włączonego E-STOP nic nie wysyła, przytrzymanie ok. 1 s wysyła `on: 0`
+- [ ] po zerwaniu połączenia klawiszem `k` w symulatorze i ponownym połączeniu przycisk E-STOP ma stan z `es`: zerwanie w trakcie jazdy → włączony, na postoju → wyłączony, E-STOP włączony przed zerwaniem → dalej włączony
 
 ### A12 — HORN, LED, początek i koniec sesji
 
@@ -299,6 +305,14 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.11 (14 XII) — A11: CRUISE i E-STOP
+
+- **A11 w toku** (kod gotowy, test na telefonie razem z A10): `driveStep` i `toggleCruise` w `src/drive/driveStep.ts` z 11 testami; `drive.tsx` woła `driveStep` co ramkę `drv`, a stan E-STOP i `as` czyta z `onTelemetry`. `CruiseButton` i `EStopButton` z propem `engaged` (podświetlenie jak w 02 i 03), `PowerGauge` z podpisem CRUISE; FWD nie świeci przy włączonym tempomacie, pedały są przygaszone przy E-STOP. Szczegóły i kryteria w opisie A11.
+- **Auto-stop, zmiana:** zamiast reagować tylko na zmianę `as` z 0 na 1 (`lastAs`), aplikacja zeruje moc dodatnią i wyłącza tempomat, dopóki `as` = 1. Powód: przy trzymanym FWD moc po jednorazowym zerowaniu w następnej ramce znowu była dodatnia, więc `g` = 0 mogło nie dotrzeć do auta i blokada zostawała.
+- **Ok. 1 s bez telemetrii:** moc 0 i tempomat wyłączony. Zatrzymuje to auto, gdy `drv` dochodzi, a telemetria nie wraca — failsafe w firmware wtedy nie działa.
+- **E-STOP:** napis na włączonym przycisku przesuwa się o 6 pt (× skala) w prawo, bo makieta 03 ma prawy margines 10 zamiast 16 — do oceny na telefonie.
+- **Kontekst v2.57:** sekcje 3, 4, 8 i 11.
 
 ### 2.10 (14 XII) — utrata łącza włącza E-STOP (protokół v1.1)
 
