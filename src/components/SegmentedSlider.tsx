@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import {
-  StyleSheet,
-  Text,
-  View,
-  type GestureResponderEvent,
-} from 'react-native';
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from 'react-native-gesture-handler';
 
 import { Heading, Label, Mono } from '@/components/Typography';
 import { colors } from '@/theme';
@@ -61,33 +62,15 @@ export function SegmentedSlider({
   const [shown, setShown] = useState(value);
   // Wartość spod palca; null, gdy nikt nie przesuwa.
   const dragValue = useRef<number | null>(null);
-  const trackLeft = useRef(0);
   const trackWidth = useRef(0);
-  const touchStart = useRef({ x: 0, y: 0 });
-  const sliding = useRef(false);
 
   useEffect(() => {
     if (dragValue.current === null) setShown(value);
   }, [value]);
 
-  function move(e: GestureResponderEvent) {
-    const { pageX, pageY } = e.nativeEvent;
-    const dx = Math.abs(pageX - touchStart.current.x);
-    const dy = Math.abs(pageY - touchStart.current.y);
-    if (dx > SLIDE_SLOP && dx > dy) sliding.current = true;
-    const x = pageX - trackLeft.current;
-    const next = valueAt(x, trackWidth.current, min, max, step);
-    dragValue.current = next;
-    setShown(next);
-  }
-
-  function start(e: GestureResponderEvent) {
-    // Lewy brzeg toru na ekranie liczymy przy każdym dotknięciu
-    // (segmenty mają pointerEvents="none", więc locationX liczy się od toru).
-    trackLeft.current = e.nativeEvent.pageX - e.nativeEvent.locationX;
-    touchStart.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
-    sliding.current = false;
-    move(e);
+  function drag(x: number) {
+    dragValue.current = valueAt(x, trackWidth.current, min, max, step);
+    setShown(dragValue.current);
   }
 
   function finish() {
@@ -109,6 +92,23 @@ export function SegmentedSlider({
       onChangeEnd(next);
     }
   }
+
+  const pan = usePanGesture({
+    runOnJS: true,
+    activeOffsetX: [-SLIDE_SLOP, SLIDE_SLOP],
+    failOffsetY: [-SLIDE_SLOP, SLIDE_SLOP],
+    onActivate: (e) => drag(e.x),
+    onUpdate: (e) => drag(e.x),
+    onDeactivate: (e) => (e.canceled ? cancel() : finish()),
+  });
+  const tap = useTapGesture({
+    runOnJS: true,
+    onActivate: (e) => {
+      drag(e.x);
+      finish();
+    },
+  });
+  const gesture = useCompetingGestures(pan, tap);
 
   const lit = Math.round(((shown - min) / (max - min)) * segments);
   const large = size === 'large';
@@ -137,32 +137,26 @@ export function SegmentedSlider({
         </Heading>
       </View>
       {/* Pionowy padding powiększa obszar dotyku ponad 18 px wysokości toru. */}
-      <View
-        style={styles.touchArea}
-        onLayout={(e) => {
-          trackWidth.current = e.nativeEvent.layout.width;
-        }}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        // Przewijanie może przejąć gest, dopóki palec nie ruszył w poziomie.
-        onResponderTerminationRequest={() => !sliding.current}
-        onResponderGrant={start}
-        onResponderMove={move}
-        onResponderRelease={finish}
-        onResponderTerminate={cancel}
-      >
-        <View style={styles.track} pointerEvents="none">
-          {Array.from({ length: segments }, (_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.segment,
-                { backgroundColor: i < lit ? color : colors.segmentOff },
-              ]}
-            />
-          ))}
+      <GestureDetector gesture={gesture}>
+        <View
+          style={styles.touchArea}
+          onLayout={(e) => {
+            trackWidth.current = e.nativeEvent.layout.width;
+          }}
+        >
+          <View style={styles.track} pointerEvents="none">
+            {Array.from({ length: segments }, (_, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.segment,
+                  { backgroundColor: i < lit ? color : colors.segmentOff },
+                ]}
+              />
+            ))}
+          </View>
         </View>
-      </View>
+      </GestureDetector>
       <View style={styles.scale}>
         <Mono size={12} color={colors.muted2}>
           {min}
