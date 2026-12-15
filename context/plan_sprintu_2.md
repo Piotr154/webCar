@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 15 grudnia 2026 · wersja dokumentu 2.12 · zgodna z kontekstem v2.58 i planem Sprintu 1 w wersji 1.37
+Stan: 15 grudnia 2026 · wersja dokumentu 2.13 · zgodna z kontekstem v2.59 i planem Sprintu 1 w wersji 1.37
 
 ## W skrócie
 
@@ -196,7 +196,7 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 
 **Wskazówki:**
 
-- Suwak: wartość w trakcie przesuwania trzymaj w stanie lokalnym, a `onChangeEnd` wołaj dopiero po puszczeniu palca (sekcja 7).
+- Suwak: wartość w trakcie przesuwania trzymaj w stanie lokalnym, a `onChangeEnd` wołaj dopiero po puszczeniu palca (sekcja 7). Dotyk obsługują gesty `react-native-gesture-handler`, nie `onResponder…` (od wersji 2.13, sekcja 8 kontekstu, „Pułapki iOS”).
 - `FormDialog` na bazie `Modal` jak `Dialog` z B6; pole tekstowe w środku ma `maxLength={MAX_NAME_LENGTH}`.
 - Kafelek statystyki (15) zostaje na Sprint 3 razem z ekranem Telemetry.
 
@@ -306,6 +306,13 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.13 (15 XII) — suwak na gestach `react-native-gesture-handler`
+
+- **B11, poprawka `SegmentedSlider`:** na iPhonie (iOS 26) suwak przeciągany w poziomie z lekkim zjazdem w dół wracał do starej wartości, a cały ekran zaczynał się przesuwać jak przy cofaniu. Przyczyna: od iOS 26 gest wstecz działa z całej szerokości ekranu (`fullScreenGestureEnabled` domyślnie `true`), a suwak obsługiwał dotyk przez `onResponder…` z React Native, z którym gesty iOS się nie liczą — `onResponderTerminationRequest={() => false}` ich nie zatrzymuje. To samo dotyczyło przewijania strony (2.9).
+- **Teraz:** `usePanGesture` z `activeOffsetX: [-8, 8]` (przesuwanie zaczyna się po 8 pt w poziomie) i `failOffsetY: [-8, 8]` (wcześniejszy ruch w pionie oddaje gest przewijaniu) oraz `useTapGesture` (dotknięcie toru ustawia wartość), połączone `useCompetingGestures`. Progi działają tylko przed aktywacją, więc zjazd palcem w trakcie przesuwania go nie przerywa. `onDeactivate` z `canceled` — przerwany gest przywraca starą wartość bez `onChangeEnd`. Pozycja z `e.x` (od lewej krawędzi toru), bez liczenia `trackLeft`. Sprawdzone na iPhonie 12 Pro na `/dev`.
+- **Odrzucone:** wyłączenie gestu wstecz z całego ekranu (`fullScreenGestureEnabled: false`) na ekranach z suwakami — prostsze, ale niespójne z resztą iOS 26, do pamiętania przy każdym nowym ekranie i bez wpływu na przewijanie.
+- **Kontekst v2.59:** sekcja 8 („Pułapki iOS”, B11 w stanie prac).
 
 ### 2.12 (15 XII) — test A10 i A11 na telefonie, A11 gotowe
 
