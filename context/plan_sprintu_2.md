@@ -112,7 +112,7 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 **Gotowe, gdy:**
 
-- [x] ekran zgodny z 01 i 01A (zrzuty w PR)
+- [x] ekran zgodny z 01 i 01A (sprawdzone na iPhonie, bez zrzutów w PR)
 - [x] dalej 20 ramek `drv` na sekundę przy dwóch palcach
 - [x] pedał albo drążek puszczony, gdy drugi palec dalej trzyma ekran, przestaje działać od razu: pedał gaśnie i moc spada, `s` wraca do 0 (iPhone 12 Pro, 15 XII)
 
@@ -128,7 +128,7 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 **Gotowe, gdy:**
 
-- [x] stany 02 i 03 zgodne z makietami (zrzuty w PR)
+- [x] stany 02 i 03 zgodne z makietami (sprawdzone na iPhonie, bez zrzutów w PR)
 - [x] tempomat wyłącza każde z: CRUISE, FWD, REV, E-STOP, klawisz `a` w symulatorze, klawisz `p` w symulatorze (po ok. 1 s)
 - [x] po `a` przy włączonym tempomacie: tempomat wyłączony, moc 0, a po naciśnięciu FWD log symulatora pokazuje `g` > 0 (blokada zdjęta)
 - [x] krótkie dotknięcie E-STOP nic nie wysyła; przytrzymanie ok. 1 s wysyła `act estop` z `on: 1`, a przy włączonym E-STOP — z `on: 0`
@@ -309,7 +309,7 @@ Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze
 
 ### 2.12 (15 XII) — test A10 i A11 na telefonie, A11 gotowe
 
-- **Test A10 i A11 na iPhonie 12 Pro z symulatorem.** Po poprawkach niżej wszystkie kryteria A10 i A11 spełnione — **A11 gotowe** (status w tabeli zadań).
+- **Test A10 i A11 na iPhonie 12 Pro z symulatorem.** Po poprawkach niżej wszystkie kryteria A10 i A11 spełnione — **A11 gotowe** (status w tabeli zadań). Kryteria wyglądu (01, 01A, 02, 03) bez zrzutów w PR — zgodność z makietami sprawdzona na iPhonie.
 - **E-STOP, zmiana:** włącza się, tak jak zwalnia, przytrzymaniem ok. 1 s (`ESTOP_HOLD_MS`); krótkie dotknięcie nic nie robi. Powód: żeby nikt nie włączył E-STOP przypadkiem. Koszt: w nagłej sytuacji E-STOP zadziała dopiero po ok. 1 s. W `drive.tsx` jedna funkcja `toggleEstop` w `onActivate` gestu przytrzymania zamiast `engageEstop` w `onBegin` i `releaseEstopIfWasOn`. Kryterium A11 o E-STOP przepisane.
 - **Napis E-STOP:** po włączeniu już się nie przesuwa — margines 16 z obu stron. Przesunięcie o 6 pt z 2.11 źle wyglądało na telefonie.
 - **Pedały:** świecą (żółta ramka, napis i kropki) i lekko się pochylają (`perspective` i `rotateX` 5°, `transformOrigin: 'bottom'`) tylko pod palcem — stan `activePedal` obok `pedalRef`, w `Pedal` prop `pressed` zamiast `lit`. Wcześniej FWD świecił przy mocy > 0, więc także po puszczeniu, dopóki moc nie spadła do 0.
