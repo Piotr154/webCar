@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 14 grudnia 2026 · wersja dokumentu 1.36 · zgodna z kontekstem v2.56 i makietami z 3 XI (lista zmian na końcu)
+Stan: 15 grudnia 2026 · wersja dokumentu 1.37 · zgodna z kontekstem v2.58 i makietami z 3 XI (lista zmian na końcu)
 
 ## W skrócie
 
@@ -597,24 +597,30 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
 
    **Dlaczego nie `setInterval`:** pierwsza wersja miała `setInterval(…, DRV_INTERVAL_MS)`. Na iPhonie 12 Pro przy ruchu drążka symulator pokazywał 16–18 ramek/s (bez dotyku i przy samym FWD ok. 20), także w trybie produkcyjnym (`npx expo start --no-dev --minify`). Ramki nie ginęły, tylko się spóźniały: gdy wątek JavaScript obsługuje zdarzenia dotyku i przerysowanie gałki, tyknięcie wykonuje się później (przerwy ok. 67 ms zamiast 50). Wygląda na to, że `setInterval` liczy następne tyknięcie od faktycznego wykonania poprzedniego, więc spóźnienia się sumują — gdyby trzymał stały rozkład, pojedyncze ramki by się spóźniały, ale średnia zostałaby ok. 20/s, a spadła do ok. 17/s. To wniosek z pomiarów, nie sprawdzony w kodzie React Native. Wersja wyżej liczy czas do zaplanowanej chwili, więc po spóźnionej ramce następna przychodzi szybciej i średnio jest 20/s. `Math.max(…, Date.now())` to bezpiecznik: po dłuższym zacięciu (np. 0,5 s) pętla nie wysyła serii zaległych ramek naraz, tylko jedną od razu i wraca do rytmu. Po zmianie: 19–21 ramek/s i maks. przerwa 70 ms, także przy dwóch palcach.
 
-6. Gesty — drążek i każdy pedał w osobnym `GestureDetector`, dzięki czemu dwa palce działają niezależnie. W `react-native-gesture-handler` 3 `Gesture.Pan()` jest przestarzałe, więc używamy hooka `usePanGesture` (te same callbacki i opcje). `runOnJS: true` pozwala wołać zwykłe funkcje i `setState`:
+6. Gesty — drążek i każdy pedał w osobnym `GestureDetector`, dzięki czemu dwa palce działają niezależnie. W `react-native-gesture-handler` 3 gesty tworzymy hookami (`Gesture.Manual()` i podobne są przestarzałe). Hook `useManualGesture` ze zdarzeniami dotyku: przychodzą od razu, osobno dla każdego palca. `runOnJS: true` pozwala wołać zwykłe funkcje i `setState`:
 
    ```ts
-   const stick = usePanGesture({
+   const stick = useManualGesture({
      runOnJS: true,
-     minDistance: 0,
-     onBegin: (e) => updateStick(e.x),
-     onUpdate: (e) => updateStick(e.x),
-     onFinalize: () => resetStick(),
+     onTouchesDown: (e) => updateStick(e.allTouches[0].x),
+     onTouchesMove: (e) => updateStick(e.allTouches[0].x),
+     onTouchesUp: (e) => {
+       if (e.numberOfTouches === 0) resetStick();   // liczba palców, które zostały na drążku
+     },
+     onTouchesCancel: () => resetStick(),
    });
-   const fwd = usePanGesture({
+   const fwd = useManualGesture({
      runOnJS: true,
-     minDistance: 0,
-     onBegin: () => pressPedal('FWD'),
-     onFinalize: () => releasePedal('FWD'),
+     onTouchesDown: () => pressPedal('FWD'),
+     onTouchesUp: (e) => {
+       if (e.numberOfTouches === 0) releasePedal('FWD');
+     },
+     onTouchesCancel: () => releasePedal('FWD'),
    });
    // <GestureDetector gesture={stick}><View style={styles.stick}>…</View></GestureDetector>
    ```
+
+   **Dlaczego nie `usePanGesture`:** do wersji 1.36 był tu `usePanGesture` z `minDistance: 0`, `onBegin` i `onFinalize`. Gest `Pan` zaczyna się przy dotknięciu, ale aktywuje dopiero po ruchu palca. W teście A10 i A11 na iPhonie pedał naciśnięty bez ruchu i puszczony, gdy drugi palec trzymał drążek, był dalej wciśnięty, dopóki drugi palec trzymał drążek — `onFinalize` nieaktywnego gestu nie przyszło przy puszczeniu. Drążek miał ten sam gest. Zdarzenia dotyku nie zależą od stanu gestu (plan Sprintu 2, wersja 2.12).
 
 7. `updateStick(x)`: `dx = x - promień` (pozycja palca w widoku drążka minus środek — nie `translationX`), potem `steerRef.current = stickToSteer(dx, promień)`. Gałkę rysuj w pozycji `dx` obciętej do ±promień (nie wychodzi poza obręcz). Ruch w pionie ignorujesz. `resetStick()` ustawia 0 i gałkę na środku.
 8. Tylko jeden pedał naraz: `pressPedal` ustawia `pedalRef` tylko, gdy jest `null`; `releasePedal` czyści go tylko, gdy to ten sam pedał.
@@ -993,6 +999,11 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.37 (15 XII) — gesty drążka i pedałów na `useManualGesture`
+
+- **A7, punkt 6:** przykład z `useManualGesture` i zdarzeniami dotyku zamiast `usePanGesture`, jak w kodzie od poprawek po teście A10 i A11 (plan Sprintu 2, 2.12). Powód w punkcie 6: pedał puszczony, gdy drugi palec trzymał drążek, był dalej wciśnięty. Kryteria A7 bez zmian.
+- **Zgodność z kontekstem v2.58:** sekcja 8 — „Pułapki iOS” (gest „trzymaj” przy kilku palcach).
 
 ### 1.36 (14 XII) — protokół v1.1: utrata łącza po 1 s
 
