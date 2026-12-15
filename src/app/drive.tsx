@@ -6,7 +6,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   GestureDetector,
   useLongPressGesture,
-  usePanGesture,
+  useManualGesture,
   useTapGesture,
 } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -76,7 +76,7 @@ export default function DriveScreen() {
   const driveRef = useRef<DriveState>({ power: 0, cruise: false });
   const estopRef = useRef(false);
   const autoStopRef = useRef(false);
-  const estopAtTouchRef = useRef(false);
+  const [activePedal, setActivePedal] = useState<PedalName>(null);
   const [power, setPower] = useState(0);
   const [cruise, setCruise] = useState(false);
   const [estop, setEstop] = useState(false);
@@ -88,7 +88,10 @@ export default function DriveScreen() {
     const unsubscribe = onTelemetry((t) => {
       estopRef.current = t.es === 1;
       autoStopRef.current = t.as === 1;
-      if (t.es === 1) pedalRef.current = null;
+      if (t.es === 1) {
+        pedalRef.current = null;
+        setActivePedal(null);
+      }
       setEstop(t.es === 1);
     });
     return unsubscribe;
@@ -136,12 +139,15 @@ export default function DriveScreen() {
   }
 
   function pressPedal(p: 'FWD' | 'REV') {
-    if (estopRef.current) return;
-    if (pedalRef.current === null) pedalRef.current = p;
+    if (estopRef.current || pedalRef.current !== null) return;
+    pedalRef.current = p;
+    setActivePedal(p);
   }
 
   function releasePedal(p: 'FWD' | 'REV') {
-    if (pedalRef.current === p) pedalRef.current = null;
+    if (pedalRef.current !== p) return;
+    pedalRef.current = null;
+    setActivePedal(null);
   }
 
   function pressCruise() {
@@ -149,36 +155,40 @@ export default function DriveScreen() {
     setCruise(driveRef.current.cruise);
   }
 
-  function engageEstop() {
-    estopAtTouchRef.current = estopRef.current;
-    if (estopRef.current) return;
+  function toggleEstop() {
+    if (estopRef.current) {
+      send({ t: 'act', a: 'estop', on: 0 });
+      return;
+    }
     send({ t: 'act', a: 'estop', on: 1 });
     driveRef.current = { power: 0, cruise: false };
     setCruise(false);
   }
 
-  function releaseEstopIfWasOn() {
-    if (estopAtTouchRef.current) send({ t: 'act', a: 'estop', on: 0 });
-  }
-
-  const stick = usePanGesture({
+  const stick = useManualGesture({
     runOnJS: true,
-    minDistance: 0,
-    onBegin: (e) => updateStick(e.x),
-    onUpdate: (e) => updateStick(e.x),
-    onFinalize: () => resetStick(),
+    onTouchesDown: (e) => updateStick(e.allTouches[0].x),
+    onTouchesMove: (e) => updateStick(e.allTouches[0].x),
+    onTouchesUp: (e) => {
+      if (e.numberOfTouches === 0) resetStick();
+    },
+    onTouchesCancel: () => resetStick(),
   });
-  const rev = usePanGesture({
+  const rev = useManualGesture({
     runOnJS: true,
-    minDistance: 0,
-    onBegin: () => pressPedal('REV'),
-    onFinalize: () => releasePedal('REV'),
+    onTouchesDown: () => pressPedal('REV'),
+    onTouchesUp: (e) => {
+      if (e.numberOfTouches === 0) releasePedal('REV');
+    },
+    onTouchesCancel: () => releasePedal('REV'),
   });
-  const fwd = usePanGesture({
+  const fwd = useManualGesture({
     runOnJS: true,
-    minDistance: 0,
-    onBegin: () => pressPedal('FWD'),
-    onFinalize: () => releasePedal('FWD'),
+    onTouchesDown: () => pressPedal('FWD'),
+    onTouchesUp: (e) => {
+      if (e.numberOfTouches === 0) releasePedal('FWD');
+    },
+    onTouchesCancel: () => releasePedal('FWD'),
   });
   const cruiseTap = useTapGesture({
     runOnJS: true,
@@ -187,8 +197,7 @@ export default function DriveScreen() {
   const estopPress = useLongPressGesture({
     runOnJS: true,
     minDuration: ESTOP_HOLD_MS,
-    onBegin: () => engageEstop(),
-    onActivate: () => releaseEstopIfWasOn(),
+    onActivate: () => toggleEstop(),
   });
 
   return (
@@ -267,14 +276,19 @@ export default function DriveScreen() {
         >
           <GestureDetector gesture={rev}>
             <View>
-              <Pedal label="REV" lit={power < 0} size="small" scale={scale} />
+              <Pedal
+                label="REV"
+                pressed={activePedal === 'REV'}
+                size="small"
+                scale={scale}
+              />
             </View>
           </GestureDetector>
           <GestureDetector gesture={fwd}>
             <View>
               <Pedal
                 label="FWD"
-                lit={power > 0 && !cruise}
+                pressed={activePedal === 'FWD'}
                 size="large"
                 scale={scale}
               />

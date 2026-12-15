@@ -10,6 +10,13 @@ const CY = 104;
 const INNER = 70;
 const OUTER = 88;
 const ZOOM = 1.18;
+const HEADING_FONT_LINE_HEIGHT = 1.574;
+
+function lineBox(size: number, lineHeight: number) {
+  return {
+    marginVertical: ((lineHeight - HEADING_FONT_LINE_HEIGHT) / 2) * size,
+  };
+}
 
 const LINES = Array.from({ length: TICKS }, (_, i) => {
   const angle = Math.PI - (i * Math.PI) / (TICKS - 1);
@@ -33,6 +40,8 @@ export function PowerGauge({ power, cruise, scale }: Props) {
   const gaugeScale = scale * ZOOM;
   const percent = Math.abs(power);
   const lit = Math.ceil((percent / 100) * TICKS);
+  const numberSize = 58 * gaugeScale;
+  const unitSize = 19 * gaugeScale;
 
   return (
     <View style={{ width: 200 * gaugeScale, height: 112 * gaugeScale }}>
@@ -61,11 +70,13 @@ export function PowerGauge({ power, cruise, scale }: Props) {
           {cruise ? 'Cruise' : 'Power'}
         </Label>
         <View style={[styles.value, { gap: 5 * gaugeScale }]}>
-          <Heading size={58 * gaugeScale}>{percent}</Heading>
+          <Heading size={numberSize} style={lineBox(numberSize, 0.82)}>
+            {percent}
+          </Heading>
           <Heading
-            size={19 * gaugeScale}
+            size={unitSize}
             color={colors.accent}
-            style={{ paddingBottom: 6 * gaugeScale }}
+            style={[lineBox(unitSize, 1), { paddingBottom: 6 * gaugeScale }]}
           >
             %
           </Heading>

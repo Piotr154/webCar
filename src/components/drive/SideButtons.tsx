@@ -78,8 +78,7 @@ export function EStopButton({ engaged, scale }: EStopProps) {
         styles.box,
         {
           height: h,
-          paddingLeft: 16 * scale,
-          paddingRight: (engaged ? 10 : 16) * scale,
+          paddingHorizontal: 16 * scale,
         },
         engaged && glow(colors.danger, 0.5, 6 * scale),
       ]}

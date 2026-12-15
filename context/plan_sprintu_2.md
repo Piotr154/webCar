@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 14 grudnia 2026 · wersja dokumentu 2.11 · zgodna z kontekstem v2.57 i planem Sprintu 1 w wersji 1.36
+Stan: 15 grudnia 2026 · wersja dokumentu 2.12 · zgodna z kontekstem v2.58 i planem Sprintu 1 w wersji 1.37
 
 ## W skrócie
 
@@ -23,7 +23,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 3. Drive settings: zmiana POWER LIMIT i BLINKERS → symulator od razu wypisuje `cfg`, Home pokazuje nowy limit.
 4. Light & sound: po wejściu symulator wypisuje `act led` z `on: 1`, po wyjściu z `on: 0`. Zmiana koloru i jasności → `cfg`. TEST HORN z symulatorem → `act horn`; bez symulatora → okienko NO CONNECTION.
 5. Radio: wybór stacji → `act radio`, NOW PLAYING i korektor pokazują grającą stację; OFF → NOW PLAYING „—”.
-6. DRIVE → ekran jazdy wygląda jak 01/01A. CRUISE (02), E-STOP z zwolnieniem przytrzymaniem (03), HORN, LED, menu w trakcie jazdy (07) i BACK TO DRIVING, pauza symulatora → CONNECTION LOST (06) z RETRY i QUIT.
+6. DRIVE → ekran jazdy wygląda jak 01/01A. CRUISE (02), E-STOP włączany i zwalniany przytrzymaniem (03), HORN, LED, menu w trakcie jazdy (07) i BACK TO DRIVING, pauza symulatora → CONNECTION LOST (06) z RETRY i QUIT.
 7. Prawdziwe ESP32 w hotspocie: Home ONLINE, reset ESP32 → OFFLINE i samo ONLINE (W3).
 8. Jazda z aplikacji z kołami w powietrzu: FWD/REV kręcą kołami, serwo skręca stopniowo z drążkiem, failsafe po zamknięciu aplikacji (W5).
 
@@ -33,7 +33,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 |---|---|---|---|---|---|---|
 | W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | #7 | Do zrobienia |
 | A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | #63 | Gotowe |
-| A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | W toku |
+| A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | Gotowe |
 | A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Do zrobienia |
 | A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | Do zrobienia |
 | A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | Do zrobienia |
@@ -75,7 +75,7 @@ Kroki i kryteria bez zmian — w planie Sprintu 1 (sekcja W3). Issue #7.
 1. Auto na podstawce, koła w powietrzu. Profil z limitem mocy 30 % (domyślny).
 2. DRIVE → FWD i REV: koła kręcą się w odpowiednią stronę, moc rośnie i spada stopniowo jak w symulatorze.
 3. Drążek: serwo skręca proporcjonalnie do wychylenia, bez drgań w środku. Kierunkowskazy włączają się przy wyraźnym skręcie i gasną przy powrocie (jeśli firmware je ma).
-4. E-STOP: koła stają, pedały nie działają. Zwolnienie przytrzymaniem.
+4. E-STOP (przytrzymanie ok. 1 s): koła stają, pedały nie działają. Zwolnienie też przytrzymaniem.
 5. Failsafe: zamknięcie aplikacji albo wyłączenie hotspotu w trakcie jazdy → koła stają i prostują się po ok. 1 s. Po ponownym połączeniu E-STOP jest włączony; zwolnienie przytrzymaniem.
 6. Zapiszcie w sekcji 12 kontekstu, czy strefa martwa drążka i tempo pedałów wymagają zmiany.
 
@@ -107,31 +107,32 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 - Wygląd z makiet 01 i 01A na prototypie z A7, skalowany do szerokości iPhone'a w poziomie (sekcja 11).
 - Imię kierowcy (`activeProfile.name`) i czas sesji; kafelek jakości łącza: `SignalBars` + ping w ms (`getPingAvg()`), kolor z nowej funkcji `pingColor(bars)` (4 i 3 kreski: biały, 2: żółty, 1: czerwony).
-- Wskaźnik POWER pokazuje dokładnie wysyłaną moc, bez znaku przy jeździe wstecz; podświetlony pedał REV przy mocy ujemnej.
+- Wskaźnik POWER pokazuje dokładnie wysyłaną moc, bez znaku przy jeździe wstecz. Pedał świeci i lekko się pochyla tylko wtedy, gdy kierowca go trzyma (od wersji 2.12; wcześniej świecił pedał w kierunku mocy).
 - Miejsce na kamerę z napisem CAMERA OFF (sama kamera — Sprint 3).
 
 **Gotowe, gdy:**
 
-- [ ] ekran zgodny z 01 i 01A (zrzuty w PR)
-- [ ] dalej 20 ramek `drv` na sekundę przy dwóch palcach
+- [x] ekran zgodny z 01 i 01A (zrzuty w PR)
+- [x] dalej 20 ramek `drv` na sekundę przy dwóch palcach
+- [x] pedał albo drążek puszczony, gdy drugi palec dalej trzyma ekran, przestaje działać od razu: pedał gaśnie i moc spada, `s` wraca do 0 (iPhone 12 Pro, 15 XII)
 
 ### A11 — CRUISE i E-STOP (02, 03)
 
 **A · zależy od: A10**
 
 - CRUISE wg sekcji 4: włącza się dotknięciem tylko przy mocy > 0 (na wskaźniku co najmniej 1 %); wyłącza się przy CRUISE, FWD, REV, E-STOP, menu (A13), auto-stopie i po ok. 1 s bez telemetrii. Sam z powrotem się nie włącza.
-- E-STOP: `act estop` w chwili dotknięcia, zwolnienie przytrzymaniem ok. 1 s, stan przycisku z telemetrii `es` (subskrypcja `onTelemetry` wprost, nie przez kontekst). Przy włączonym E-STOP pedały nie działają — także pedał trzymany w chwili włączenia, więc po zwolnieniu trzeba go nacisnąć ponownie. Skręt, HORN i LED działają dalej.
+- E-STOP: włączenie i zwolnienie przytrzymaniem ok. 1 s (od wersji 2.12; wcześniej włączenie w chwili dotknięcia), stan przycisku z telemetrii `es` (subskrypcja `onTelemetry` wprost, nie przez kontekst). Przy włączonym E-STOP pedały nie działają — także pedał trzymany w chwili włączenia, więc po zwolnieniu trzeba go nacisnąć ponownie. Skręt, HORN i LED działają dalej.
 - Auto-stop: dopóki telemetria ma `as` = 1, aplikacja zamiast mocy dodatniej wysyła 0 i wyłącza tempomat; REV działa (sekcja 4 kontekstu).
 - Ok. 1 s bez telemetrii (`getStatus() === 'offline'`): moc 0 i tempomat wyłączony — także gdy `drv` dochodzi do auta, a telemetria nie wraca (sekcja 3 kontekstu).
 - Zasady mocy i tempomatu w czystych funkcjach `driveStep` i `toggleCruise` (`src/drive/driveStep.ts`) z testami.
 
 **Gotowe, gdy:**
 
-- [ ] stany 02 i 03 zgodne z makietami (zrzuty w PR)
-- [ ] tempomat wyłącza każde z: CRUISE, FWD, REV, E-STOP, klawisz `a` w symulatorze, klawisz `p` w symulatorze (po ok. 1 s)
-- [ ] po `a` przy włączonym tempomacie: tempomat wyłączony, moc 0, a po naciśnięciu FWD log symulatora pokazuje `g` > 0 (blokada zdjęta)
-- [ ] symulator wypisuje `act estop` z `on: 1` już przy dotknięciu; krótkie dotknięcie włączonego E-STOP nic nie wysyła, przytrzymanie ok. 1 s wysyła `on: 0`
-- [ ] po zerwaniu połączenia klawiszem `k` w symulatorze i ponownym połączeniu przycisk E-STOP ma stan z `es`: zerwanie w trakcie jazdy → włączony, na postoju → wyłączony, E-STOP włączony przed zerwaniem → dalej włączony
+- [x] stany 02 i 03 zgodne z makietami (zrzuty w PR)
+- [x] tempomat wyłącza każde z: CRUISE, FWD, REV, E-STOP, klawisz `a` w symulatorze, klawisz `p` w symulatorze (po ok. 1 s)
+- [x] po `a` przy włączonym tempomacie: tempomat wyłączony, moc 0, a po naciśnięciu FWD log symulatora pokazuje `g` > 0 (blokada zdjęta)
+- [x] krótkie dotknięcie E-STOP nic nie wysyła; przytrzymanie ok. 1 s wysyła `act estop` z `on: 1`, a przy włączonym E-STOP — z `on: 0`
+- [x] po zerwaniu połączenia klawiszem `k` w symulatorze i ponownym połączeniu przycisk E-STOP ma stan z `es`: zerwanie w trakcie jazdy → włączony, na postoju → wyłączony, E-STOP włączony przed zerwaniem → dalej włączony
 
 ### A12 — HORN, LED, początek i koniec sesji
 
@@ -305,6 +306,17 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.12 (15 XII) — test A10 i A11 na telefonie, A11 gotowe
+
+- **Test A10 i A11 na iPhonie 12 Pro z symulatorem.** Po poprawkach niżej wszystkie kryteria A10 i A11 spełnione — **A11 gotowe** (status w tabeli zadań).
+- **E-STOP, zmiana:** włącza się, tak jak zwalnia, przytrzymaniem ok. 1 s (`ESTOP_HOLD_MS`); krótkie dotknięcie nic nie robi. Powód: żeby nikt nie włączył E-STOP przypadkiem. Koszt: w nagłej sytuacji E-STOP zadziała dopiero po ok. 1 s. W `drive.tsx` jedna funkcja `toggleEstop` w `onActivate` gestu przytrzymania zamiast `engageEstop` w `onBegin` i `releaseEstopIfWasOn`. Kryterium A11 o E-STOP przepisane.
+- **Napis E-STOP:** po włączeniu już się nie przesuwa — margines 16 z obu stron. Przesunięcie o 6 pt z 2.11 źle wyglądało na telefonie.
+- **Pedały:** świecą (żółta ramka, napis i kropki) i lekko się pochylają (`perspective` i `rotateX` 5°, `transformOrigin: 'bottom'`) tylko pod palcem — stan `activePedal` obok `pedalRef`, w `Pedal` prop `pressed` zamiast `lit`. Wcześniej FWD świecił przy mocy > 0, więc także po puszczeniu, dopóki moc nie spadła do 0.
+- **Kropki na pedałach:** zwykłe kółka SVG w siatce co 14 pt, wyśrodkowanej w pedale, zamiast `<Pattern>` z `react-native-svg`, który na iPhonie wypełniał tylko lewą górną część pedału (przyczyna nieznana).
+- **Wskaźnik POWER:** liczba była za nisko, a „%” poza ekranem. Wiersz `Heading` bez `lineHeight` ma 1,574 × rozmiar czcionki, a w makiecie liczba ma `line-height` 0,82, a „%” 1. Funkcja `lineBox` w `PowerGauge.tsx` wyrównuje to ujemnym `marginVertical` (sekcja 11 kontekstu). Sam `lineHeight` nie wystarczy: mniejszy od naturalnej wysokości wiersza na iOS nie centruje tekstu (sprawdzone w źródle React Native 0.88).
+- **Gesty pedałów i drążka:** `useManualGesture` ze zdarzeniami dotyku zamiast `usePanGesture`. Błąd: pedał naciśnięty bez ruchu i puszczony, gdy drugi palec trzymał drążek, był dalej wciśnięty (auto dostawało moc), dopóki drugi palec trzymał drążek, bo `onFinalize` nieaktywnego gestu `Pan` nie przyszło przy puszczeniu; drążek miał ten sam gest. Nowe kryterium w A10, szczegóły w sekcji 8 kontekstu („Pułapki iOS”).
+- **Kontekst v2.58:** sekcje 1, 4, 8, 11 i 12. **Plan Sprintu 1 w wersji 1.37:** A7, punkt 6 (gesty).
 
 ### 2.11 (14 XII) — A11: CRUISE i E-STOP
 
