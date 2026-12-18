@@ -2,18 +2,30 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
+import { FormDialog, NameField } from '@/components/FormDialog';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ProfileCard } from '@/components/ProfileCard';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Label } from '@/components/Typography';
+import { isNameValid, type Profile } from '@/db/profiles';
 import { useProfiles } from '@/state/ProfileContext';
 import { colors, space } from '@/theme';
 
-// Ekran Driver profiles (10, 10A).
+// Ekran Driver profiles (10, 10A) z oknami 11, 11A i 11B.
 export default function ProfilesScreen() {
-  const { profiles, activeProfile, activate } = useProfiles();
+  const { profiles, activeProfile, activate, create, rename, remove } =
+    useProfiles();
   const insets = useSafeAreaInsets();
   const [selectedId, setSelectedId] = useState<number | null>(null);
+
+  const [dialog, setDialog] = useState<'form' | 'delete' | null>(null);
+  // Edytowany albo usuwany profil; null = nowy profil. Zostaje po zamknięciu okna,
+  // żeby tytuł nie zmienił się w trakcie animacji znikania.
+  const [target, setTarget] = useState<Profile | null>(null);
+  const [name, setName] = useState('');
+  const [saving, setSaving] = useState(false);
 
   // Zaznaczenie liczy się tylko dla istniejącego, nieaktywnego profilu
   // (np. po usunięciu zaznaczonego profilu przycisk sam znika).
@@ -37,10 +49,45 @@ export default function ProfilesScreen() {
     }
   }
 
-  // B13: okna 11, 11A i 11B.
-  function openNew() {}
-  function openEdit(_id: number) {}
-  function openDelete(_id: number) {}
+  function openForm(profile: Profile | null) {
+    setTarget(profile);
+    setName(profile?.name ?? '');
+    setDialog('form');
+  }
+
+  function openDelete(profile: Profile) {
+    setTarget(profile);
+    setDialog('delete');
+  }
+
+  async function saveForm() {
+    setSaving(true);
+    try {
+      if (target) {
+        await rename(target.id, name);
+      } else {
+        await create(name);
+      }
+      setDialog(null);
+    } catch (e) {
+      console.error('Nie udało się zapisać profilu', e);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function confirmDelete() {
+    if (!target || saving) return;
+    setSaving(true);
+    try {
+      await remove(target.id);
+      setDialog(null);
+    } catch (e) {
+      console.error('Nie udało się usunąć profilu', e);
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <View style={styles.screen}>
@@ -59,12 +106,12 @@ export default function ProfilesScreen() {
             active={profile.id === activeProfile?.id}
             selected={profile.id === selected?.id}
             onPress={() => toggleSelect(profile.id)}
-            onEdit={() => openEdit(profile.id)}
-            onDelete={() => openDelete(profile.id)}
+            onEdit={() => openForm(profile)}
+            onDelete={() => openDelete(profile)}
           />
         ))}
         <Pressable
-          onPress={openNew}
+          onPress={() => openForm(null)}
           accessibilityRole="button"
           accessibilityLabel="New profile"
           style={({ pressed }) => [styles.newTile, pressed && styles.pressed]}
@@ -87,6 +134,27 @@ export default function ProfilesScreen() {
           <PrimaryButton label="Use this profile" onPress={activateSelected} />
         </View>
       )}
+
+      <FormDialog
+        visible={dialog === 'form'}
+        title={target ? 'Edit profile' : 'New profile'}
+        onClose={() => setDialog(null)}
+      >
+        <NameField value={name} onChangeText={setName} />
+        <PrimaryButton
+          label={target ? 'Save' : 'Create'}
+          disabled={saving || !isNameValid(name, profiles, target?.id)}
+          onPress={saveForm}
+        />
+      </FormDialog>
+
+      <Dialog
+        visible={dialog === 'delete'}
+        title={`Delete ${target?.name}'s profile?`}
+      >
+        <Button label="Cancel" onPress={() => setDialog(null)} />
+        <Button label="Delete" variant="danger" onPress={confirmDelete} />
+      </Dialog>
     </View>
   );
 }
