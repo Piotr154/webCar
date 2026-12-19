@@ -317,7 +317,8 @@ Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze
 - **CRUISE, zmiana:** tempomat wyłącza naciśnięcie FWD lub REV (`pressPedal`), a nie trzymanie pedału — wcześniej `driveStep` wyłączał go w następnej ramce, gdy pedał był trzymany, więc CRUISE przy trzymanym FWD tylko mignął. Teraz: trzymasz FWD, dotykasz CRUISE, puszczasz FWD — moc zostaje. Testy `driveStep` zmienione.
 - **Moc:** zwalnianie 100 → 0 w 5 s zamiast 6 s (`DECEL_100_0_MS`), hamowanie w 2 s zamiast 3 s (`BRAKE_100_0_MS`).
 - **A11:** dwa nowe kryteria do sprawdzenia na telefonie. **A12:** wygląd wciśnięcia HORN i LED.
-- **Kontekst v2.60:** sekcje 4, 8 i 12.
+- **Hotspot:** nazwa sieci `Jagoda` (nazwa iPhone'a) w sekcji 3 kontekstu.
+- **Kontekst v2.60:** sekcje 3, 4, 8 i 12.
 
 ### 2.13 (15 XII) — suwak na gestach `react-native-gesture-handler`
 

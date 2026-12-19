@@ -152,9 +152,9 @@ Obie płytki (główny ESP32 i Xiao) łączą się jako klienci z hotspotem iPho
 
 | Gdzie | Ustawienie |
 |---|---|
-| iPhone | Ustawienia → Hotspot osobisty: nazwa sieci i hasło takie jak w firmware, włączone „Pozwalaj innym na łączenie" i „Maksymalizuj zgodność" |
-| firmware głównego ESP32 | nazwa sieci, hasło, stały adres `172.20.10.13`, brama `172.20.10.1`, maska `255.255.255.240` |
-| firmware Xiao | nazwa sieci, hasło, stały adres `172.20.10.14`, brama `172.20.10.1`, maska `255.255.255.240` |
+| iPhone | nazwa sieci `Jagoda` — hotspot nadaje pod nazwą urządzenia (Ustawienia → Ogólne → To urządzenie → Nazwa); Ustawienia → Hotspot osobisty: hasło takie jak w firmware, włączone „Pozwalaj innym na łączenie" i „Maksymalizuj zgodność" |
+| firmware głównego ESP32 | nazwa sieci `Jagoda`, hasło, stały adres `172.20.10.13`, brama `172.20.10.1`, maska `255.255.255.240` |
+| firmware Xiao | nazwa sieci `Jagoda`, hasło, stały adres `172.20.10.14`, brama `172.20.10.1`, maska `255.255.255.240` |
 | aplikacja (stałe w kodzie) | sterowanie: `ws://172.20.10.13/ws` (port 80, ścieżka `/ws`), wideo: `http://172.20.10.14:81/stream` |
 
 Wyjaśnienia:
