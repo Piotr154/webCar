@@ -1,4 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import {
+  GestureDetector,
+  useManualGesture,
+} from 'react-native-gesture-handler';
 
 import { CutCornerView } from '@/components/CutCornerView';
 import { SignalBars } from '@/components/SignalBars';
@@ -14,25 +19,42 @@ type DriverTileProps = {
 };
 
 export function DriverTile({ name, time, onMenu, scale }: DriverTileProps) {
+  const [pressed, setPressed] = useState(false);
+  const menu = useManualGesture({
+    runOnJS: true,
+    onTouchesDown: () => setPressed(true),
+    onTouchesUp: (e) => {
+      if (e.numberOfTouches > 0) return;
+      setPressed(false);
+      onMenu();
+    },
+    onTouchesCancel: () => setPressed(false),
+  });
+
   return (
     <View style={[styles.driver, { borderLeftWidth: 4 * scale }]}>
-      <Pressable
-        onPress={onMenu}
-        accessibilityRole="button"
-        accessibilityLabel="Menu"
-        style={({ pressed }) => [
-          styles.menu,
-          { width: 54 * scale, gap: 5 * scale, borderRightWidth: 1.5 * scale },
-          pressed && styles.pressed,
-        ]}
-      >
-        {[0, 1, 2].map((i) => (
-          <View
-            key={i}
-            style={[styles.menuBar, { width: 20 * scale, height: 3 * scale }]}
-          />
-        ))}
-      </Pressable>
+      <GestureDetector gesture={menu}>
+        <View
+          accessibilityRole="button"
+          accessibilityLabel="Menu"
+          style={[
+            styles.menu,
+            {
+              width: 54 * scale,
+              gap: 5 * scale,
+              borderRightWidth: 1.5 * scale,
+            },
+            pressed && styles.pressed,
+          ]}
+        >
+          {[0, 1, 2].map((i) => (
+            <View
+              key={i}
+              style={[styles.menuBar, { width: 20 * scale, height: 3 * scale }]}
+            />
+          ))}
+        </View>
+      </GestureDetector>
       <View
         style={{
           paddingTop: 10 * scale,

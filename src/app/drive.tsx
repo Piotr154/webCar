@@ -5,10 +5,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   GestureDetector,
-  useLongPressGesture,
   useManualGesture,
-  useTapGesture,
 } from 'react-native-gesture-handler';
+import {
+  Easing,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Heading } from '@/components/Typography';
@@ -84,6 +88,10 @@ export default function DriveScreen() {
   const [clock, setClock] = useState(formatClock(0));
   const [ping, setPing] = useState<number | null>(null);
 
+  const [estopTarget, setEstopTarget] = useState(true);
+  const estopProgress = useSharedValue(0);
+  const estopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     const unsubscribe = onTelemetry((t) => {
       estopRef.current = t.es === 1;
@@ -95,6 +103,12 @@ export default function DriveScreen() {
       setEstop(t.es === 1);
     });
     return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (estopTimerRef.current) clearTimeout(estopTimerRef.current);
+    };
   }, []);
 
   useEffect(() => {
@@ -190,14 +204,42 @@ export default function DriveScreen() {
     },
     onTouchesCancel: () => releasePedal('FWD'),
   });
-  const cruiseTap = useTapGesture({
+  const cruisePress = useManualGesture({
     runOnJS: true,
-    onActivate: () => pressCruise(),
+    onTouchesDown: (e) => {
+      if (e.numberOfTouches === 1) pressCruise();
+    },
   });
-  const estopPress = useLongPressGesture({
+
+  function cancelEstopHold() {
+    if (estopTimerRef.current) {
+      clearTimeout(estopTimerRef.current);
+      estopTimerRef.current = null;
+      estopProgress.value = withTiming(0, { duration: 150 });
+    }
+  }
+
+  function startEstopHold() {
+    if (estopTimerRef.current) return;
+    setEstopTarget(!estopRef.current);
+    estopProgress.value = withTiming(1, {
+      duration: ESTOP_HOLD_MS,
+      easing: Easing.linear,
+    });
+    estopTimerRef.current = setTimeout(() => {
+      estopTimerRef.current = null;
+      toggleEstop();
+      estopProgress.value = withDelay(500, withTiming(0, { duration: 150 }));
+    }, ESTOP_HOLD_MS);
+  }
+
+  const estopPress = useManualGesture({
     runOnJS: true,
-    minDuration: ESTOP_HOLD_MS,
-    onActivate: () => toggleEstop(),
+    onTouchesDown: () => startEstopHold(),
+    onTouchesUp: (e) => {
+      if (e.numberOfTouches === 0) cancelEstopHold();
+    },
+    onTouchesCancel: () => cancelEstopHold(),
   });
 
   return (
@@ -253,7 +295,7 @@ export default function DriveScreen() {
 
       <View style={[styles.side, styles.sideRight]}>
         <View style={{ width: SIDE_BUTTON_WIDTH * scale, gap: 14 * scale }}>
-          <GestureDetector gesture={cruiseTap}>
+          <GestureDetector gesture={cruisePress}>
             <View>
               <CruiseButton
                 enabled={power > 0 && !estop}
@@ -264,7 +306,12 @@ export default function DriveScreen() {
           </GestureDetector>
           <GestureDetector gesture={estopPress}>
             <View>
-              <EStopButton engaged={estop} scale={scale} />
+              <EStopButton
+                engaged={estop}
+                target={estopTarget}
+                progress={estopProgress}
+                scale={scale}
+              />
             </View>
           </GestureDetector>
         </View>
