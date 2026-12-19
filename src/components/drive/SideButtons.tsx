@@ -1,5 +1,10 @@
 import { StyleSheet, View } from 'react-native';
-import Svg, { Polygon } from 'react-native-svg';
+import Animated, {
+  useAnimatedProps,
+  useAnimatedStyle,
+  type SharedValue,
+} from 'react-native-reanimated';
+import Svg, { ClipPath, Defs, Polygon, Rect } from 'react-native-svg';
 
 import { Heading, Label } from '@/components/Typography';
 import { colors } from '@/theme';
@@ -57,9 +62,15 @@ export function CruiseButton({ enabled, engaged, scale }: CruiseProps) {
   );
 }
 
-type EStopProps = { engaged: boolean; scale: number };
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
-export function EStopButton({ engaged, scale }: EStopProps) {
+type EStopProps = {
+  engaged: boolean;
+  level: SharedValue<number>;
+  scale: number;
+};
+
+export function EStopButton({ engaged, level, scale }: EStopProps) {
   const w = SIDE_BUTTON_WIDTH * scale;
   const h = 72 * scale;
   const cut = 14 * scale;
@@ -71,6 +82,9 @@ export function EStopButton({ engaged, scale }: EStopProps) {
     `${cut},${h - b}`,
     `${b},${h - cut}`,
   ].join(' ');
+  const fillProps = useAnimatedProps(() => ({ width: w * level.value }));
+  const fillStyle = useAnimatedStyle(() => ({ width: w * level.value }));
+  const padding = 16 * scale;
 
   return (
     <View
@@ -84,19 +98,42 @@ export function EStopButton({ engaged, scale }: EStopProps) {
       ]}
     >
       <Svg style={StyleSheet.absoluteFill} width={w} height={h}>
+        <Defs>
+          <ClipPath id="estop-clip">
+            <Polygon points={points} />
+          </ClipPath>
+        </Defs>
+        <Polygon points={points} fill={colors.dangerDim} />
+        <AnimatedRect
+          x={0}
+          y={0}
+          height={h}
+          fill={colors.danger}
+          clipPath="url(#estop-clip)"
+          animatedProps={fillProps}
+        />
         <Polygon
           points={points}
-          fill={engaged ? colors.danger : colors.dangerDim}
+          fill="none"
           stroke={colors.danger}
           strokeWidth={2 * scale}
         />
       </Svg>
-      <Heading
-        size={26 * scale}
-        color={engaged ? colors.onAccent : colors.danger}
-      >
+      <Heading size={26 * scale} color={colors.danger}>
         E-stop
       </Heading>
+      <Animated.View style={[styles.fill, { height: h }, fillStyle]}>
+        <View
+          style={[
+            styles.box,
+            { width: w, height: h, paddingHorizontal: padding },
+          ]}
+        >
+          <Heading size={26 * scale} color={colors.onAccent}>
+            E-stop
+          </Heading>
+        </View>
+      </Animated.View>
     </View>
   );
 }
@@ -134,6 +171,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
+  },
+  fill: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    overflow: 'hidden',
   },
   round: {
     alignItems: 'center',

@@ -14,22 +14,19 @@ test('tempomat trzyma moc bez pedału', () => {
   });
 });
 
-test('FWD wyłącza tempomat, moc rośnie od bieżącej', () => {
-  const next = driveStep(
-    { power: 30, cruise: true },
-    { ...idle, pedal: 'FWD' },
-  );
-  expect(next.cruise).toBe(false);
-  expect(next.power).toBeGreaterThan(30);
+test('trzymany pedał nie wyłącza tempomatu, moc stoi', () => {
+  for (const pedal of ['FWD', 'REV'] as const) {
+    expect(driveStep({ power: 30, cruise: true }, { ...idle, pedal })).toEqual({
+      power: 30,
+      cruise: true,
+    });
+  }
 });
 
-test('REV wyłącza tempomat i hamuje', () => {
-  const next = driveStep(
-    { power: 30, cruise: true },
-    { ...idle, pedal: 'REV' },
-  );
-  expect(next.cruise).toBe(false);
-  expect(next.power).toBeLessThan(30);
+test('bez tempomatu FWD przyspiesza, a REV hamuje od bieżącej mocy', () => {
+  const state = { power: 30, cruise: false };
+  expect(driveStep(state, { ...idle, pedal: 'FWD' }).power).toBeGreaterThan(30);
+  expect(driveStep(state, { ...idle, pedal: 'REV' }).power).toBeLessThan(30);
 });
 
 test('E-STOP: moc 0, tempomat wyłączony, pedał nic nie zmienia', () => {

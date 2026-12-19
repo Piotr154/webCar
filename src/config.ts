@@ -19,8 +19,8 @@ export const LINK_LEVELS = [
   { bars: 2, minRssi: -75, maxPing: 100 },
 ] as const;
 export const ACCEL_0_100_MS = 4000;
-export const DECEL_100_0_MS = 6000;
-export const BRAKE_100_0_MS = 3000;
+export const DECEL_100_0_MS = 5000;
+export const BRAKE_100_0_MS = 2000;
 export const STICK_DEADZONE = 0.15;
 export const GYRO_DEADZONE_DEG = 3;
 export const GYRO_MAX_DEG = 30;
