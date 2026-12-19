@@ -10,7 +10,7 @@ import {
 import {
   Easing,
   useSharedValue,
-  withDelay,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -88,13 +88,26 @@ export default function DriveScreen() {
   const [clock, setClock] = useState(formatClock(0));
   const [ping, setPing] = useState<number | null>(null);
 
-  const [estopTarget, setEstopTarget] = useState(true);
-  const estopProgress = useSharedValue(0);
-  const estopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const estopLevel = useSharedValue(0);
+  const estopHoldRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const estopPendingRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const estopTargetRef = useRef(false);
 
   useEffect(() => {
     const unsubscribe = onTelemetry((t) => {
-      estopRef.current = t.es === 1;
+      const es = t.es === 1;
+      if (estopPendingRef.current && es === estopTargetRef.current) {
+        clearTimeout(estopPendingRef.current);
+        estopPendingRef.current = null;
+      }
+      if (
+        es !== estopRef.current &&
+        !estopHoldRef.current &&
+        !estopPendingRef.current
+      ) {
+        estopLevel.set(withTiming(es ? 1 : 0, { duration: 150 }));
+      }
+      estopRef.current = es;
       autoStopRef.current = t.as === 1;
       if (t.es === 1) {
         pedalRef.current = null;
@@ -103,11 +116,12 @@ export default function DriveScreen() {
       setEstop(t.es === 1);
     });
     return unsubscribe;
-  }, []);
+  }, [estopLevel]);
 
   useEffect(() => {
     return () => {
-      if (estopTimerRef.current) clearTimeout(estopTimerRef.current);
+      if (estopHoldRef.current) clearTimeout(estopHoldRef.current);
+      if (estopPendingRef.current) clearTimeout(estopPendingRef.current);
     };
   }, []);
 
@@ -156,6 +170,8 @@ export default function DriveScreen() {
     if (estopRef.current || pedalRef.current !== null) return;
     pedalRef.current = p;
     setActivePedal(p);
+    driveRef.current = { ...driveRef.current, cruise: false };
+    setCruise(false);
   }
 
   function releasePedal(p: 'FWD' | 'REV') {
@@ -169,12 +185,9 @@ export default function DriveScreen() {
     setCruise(driveRef.current.cruise);
   }
 
-  function toggleEstop() {
-    if (estopRef.current) {
-      send({ t: 'act', a: 'estop', on: 0 });
-      return;
-    }
-    send({ t: 'act', a: 'estop', on: 1 });
+  function sendEstop(on: boolean) {
+    send({ t: 'act', a: 'estop', on: on ? 1 : 0 });
+    if (!on) return;
     driveRef.current = { power: 0, cruise: false };
     setCruise(false);
   }
@@ -211,25 +224,37 @@ export default function DriveScreen() {
     },
   });
 
+  function showEstop(on: boolean) {
+    estopLevel.set(withTiming(on ? 1 : 0, { duration: 150 }));
+  }
+
   function cancelEstopHold() {
-    if (estopTimerRef.current) {
-      clearTimeout(estopTimerRef.current);
-      estopTimerRef.current = null;
-      estopProgress.value = withTiming(0, { duration: 150 });
-    }
+    if (!estopHoldRef.current) return;
+    clearTimeout(estopHoldRef.current);
+    estopHoldRef.current = null;
+    showEstop(estopRef.current);
   }
 
   function startEstopHold() {
-    if (estopTimerRef.current) return;
-    setEstopTarget(!estopRef.current);
-    estopProgress.value = withTiming(1, {
-      duration: ESTOP_HOLD_MS,
-      easing: Easing.linear,
-    });
-    estopTimerRef.current = setTimeout(() => {
-      estopTimerRef.current = null;
-      toggleEstop();
-      estopProgress.value = withDelay(500, withTiming(0, { duration: 150 }));
+    if (estopHoldRef.current || estopPendingRef.current) return;
+    const on = !estopRef.current;
+    estopLevel.set(
+      withSequence(
+        withTiming(on ? 0 : 1, { duration: 0 }),
+        withTiming(on ? 1 : 0, {
+          duration: ESTOP_HOLD_MS,
+          easing: Easing.linear,
+        }),
+      ),
+    );
+    estopHoldRef.current = setTimeout(() => {
+      estopHoldRef.current = null;
+      estopTargetRef.current = on;
+      sendEstop(on);
+      estopPendingRef.current = setTimeout(() => {
+        estopPendingRef.current = null;
+        showEstop(estopRef.current);
+      }, 500);
     }, ESTOP_HOLD_MS);
   }
 
@@ -306,12 +331,7 @@ export default function DriveScreen() {
           </GestureDetector>
           <GestureDetector gesture={estopPress}>
             <View>
-              <EStopButton
-                engaged={estop}
-                target={estopTarget}
-                progress={estopProgress}
-                scale={scale}
-              />
+              <EStopButton engaged={estop} level={estopLevel} scale={scale} />
             </View>
           </GestureDetector>
         </View>

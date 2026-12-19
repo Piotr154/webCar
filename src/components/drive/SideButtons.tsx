@@ -66,12 +66,11 @@ const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 type EStopProps = {
   engaged: boolean;
-  target: boolean;
-  progress: SharedValue<number>;
+  level: SharedValue<number>;
   scale: number;
 };
 
-export function EStopButton({ engaged, target, progress, scale }: EStopProps) {
+export function EStopButton({ engaged, level, scale }: EStopProps) {
   const w = SIDE_BUTTON_WIDTH * scale;
   const h = 72 * scale;
   const cut = 14 * scale;
@@ -83,12 +82,8 @@ export function EStopButton({ engaged, target, progress, scale }: EStopProps) {
     `${cut},${h - b}`,
     `${b},${h - cut}`,
   ].join(' ');
-  const baseFill = engaged ? colors.danger : colors.dangerDim;
-  const holdFill = target ? colors.danger : colors.dangerDim;
-  const baseText = engaged ? colors.onAccent : colors.danger;
-  const holdText = target ? colors.onAccent : colors.danger;
-  const fillProps = useAnimatedProps(() => ({ width: w * progress.value }));
-  const holdStyle = useAnimatedStyle(() => ({ width: w * progress.value }));
+  const fillProps = useAnimatedProps(() => ({ width: w * level.value }));
+  const fillStyle = useAnimatedStyle(() => ({ width: w * level.value }));
   const padding = 16 * scale;
 
   return (
@@ -108,12 +103,12 @@ export function EStopButton({ engaged, target, progress, scale }: EStopProps) {
             <Polygon points={points} />
           </ClipPath>
         </Defs>
-        <Polygon points={points} fill={baseFill} />
+        <Polygon points={points} fill={colors.dangerDim} />
         <AnimatedRect
           x={0}
           y={0}
           height={h}
-          fill={holdFill}
+          fill={colors.danger}
           clipPath="url(#estop-clip)"
           animatedProps={fillProps}
         />
@@ -124,17 +119,17 @@ export function EStopButton({ engaged, target, progress, scale }: EStopProps) {
           strokeWidth={2 * scale}
         />
       </Svg>
-      <Heading size={26 * scale} color={baseText}>
+      <Heading size={26 * scale} color={colors.danger}>
         E-stop
       </Heading>
-      <Animated.View style={[styles.hold, { height: h }, holdStyle]}>
+      <Animated.View style={[styles.fill, { height: h }, fillStyle]}>
         <View
           style={[
             styles.box,
             { width: w, height: h, paddingHorizontal: padding },
           ]}
         >
-          <Heading size={26 * scale} color={holdText}>
+          <Heading size={26 * scale} color={colors.onAccent}>
             E-stop
           </Heading>
         </View>
@@ -177,7 +172,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
-  hold: {
+  fill: {
     position: 'absolute',
     left: 0,
     top: 0,

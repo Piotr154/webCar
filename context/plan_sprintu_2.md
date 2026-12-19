@@ -120,8 +120,8 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 **A · zależy od: A10**
 
-- CRUISE wg sekcji 4: włącza się dotknięciem tylko przy mocy > 0 (na wskaźniku co najmniej 1 %); wyłącza się przy CRUISE, FWD, REV, E-STOP, menu (A13), auto-stopie i po ok. 1 s bez telemetrii. Sam z powrotem się nie włącza.
-- E-STOP: włączenie i zwolnienie przytrzymaniem ok. 1 s (od wersji 2.12; wcześniej włączenie w chwili dotknięcia); w trakcie przytrzymania przycisk wypełnia się od lewej do prawej (od 2.14), stan przycisku z telemetrii `es` (subskrypcja `onTelemetry` wprost, nie przez kontekst). Przy włączonym E-STOP pedały nie działają — także pedał trzymany w chwili włączenia, więc po zwolnieniu trzeba go nacisnąć ponownie. Skręt, HORN i LED działają dalej.
+- CRUISE wg sekcji 4: włącza się dotknięciem tylko przy mocy > 0 (na wskaźniku co najmniej 1 %); wyłącza się przy CRUISE, naciśnięciu FWD lub REV (od 2.14 trzymany pedał go nie wyłącza), E-STOP, menu (A13), auto-stopie i po ok. 1 s bez telemetrii. Sam z powrotem się nie włącza.
+- E-STOP: włączenie i zwolnienie przytrzymaniem ok. 1 s (od wersji 2.12; wcześniej włączenie w chwili dotknięcia); w trakcie przytrzymania czerwone wypełnienie przy włączaniu rośnie od lewej, a przy zwalnianiu maleje od prawej (od 2.14), stan przycisku z telemetrii `es` (subskrypcja `onTelemetry` wprost, nie przez kontekst). Przy włączonym E-STOP pedały nie działają — także pedał trzymany w chwili włączenia, więc po zwolnieniu trzeba go nacisnąć ponownie. Skręt, HORN i LED działają dalej.
 - Auto-stop: dopóki telemetria ma `as` = 1, aplikacja zamiast mocy dodatniej wysyła 0 i wyłącza tempomat; REV działa (sekcja 4 kontekstu).
 - Ok. 1 s bez telemetrii (`getStatus() === 'offline'`): moc 0 i tempomat wyłączony — także gdy `drv` dochodzi do auta, a telemetria nie wraca (sekcja 3 kontekstu).
 - Zasady mocy i tempomatu w czystych funkcjach `driveStep` i `toggleCruise` (`src/drive/driveStep.ts`) z testami.
@@ -132,8 +132,8 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 - [x] tempomat wyłącza każde z: CRUISE, FWD, REV, E-STOP, klawisz `a` w symulatorze, klawisz `p` w symulatorze (po ok. 1 s)
 - [x] po `a` przy włączonym tempomacie: tempomat wyłączony, moc 0, a po naciśnięciu FWD log symulatora pokazuje `g` > 0 (blokada zdjęta)
 - [x] krótkie dotknięcie E-STOP nic nie wysyła; przytrzymanie ok. 1 s wysyła `act estop` z `on: 1`, a przy włączonym E-STOP — z `on: 0`
-- [ ] (od 2.14) przytrzymanie E-STOP wypełnia przycisk od lewej do prawej, puszczenie przed czasem cofa wypełnienie, po zmianie stanu przycisk nie miga
-- [ ] (od 2.14) przy trzymanym FWD działają CRUISE i ☰
+- [ ] (od 2.14) przytrzymanie E-STOP: przy włączaniu wypełnienie rośnie od lewej do prawej, przy zwalnianiu maleje od prawej do lewej; puszczenie przed czasem przywraca poprzedni stan; po przełączeniu przycisk nie miga, także przy szybkim ponownym naciśnięciu
+- [ ] (od 2.14) przy trzymanym FWD działa ☰, a CRUISE włącza tempomat, który zostaje po puszczeniu FWD; ponowne naciśnięcie FWD go wyłącza
 - [x] po zerwaniu połączenia klawiszem `k` w symulatorze i ponownym połączeniu przycisk E-STOP ma stan z `es`: zerwanie w trakcie jazdy → włączony, na postoju → wyłączony, E-STOP włączony przed zerwaniem → dalej włączony
 
 ### A12 — HORN, LED, początek i koniec sesji
@@ -312,8 +312,9 @@ Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze
 
 ### 2.14 (19 XII) — poprawki ekranu jazdy po jeździe z symulatorem
 
-- **E-STOP:** w trakcie przytrzymania przycisk wypełnia się od lewej do prawej kolorem stanu, do którego przejdzie (`progress` z Reanimated i `target` w `EStopButton`); puszczenie przed czasem cofa wypełnienie. Kolor wypełnienia zależy od kierunku zapamiętanego na starcie, a nie od `es`, więc zmiana stanu z telemetrii nie miga. Gest: `useManualGesture` z licznikiem `ESTOP_HOLD_MS` zamiast `useLongPressGesture`, przesunięcie palca nie przerywa przytrzymania.
+- **E-STOP:** ciemne tło i czerwone wypełnienie o szerokości `level` (0–1, Reanimated): wyłączony 0, włączony 1. Przytrzymanie przy włączaniu animuje 0 → 1 (od lewej do prawej), przy zwalnianiu 1 → 0 (od prawej do lewej); puszczenie przed czasem wraca do stanu z `es`. Po przełączeniu aplikacja czeka na potwierdzenie `es` (najdłużej 0,5 s; w tym czasie nowe przytrzymanie nic nie robi), potem wypełnienie odpowiada `es`. Pierwsza wersja z kolorem wypełnienia zależnym od kierunku przy szybkim ponownym naciśnięciu pokazywała od razu pełny przycisk. Gest: `useManualGesture` z licznikiem `ESTOP_HOLD_MS` zamiast `useLongPressGesture`, przesunięcie palca nie przerywa przytrzymania.
 - **CRUISE i ☰ przy trzymanym pedale:** nie reagowały. CRUISE (`useTapGesture`) i ☰ (`Pressable`) przepięte na `useManualGesture`, jak pedały; przyczyna niepotwierdzona. CRUISE przełącza się w chwili dotknięcia, ☰ działa po puszczeniu palca (także gdy palec zjechał z przycisku).
+- **CRUISE, zmiana:** tempomat wyłącza naciśnięcie FWD lub REV (`pressPedal`), a nie trzymanie pedału — wcześniej `driveStep` wyłączał go w następnej ramce, gdy pedał był trzymany, więc CRUISE przy trzymanym FWD tylko mignął. Teraz: trzymasz FWD, dotykasz CRUISE, puszczasz FWD — moc zostaje. Testy `driveStep` zmienione.
 - **Moc:** zwalnianie 100 → 0 w 5 s zamiast 6 s (`DECEL_100_0_MS`), hamowanie w 2 s zamiast 3 s (`BRAKE_100_0_MS`).
 - **A11:** dwa nowe kryteria do sprawdzenia na telefonie. **A12:** wygląd wciśnięcia HORN i LED.
 - **Kontekst v2.60:** sekcje 4, 8 i 12.
