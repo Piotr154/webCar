@@ -4,9 +4,9 @@ import {
   DECEL_100_0_MS,
   DRV_INTERVAL_MS,
 } from '@/config';
-import { nextPower, type Pedal } from '@/drive/pedals';
+import { isBrakePress, nextPower, type PedalAction } from '@/drive/pedals';
 
-function msUntil(p: number, pedal: Pedal, done: (p: number) => boolean) {
+function msUntil(p: number, pedal: PedalAction, done: (p: number) => boolean) {
   let frames = 0;
   while (!done(p) && frames < 1000) {
     p = nextPower(p, pedal);
@@ -34,13 +34,30 @@ test('zwalnianie nie przechodzi przez zero', () => {
 });
 
 test('hamowanie jest szybsze niż zwalnianie', () => {
-  expect(50 - nextPower(50, 'REV')).toBeGreaterThan(50 - nextPower(50, null));
+  expect(50 - nextPower(50, 'BRAKE')).toBeGreaterThan(50 - nextPower(50, null));
 });
 
-test('REV w trakcie jazdy do przodu hamuje, a potem rusza wstecz', () => {
-  let p = 10;
-  for (let i = 0; i < 20; i++) p = nextPower(p, 'REV');
-  expect(p).toBeLessThan(0);
+test('hamowanie zatrzymuje się na 0 w obu kierunkach', () => {
+  let fwd = 10;
+  let rev = -10;
+  for (let i = 0; i < 40; i++) {
+    fwd = nextPower(fwd, 'BRAKE');
+    rev = nextPower(rev, 'BRAKE');
+  }
+  expect(fwd).toBe(0);
+  expect(rev).toBe(0);
+});
+
+test('przeciwny pedał w trakcie jazdy hamuje', () => {
+  expect(isBrakePress('REV', 30)).toBe(true);
+  expect(isBrakePress('FWD', -30)).toBe(true);
+});
+
+test('pedał na postoju albo w kierunku jazdy nie hamuje', () => {
+  expect(isBrakePress('REV', 0)).toBe(false);
+  expect(isBrakePress('REV', 0.4)).toBe(false);
+  expect(isBrakePress('REV', -30)).toBe(false);
+  expect(isBrakePress('FWD', 30)).toBe(false);
 });
 
 test('FWD: 0 → 100 w czasie ACCEL_0_100_MS (±1 ramka)', () => {
@@ -53,7 +70,7 @@ test('bez pedału: 100 → 0 w czasie DECEL_100_0_MS (±1 ramka)', () => {
   expect(Math.abs(ms - DECEL_100_0_MS)).toBeLessThanOrEqual(DRV_INTERVAL_MS);
 });
 
-test('REV: hamowanie 100 → 0 w czasie BRAKE_100_0_MS (±1 ramka)', () => {
-  const ms = msUntil(100, 'REV', (p) => p <= 0);
+test('hamowanie 100 → 0 w czasie BRAKE_100_0_MS (±1 ramka)', () => {
+  const ms = msUntil(100, 'BRAKE', (p) => p <= 0);
   expect(Math.abs(ms - BRAKE_100_0_MS)).toBeLessThanOrEqual(DRV_INTERVAL_MS);
 });

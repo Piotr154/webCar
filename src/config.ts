@@ -9,6 +9,8 @@ export const CAMERA_URL = 'http://172.20.10.14:81/stream';
 
 export const DRV_INTERVAL_MS = 50;
 export const PING_INTERVAL_MS = 250;
+export const PING_AVG_COUNT = 8;
+export const PING_DISPLAY_MS = 1000;
 export const RECONNECT_DELAY_MS = 1000;
 export const TEL_STALE_MS = 500;
 export const TEL_LOST_MS = 1000;

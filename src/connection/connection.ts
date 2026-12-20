@@ -2,6 +2,7 @@ import { AppState, AppStateStatus } from 'react-native';
 
 import {
   CAR_WS_URL,
+  PING_AVG_COUNT,
   PING_INTERVAL_MS,
   RECONNECT_DELAY_MS,
   TEL_LOST_MS,
@@ -64,7 +65,7 @@ function connect(): void {
       if (sentAt === undefined) return;
       pingsSent.delete(msg.id);
       lastPongAt = Date.now();
-      rtts = [...rtts.slice(-2), lastPongAt - sentAt];
+      rtts = [...rtts.slice(-(PING_AVG_COUNT - 1)), lastPongAt - sentAt];
     }
   };
 
