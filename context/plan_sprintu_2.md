@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 20 grudnia 2026 · wersja dokumentu 2.16 · zgodna z kontekstem v2.62 i planem Sprintu 1 w wersji 1.37
+Stan: 20 grudnia 2026 · wersja dokumentu 2.17 · zgodna z kontekstem v2.64 i planem Sprintu 1 w wersji 1.38
 
 ## W skrócie
 
@@ -39,7 +39,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | Do zrobienia |
 | B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Gotowe |
 | B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Gotowe |
-| B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Do zrobienia |
+| B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Gotowe |
 | B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Do zrobienia |
 | B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Do zrobienia |
 | B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Do zrobienia |
@@ -106,7 +106,7 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 **A · zależy od: A7, B6**
 
 - Wygląd z makiet 01 i 01A na prototypie z A7, skalowany do szerokości iPhone'a w poziomie (sekcja 11).
-- Imię kierowcy (`activeProfile.name`) i czas sesji; kafelek jakości łącza: `SignalBars` + ping w ms (`getPingAvg()`), kolor z nowej funkcji `pingColor(bars)` (4 i 3 kreski: biały, 2: żółty, 1: czerwony).
+- Imię kierowcy (`activeProfile.name`) i czas sesji; kafelek jakości łącza: `SignalBars` + ping w ms (`getPingAvg()`), kolor z nowej funkcji `pingColor(bars)` (4 i 3 kreski: biały, 2: żółty, 1: czerwony). Od 2.17 ping to średnia z 8 ostatnich pomiarów (`PING_AVG_COUNT`, wcześniej 3), a liczba na kafelku odświeża się raz na sekundę (`PING_DISPLAY_MS`).
 - Wskaźnik POWER pokazuje dokładnie wysyłaną moc, bez znaku przy jeździe wstecz. Pedał świeci i lekko się pochyla tylko wtedy, gdy kierowca go trzyma (od wersji 2.12; wcześniej świecił pedał w kierunku mocy).
 - Miejsce na kamerę z napisem CAMERA OFF (sama kamera — Sprint 3).
 
@@ -115,6 +115,7 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 - [x] ekran zgodny z 01 i 01A (sprawdzone na iPhonie, bez zrzutów w PR)
 - [x] dalej 20 ramek `drv` na sekundę przy dwóch palcach
 - [x] pedał albo drążek puszczony, gdy drugi palec dalej trzyma ekran, przestaje działać od razu: pedał gaśnie i moc spada, `s` wraca do 0 (iPhone 12 Pro, 15 XII)
+- [ ] (od 2.17) liczba pingu na kafelku zmienia się najwyżej raz na sekundę
 
 ### A11 — CRUISE i E-STOP (02, 03)
 
@@ -132,16 +133,17 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 - [x] tempomat wyłącza każde z: CRUISE, FWD, REV, E-STOP, klawisz `a` w symulatorze, klawisz `p` w symulatorze (po ok. 1 s)
 - [x] po `a` przy włączonym tempomacie: tempomat wyłączony, moc 0, a po naciśnięciu FWD log symulatora pokazuje `g` > 0 (blokada zdjęta)
 - [x] krótkie dotknięcie E-STOP nic nie wysyła; przytrzymanie ok. 1 s wysyła `act estop` z `on: 1`, a przy włączonym E-STOP — z `on: 0`
-- [ ] (od 2.14) przytrzymanie E-STOP: przy włączaniu wypełnienie rośnie od lewej do prawej, przy zwalnianiu maleje od prawej do lewej; puszczenie przed czasem przywraca poprzedni stan; po przełączeniu przycisk nie miga, także przy szybkim ponownym naciśnięciu
-- [ ] (od 2.14) przy trzymanym FWD działa ☰, a CRUISE włącza tempomat, który zostaje po puszczeniu FWD; ponowne naciśnięcie FWD go wyłącza
+- [x] (od 2.14) przytrzymanie E-STOP: przy włączaniu wypełnienie rośnie od lewej do prawej, przy zwalnianiu maleje od prawej do lewej; puszczenie przed czasem przywraca poprzedni stan; po przełączeniu przycisk nie miga, także przy szybkim ponownym naciśnięciu
+- [x] (od 2.14) przy trzymanym FWD działa ☰, a CRUISE włącza tempomat, który zostaje po puszczeniu FWD; ponowne naciśnięcie FWD go wyłącza
 - [x] po zerwaniu połączenia klawiszem `k` w symulatorze i ponownym połączeniu przycisk E-STOP ma stan z `es`: zerwanie w trakcie jazdy → włączony, na postoju → wyłączony, E-STOP włączony przed zerwaniem → dalej włączony
+- [ ] (od 2.17) REV przy jeździe do przodu hamuje do 0 i zostaje na 0, ponowne naciśnięcie REV jedzie wstecz; to samo z FWD przy jeździe wstecz
 
 ### A12 — HORN, LED, początek i koniec sesji
 
 **A · zależy od: A10**
 
-- HORN → `act horn`; LED → `setLed()`.
-- Wygląd wciśnięcia: HORN świeci na żółto (obwódka i napis, `colors.accent`) tylko na czas wciśnięcia; LED świeci tak samo od kliknięcia do ponownego kliknięcia (stan przycisku LED).
+- HORN → `act horn`; LED → `setLed()`. Od 2.17 przyciski mają ikony zamiast napisów: głośnik (HORN) i żarówka (LED, z promieniami tylko przy włączonym podświetleniu; żarówka stoi zawsze w tym samym miejscu).
+- Wygląd wciśnięcia: HORN świeci na żółto (obwódka i ikona, `colors.accent`) tylko na czas wciśnięcia; LED świeci tak samo od kliknięcia do ponownego kliknięcia (stan przycisku LED).
 - Po wejściu na ekran stan domyślny (moc 0, koła prosto, CRUISE wyłączony, LED wyłączone) wysłany do auta. E-STOP-u aplikacja wtedy nie wysyła — przycisk ma stan z `es` (od 2.15; wcześniej wysyłała E-STOP wyłączony).
 - Koniec sesji (wyjście przez menu): `drv` z mocą 0 i skrętem 0, wyłączony tempomat, `setLed(0)`, dopiero potem koniec ramek. Ostatnia ramka z mocą 0 jest konieczna: bez niej firmware po ok. 1 s bez `drv` mógłby uznać, że auto zgubiło łącze w trakcie jazdy, i włączyć E-STOP (sekcja 6 kontekstu). QUIT w CONNECTION LOST niczego nie wysyła.
 
@@ -311,6 +313,17 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.17 (20 XII) — ikony HORN i LED, hamowanie przeciwnym pedałem, ping, makiety w PDF
+
+- **Makiety w PDF:** `context/WebCar.pdf` zamiast pliku HTML, spis stron i odstępstwa w sekcji 11 kontekstu (v2.63). Plan Sprintu 1 w wersji 1.38: ścieżka makiet.
+- **A12, ikony:** HORN i LED mają ikony głośnika i żarówki zamiast napisów (`RoundButton` z propem `icon`). Żarówka ma promienie tylko przy włączonym LED i stoi zawsze w tym samym miejscu — makieta przesuwa ją przy wyłączonym LED, przez co ikona skakała przy przełączaniu.
+- **✕ w menu (09) i w `FormDialog` (11, 11A):** dwie skrzyżowane kreski 26×3, tej samej wielkości i grubości co hamburger w `MenuButton`, zamiast znaku ✕ z czcionki (był za mały). Dotyczy B7 i B11.
+- **Hamowanie przeciwnym pedałem, zmiana:** naciśnięcie pedału przeciwnego do kierunku jazdy tylko hamuje do 0 i zostaje na 0, nawet gdy pedał jest dalej trzymany; żeby jechać w drugą stronę, trzeba go puścić i nacisnąć ponownie. Wcześniej trzymany REV po zahamowaniu od razu ruszał wstecz. `isBrakePress` i akcja `'BRAKE'` w `src/drive/pedals.ts`, testy zmienione. Nowe kryterium w A11.
+- **Ping:** średnia z 8 ostatnich pomiarów (ok. 2 s) zamiast 3, liczba na ekranie jazdy odświeżana raz na sekundę — przy symulatorze skakała między ok. 20 a 40 ms, a kreski między 4 i 3. Nowe kryterium w A10.
+- **A11:** kryteria „(od 2.14)” sprawdzone na iPhonie.
+- **B13 gotowe** (PR #92, issue #70 zamknięte) — status w tabeli zadań.
+- **Kontekst v2.64:** sekcje 3, 4 i 12.
 
 ### 2.16 (20 XII) — A12 gotowe
 
