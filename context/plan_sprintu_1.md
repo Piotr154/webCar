@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 15 grudnia 2026 · wersja dokumentu 1.37 · zgodna z kontekstem v2.58 i makietami z 3 XI (lista zmian na końcu)
+Stan: 20 grudnia 2026 · wersja dokumentu 1.38 · zgodna z kontekstem v2.64 i makietami z 20 XII (lista zmian na końcu)
 
 ## W skrócie
 
@@ -23,7 +23,7 @@ Projekt aplikacji istnieje (Expo SDK 58): gotowe są ekrany Home z rysunkiem aut
 | Plik | Zawartość | Znaczenie dla aplikacji |
 |---|---|---|
 | `context/WebCar_kontekst.md` | sprzęt, łączność (sekcja 3), zachowanie funkcji (4, 7), stack i stan prac (8), protokół (9), ekrany (11), stałe (12) | główne źródło — zadania niżej odwołują się do jego sekcji |
-| `context/WebCar_-_all_screens.html` | makiety 25 stanów ekranów (01–19, w tym 05A) | kolory, czcionki, teksty, układ; przy różnicy wygrywa opis z kontekstu |
+| `context/WebCar.pdf` | makiety 25 stanów ekranów (01–19, w tym 05A), jedna strona = jeden stan; spis stron w sekcji 11 kontekstu | wygląd, teksty, układ; dokładne kolory w `src/theme.ts`; przy różnicy wygrywa opis z kontekstu |
 | `context/plan_sprintu_1.md` | ten plik: podział pracy, harmonogram, zadania Sprintu 1 | każde zadanie to jedno issue na GitHubie z tym samym ID |
 | `context/plan_sprintu_2.md` | zadania Sprintu 2 (zasady i kontrakt jak tutaj) | jak wyżej, tablica „WebCar — Sprint 2” |
 | `README.md` | uruchomienie projektu, komendy, struktura, decyzje (np. kursywa przez `skewX`) | pierwsze kroki po `git clone` |
@@ -999,6 +999,10 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.38 (20 XII) — makiety w PDF
+
+- **Tabela plików:** makiety to teraz `context/WebCar.pdf` zamiast `context/WebCar_-_all_screens.html` (kontekst v2.63, sekcja 11). Starsze wpisy w tej liście zmian i opisy zadań Sprintu 1 zostają ze starą ścieżką.
 
 ### 1.37 (15 XII) — gesty drążka i pedałów na `useManualGesture`
 

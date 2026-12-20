@@ -45,9 +45,12 @@ export function FormDialog({ visible, title, onClose, children }: Props) {
               hitSlop={8}
               style={({ pressed }) => [styles.close, pressed && styles.pressed]}
             >
-              <Label size={20} color={colors.text2} style={styles.closeText}>
-                ✕
-              </Label>
+              <View
+                style={[styles.closeBar, { transform: [{ rotate: '45deg' }] }]}
+              />
+              <View
+                style={[styles.closeBar, { transform: [{ rotate: '-45deg' }] }]}
+              />
             </Pressable>
           </View>
           {children}
@@ -119,7 +122,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  closeText: { letterSpacing: 0 },
+  closeBar: {
+    position: 'absolute',
+    left: 9.5,
+    top: 21,
+    width: 26,
+    height: 3,
+    backgroundColor: colors.text2,
+  },
   pressed: { opacity: 0.6 },
   field: { gap: 12 },
   inputBox: {
