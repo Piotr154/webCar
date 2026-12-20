@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 19 grudnia 2026 · wersja dokumentu 2.14 · zgodna z kontekstem v2.60 i planem Sprintu 1 w wersji 1.37
+Stan: 20 grudnia 2026 · wersja dokumentu 2.15 · zgodna z kontekstem v2.61 i planem Sprintu 1 w wersji 1.37
 
 ## W skrócie
 
@@ -142,12 +142,14 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 - HORN → `act horn`; LED → `setLed()`.
 - Wygląd wciśnięcia: HORN świeci na żółto (obwódka i napis, `colors.accent`) tylko na czas wciśnięcia; LED świeci tak samo od kliknięcia do ponownego kliknięcia (stan przycisku LED).
-- Po wejściu na ekran stan domyślny (moc 0, koła prosto, CRUISE i E-STOP wyłączone, LED wyłączone) wysłany do auta.
+- Po wejściu na ekran stan domyślny (moc 0, koła prosto, CRUISE wyłączony, LED wyłączone) wysłany do auta. E-STOP-u aplikacja wtedy nie wysyła — przycisk ma stan z `es` (od 2.15; wcześniej wysyłała E-STOP wyłączony).
 - Koniec sesji (wyjście przez menu): `drv` z mocą 0 i skrętem 0, wyłączony tempomat, `setLed(0)`, dopiero potem koniec ramek. Ostatnia ramka z mocą 0 jest konieczna: bez niej firmware po ok. 1 s bez `drv` mógłby uznać, że auto zgubiło łącze w trakcie jazdy, i włączyć E-STOP (sekcja 6 kontekstu). QUIT w CONNECTION LOST niczego nie wysyła.
 
 **Gotowe, gdy:**
 
 - [ ] symulator pokazuje `act horn`, `act led` (`on: 1` i `on: 0`), a przy wyjściu ramki `drv` przestają przychodzić po ostatniej z zerami
+- [ ] HORN i LED działają przy trzymanym FWD
+- [ ] (od 2.15) E-STOP włączony przed wyjściem z ekranu jest po ponownym wejściu dalej włączony
 
 ### A13 — Menu w trakcie jazdy (07)
 
@@ -309,6 +311,13 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.15 (20 XII) — A12: HORN i LED, E-STOP po wejściu na ekran jazdy
+
+- **A12 w toku** (kod gotowy, test na telefonie): HORN → `act horn` (jedno odtworzenie dźwięku na dotknięcie), LED → `setLed()`; oba na `useManualGesture`, jak CRUISE, żeby działały przy trzymanym pedale. `RoundButton` z propem `lit`: obwódka i napis `colors.accent`, tło `colors.accentDeep` (w makiecie `#181410`, którego nie ma w `theme.ts`). Po wejściu `setLed(0)`, przy wyjściu ramka `drv` z zerami, potem `setLed(0)`.
+- **E-STOP po wejściu na ekran jazdy, zmiana:** aplikacja nie wysyła E-STOP wyłączonego, przycisk pokazuje stan z `es`. Powód: po utracie łącza w trakcie jazdy, QUIT i ponownym wejściu wysłanie zwolnienia zwolniłoby zatrzask z failsafe bez wiedzy kierowcy. Teraz po wejściu działa to tak samo jak po odzyskaniu połączenia (A14).
+- **A12:** dwa nowe kryteria (HORN i LED przy trzymanym FWD, E-STOP po ponownym wejściu).
+- **Kontekst v2.61:** sekcje 1, 3 i 8.
 
 ### 2.14 (19 XII) — poprawki ekranu jazdy po jeździe z symulatorem
 

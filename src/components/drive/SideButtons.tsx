@@ -138,9 +138,9 @@ export function EStopButton({ engaged, level, scale }: EStopProps) {
   );
 }
 
-type RoundProps = { label: string; scale: number };
+type RoundProps = { label: string; lit: boolean; scale: number };
 
-export function RoundButton({ label, scale }: RoundProps) {
+export function RoundButton({ label, lit, scale }: RoundProps) {
   const size = 68 * scale;
   return (
     <View
@@ -152,11 +152,12 @@ export function RoundButton({ label, scale }: RoundProps) {
           borderRadius: size / 2,
           borderWidth: 2 * scale,
         },
+        lit && styles.roundLit,
       ]}
     >
       <Label
         size={14 * scale}
-        color={colors.text2}
+        color={lit ? colors.accent : colors.text2}
         style={{ letterSpacing: 1.7 * scale }}
       >
         {label}
@@ -183,5 +184,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderColor: colors.dim,
     backgroundColor: colors.surface2,
+  },
+  roundLit: {
+    borderColor: colors.accent,
+    backgroundColor: colors.accentDeep,
   },
 });
