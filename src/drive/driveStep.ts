@@ -1,9 +1,9 @@
-import { nextPower, type Pedal } from '@/drive/pedals';
+import { nextPower, type PedalAction } from '@/drive/pedals';
 
 export type DriveState = { power: number; cruise: boolean };
 
 export type DriveInput = {
-  pedal: Pedal;
+  pedal: PedalAction;
   estop: boolean;
   autoStop: boolean;
   offline: boolean;

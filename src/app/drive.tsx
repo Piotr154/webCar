@@ -16,7 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Heading } from '@/components/Typography';
-import { DRV_INTERVAL_MS, ESTOP_HOLD_MS } from '@/config';
+import { DRV_INTERVAL_MS, ESTOP_HOLD_MS, PING_DISPLAY_MS } from '@/config';
 import {
   getPingAvg,
   getStatus,
@@ -25,7 +25,7 @@ import {
 } from '@/connection/connection';
 import { setLed } from '@/connection/sync';
 import { driveStep, toggleCruise, type DriveState } from '@/drive/driveStep';
-import { type Pedal as PedalName } from '@/drive/pedals';
+import { isBrakePress, type Pedal as PedalName } from '@/drive/pedals';
 import { stickToSteer } from '@/drive/steering';
 import { Pedal } from '@/components/drive/Pedal';
 import { PowerGauge } from '@/components/drive/PowerGauge';
@@ -77,6 +77,7 @@ export default function DriveScreen() {
   const { bars } = useConnection();
 
   const pedalRef = useRef<PedalName>(null);
+  const brakeRef = useRef(false);
   const steerRef = useRef(0);
   const driveRef = useRef<DriveState>({ power: 0, cruise: false });
   const estopRef = useRef(false);
@@ -132,11 +133,13 @@ export default function DriveScreen() {
   useEffect(() => {
     const startedAt = Date.now();
     let next = startedAt + DRV_INTERVAL_MS;
+    let pingShownAt = 0;
     let timer: ReturnType<typeof setTimeout>;
 
     function tick() {
       const drive = driveStep(driveRef.current, {
-        pedal: pedalRef.current,
+        pedal:
+          pedalRef.current && brakeRef.current ? 'BRAKE' : pedalRef.current,
         estop: estopRef.current,
         autoStop: autoStopRef.current,
         offline: getStatus() === 'offline',
@@ -147,7 +150,10 @@ export default function DriveScreen() {
       setPower(g);
       setCruise(drive.cruise);
       setClock(formatClock(Date.now() - startedAt));
-      setPing(getPingAvg());
+      if (Date.now() - pingShownAt >= PING_DISPLAY_MS) {
+        pingShownAt = Date.now();
+        setPing(getPingAvg());
+      }
       next = Math.max(next + DRV_INTERVAL_MS, Date.now());
       timer = setTimeout(tick, next - Date.now());
     }
@@ -175,6 +181,7 @@ export default function DriveScreen() {
   function pressPedal(p: 'FWD' | 'REV') {
     if (estopRef.current || pedalRef.current !== null) return;
     pedalRef.current = p;
+    brakeRef.current = isBrakePress(p, driveRef.current.power);
     setActivePedal(p);
     driveRef.current = { ...driveRef.current, cruise: false };
     setCruise(false);
