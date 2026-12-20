@@ -4,9 +4,9 @@ import Animated, {
   useAnimatedStyle,
   type SharedValue,
 } from 'react-native-reanimated';
-import Svg, { ClipPath, Defs, Polygon, Rect } from 'react-native-svg';
+import Svg, { ClipPath, Defs, Path, Polygon, Rect } from 'react-native-svg';
 
-import { Heading, Label } from '@/components/Typography';
+import { Heading } from '@/components/Typography';
 import { colors } from '@/theme';
 
 export const SIDE_BUTTON_WIDTH = 128;
@@ -138,12 +138,13 @@ export function EStopButton({ engaged, level, scale }: EStopProps) {
   );
 }
 
-type RoundProps = { label: string; lit: boolean; scale: number };
+type RoundProps = { icon: 'horn' | 'led'; lit: boolean; scale: number };
 
-export function RoundButton({ label, lit, scale }: RoundProps) {
+export function RoundButton({ icon, lit, scale }: RoundProps) {
   const size = 68 * scale;
   return (
     <View
+      accessibilityLabel={icon === 'horn' ? 'Horn' : 'LED'}
       style={[
         styles.round,
         {
@@ -155,14 +156,62 @@ export function RoundButton({ label, lit, scale }: RoundProps) {
         lit && styles.roundLit,
       ]}
     >
-      <Label
-        size={14 * scale}
-        color={lit ? colors.accent : colors.text2}
-        style={{ letterSpacing: 1.7 * scale }}
-      >
-        {label}
-      </Label>
+      {icon === 'horn' ? (
+        <HornIcon lit={lit} scale={scale} />
+      ) : (
+        <LedIcon lit={lit} scale={scale} />
+      )}
     </View>
+  );
+}
+
+type IconProps = { lit: boolean; scale: number };
+
+const ICON_STROKE = {
+  fill: 'none',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+
+function HornIcon({ lit, scale }: IconProps) {
+  const size = 40 * scale;
+  const stroke = lit ? colors.accent : colors.text2;
+  return (
+    <Svg width={size} height={size} viewBox="-0.8 0 24 24">
+      <Path
+        d="M3 9.5h3.5L12 5v14l-5.5-4.5H3z"
+        stroke={stroke}
+        {...ICON_STROKE}
+      />
+      <Path
+        d="M15.6 8.4l2.6-1.9M16.2 12h3.6M15.6 15.6l2.6 1.9"
+        stroke={stroke}
+        {...ICON_STROKE}
+      />
+    </Svg>
+  );
+}
+
+function LedIcon({ lit, scale }: IconProps) {
+  const size = 40 * scale;
+  const stroke = lit ? colors.accent : colors.text2;
+  return (
+    <Svg width={size} height={size} viewBox="0 0.5 24 24">
+      <Path
+        d="M10 16.3v-.6c0-.7-.3-1.2-.8-1.6A4.4 4.4 0 1 1 14.8 14.1c-.5.4-.8.9-.8 1.6v.6"
+        stroke={stroke}
+        {...ICON_STROKE}
+      />
+      <Path d="M10 19.2h4M10.8 22.2h2.4" stroke={stroke} {...ICON_STROKE} />
+      {lit && (
+        <Path
+          d="M12 1.6v1.8M5.4 4.4l1.3 1.3M18.6 4.4l-1.3 1.3M2.8 10.5h1.8M19.4 10.5h1.8"
+          stroke={stroke}
+          {...ICON_STROKE}
+        />
+      )}
+    </Svg>
   );
 }
 

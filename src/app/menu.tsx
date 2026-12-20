@@ -2,7 +2,7 @@ import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Heading, Mono } from '@/components/Typography';
+import { Heading } from '@/components/Typography';
 import { navigateFromMenu } from '@/navigation';
 import { colors, overlay, space } from '@/theme';
 
@@ -53,9 +53,12 @@ export default function MenuScreen() {
             accessibilityLabel="Zamknij menu"
             style={({ pressed }) => [styles.close, pressed && styles.pressed]}
           >
-            <Mono size={20} color={colors.text2}>
-              ✕
-            </Mono>
+            <View
+              style={[styles.closeBar, { transform: [{ rotate: '45deg' }] }]}
+            />
+            <View
+              style={[styles.closeBar, { transform: [{ rotate: '-45deg' }] }]}
+            />
           </Pressable>
         </View>
         <View style={styles.items}>
@@ -120,6 +123,14 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  closeBar: {
+    position: 'absolute',
+    left: 9.5,
+    top: 21,
+    width: 26,
+    height: 3,
+    backgroundColor: colors.text2,
   },
   items: { paddingHorizontal: space.l, gap: space.s },
   item: {

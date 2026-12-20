@@ -328,12 +328,12 @@ export default function DriveScreen() {
           <View style={{ gap: 10 * scale }}>
             <GestureDetector gesture={hornPress}>
               <View>
-                <RoundButton label="Horn" lit={hornPressed} scale={scale} />
+                <RoundButton icon="horn" lit={hornPressed} scale={scale} />
               </View>
             </GestureDetector>
             <GestureDetector gesture={ledPress}>
               <View>
-                <RoundButton label="Led" lit={ledOn} scale={scale} />
+                <RoundButton icon="led" lit={ledOn} scale={scale} />
               </View>
             </GestureDetector>
           </View>
