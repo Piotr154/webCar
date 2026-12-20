@@ -169,9 +169,9 @@ type IconProps = { lit: boolean; scale: number };
 
 const ICON_STROKE = {
   fill: 'none',
-  strokeWidth: 1.8,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
+  strokeWidth: 1.6,
+  strokeLinecap: 'square',
+  strokeLinejoin: 'miter',
 } as const;
 
 function HornIcon({ lit, scale }: IconProps) {
