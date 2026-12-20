@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 20 grudnia 2026 · wersja dokumentu 2.15 · zgodna z kontekstem v2.61 i planem Sprintu 1 w wersji 1.37
+Stan: 20 grudnia 2026 · wersja dokumentu 2.16 · zgodna z kontekstem v2.62 i planem Sprintu 1 w wersji 1.37
 
 ## W skrócie
 
@@ -34,7 +34,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | #7 | Do zrobienia |
 | A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | #63 | Gotowe |
 | A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | Gotowe |
-| A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Do zrobienia |
+| A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Gotowe |
 | A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | Do zrobienia |
 | A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | Do zrobienia |
 | B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Gotowe |
@@ -147,9 +147,9 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 **Gotowe, gdy:**
 
-- [ ] symulator pokazuje `act horn`, `act led` (`on: 1` i `on: 0`), a przy wyjściu ramki `drv` przestają przychodzić po ostatniej z zerami
-- [ ] HORN i LED działają przy trzymanym FWD
-- [ ] (od 2.15) E-STOP włączony przed wyjściem z ekranu jest po ponownym wejściu dalej włączony
+- [x] symulator pokazuje `act horn`, `act led` (`on: 1` i `on: 0`), a przy wyjściu ramki `drv` przestają przychodzić po ostatniej z zerami
+- [x] HORN i LED działają przy trzymanym FWD
+- [x] (od 2.15) E-STOP włączony przed wyjściem z ekranu jest po ponownym wejściu dalej włączony
 
 ### A13 — Menu w trakcie jazdy (07)
 
@@ -311,6 +311,11 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.16 (20 XII) — A12 gotowe
+
+- **A12 gotowe:** test na iPhonie 12 Pro z symulatorem, wszystkie kryteria spełnione (status w tabeli zadań).
+- **Kontekst v2.62:** sekcja 8.
 
 ### 2.15 (20 XII) — A12: HORN i LED, E-STOP po wejściu na ekran jazdy
 
