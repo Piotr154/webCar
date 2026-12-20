@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 20 grudnia 2026 · wersja dokumentu 2.62
+Stan: 20 grudnia 2026 · wersja dokumentu 2.63
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -512,24 +512,37 @@ Język interfejsu: angielski. Numery odpowiadają makietom (numer 12 nie występ
 
 ### Makiety
 
-Makiety to jeden statyczny plik HTML ze wszystkimi ekranami. Każdy stan ekranu to osobna sekcja `<section id="screen-NN">` z numerem ekranu (np. `screen-01a`), więc konkretny ekran łatwo znaleźć w pliku. Pokazują tylko wygląd — kolory, czcionki, odstępy i teksty można odczytać wprost z kodu. Zachowanie aplikacji opisuje ten dokument.
+Makiety to plik PDF `context/WebCar.pdf` (wersja z 20 XII 2026, zastąpiła wcześniejszy plik HTML). Jedna strona to jeden stan ekranu, w kolejności numerów. Numerów nie ma na stronach, więc stronę znajdujemy z tabeli:
+
+| Strony | Ekrany |
+|---|---|
+| 1–9 | 01, 01A, 02, 03, 04, 05, 05A, 06, 07 |
+| 10–12 | 08, 08A, 09 |
+| 13–17 | 10, 10A, 11, 11A, 11B |
+| 18–19 | 13, 14 |
+| 20–22 | 15, 16, 17 |
+| 23–24 | 18, 18A |
+| 25 | 19 |
+
+Makiety pokazują tylko wygląd; zachowanie aplikacji opisuje ten dokument. Z PDF nie odczytamy dokładnych wartości tak jak wcześniej z kodu HTML: kolory są w `src/theme.ts`, a wymiary wspólnych elementów w gotowych komponentach (`src/components/`). Nowe elementy odmierzamy z PDF proporcjonalnie do tych, które już są w kodzie.
 
 - **Wymiary trzeba przeskalować, a nie kopiować w punktach.** Ekran poziomy w makiecie ma 812×440, a iPhone 12–14 w poziomie ma 844×390 punktów (iPhone 15 ok. 852×393) — makieta jest o ok. 50 punktów wyższa niż prawdziwy ekran, więc po skopiowaniu wymiarów drążek i pedały wyszłyby poza ekran. Ekran pionowy w makiecie ma 372×844, iPhone 12–14 ma 390×844. Układ dopasowujemy do rzeczywistego rozmiaru ekranu, zachowując rozmieszczenie i proporcje elementów.
 - **Obszar bezpieczny (safe area).** Makiety nie uwzględniają wycięcia ekranu (notch / Dynamic Island) ani paska stanu. W poziomie wycięcie zasłania kilkadziesiąt punktów z boku, w pionie górne elementy (np. „HELLO KAROL”) trafiłyby pod pasek stanu. Aplikacja używa `react-native-safe-area-context` (`SafeAreaView` / `useSafeAreaInsets`).
 - **Czcionki:** Saira Condensed (700, kursywa) — nagłówki, wartości i przyciski; JetBrains Mono (500/700, wielkie litery) — etykiety i dane. Obie z Google Fonts (licencja OFL), dołączone do aplikacji. Saira Condensed nie ma wersji kursywnej — przeglądarka tylko pochyla zwykłą. Sprawdzone na iPhonie: iOS w React Native jej nie pochyla (`fontStyle: 'italic'` nic nie zmienia), więc nagłówki pochyla `transform: [{ skewX: '-10deg' }]` w komponencie `Heading` (`src/components/Typography.tsx`). **`Heading` bez `lineHeight`:** makiety mają `font: … 34px/1`, ale przy `lineHeight` równym rozmiarowi czcionki iOS ucina górę i dół liter Saira Condensed (sprawdzone na iPhonie w B6) — odstępy ustawiamy marginesami. Wiersz `Heading` bez `lineHeight` ma 1,574 × rozmiar czcionki (metryki Saira Condensed), więc wiersz z makiety `line-height: h` daje `marginVertical: (h − 1,574) / 2 × rozmiar` (funkcja `lineBox` w `PowerGauge`, A10).
 - **Zaślepki:** pasiasty prostokąt „camera frame” to miejsce na strumień MJPEG z kamery (sekcja 8), a rysunek auta na ekranie głównym jest zastąpiony właściwym obrazkiem — bez tła i ramki, bezpośrednio na tle ekranu (odstępstwo od makiety 08). Grafika: `assets/images/car.png` (+ `@2x`, `@3x`), PNG z przezroczystym tłem (zadanie B10).
+- **Inne odstępstwa od makiet:** ✕ zamykający menu (09) i okna 11 i 11A to dwie skrzyżowane kreski 26×3 (±45°), tej samej wielkości i grubości co hamburger w `MenuButton` — znak ✕ z czcionki był za mały. Żarówka na przycisku LED stoi zawsze w tym samym miejscu; makieta przy wyłączonym LED przesuwa ją o 2 w górę, przez co ikona skakała przy przełączaniu.
 
 ### Jazda — orientacja pozioma
 
-Wspólne elementy: przycisk menu, imię kierowcy i czas sesji, wskaźnik jakości łącza (kafelek pod imieniem i czasem: cztery kreski i ping w ms, sekcja 3), obraz z kamery, CRUISE (nieaktywny przy mocy 0 i ujemnej), E-STOP, HORN, LED (podświetlenie), wskaźnik POWER (%), pedały REV i FWD.
+Wspólne elementy: przycisk menu, imię kierowcy i czas sesji, wskaźnik jakości łącza (kafelek pod imieniem i czasem: cztery kreski i ping w ms, sekcja 3), obraz z kamery, CRUISE (nieaktywny przy mocy 0 i ujemnej), E-STOP, HORN i LED (podświetlenie) — okrągłe przyciski z ikonami głośnika i żarówki (żarówka z promieniami, gdy podświetlenie jest włączone), wskaźnik POWER (%), pedały REV i FWD.
 
-**Wskaźnik POWER** to półkole z 31 kresek: żółte do aktualnej mocy (bez znaku), reszta szara. Limitu mocy na nim nie ma — ciemnożółte kreski i biała wskazówka z makiety 01 są pominięte. Pedał świeci (żółta ramka, napis i kropki) i lekko się pochyla tylko wtedy, gdy kierowca go trzyma, a pedał działa — nie przy E-STOP i nie drugi pedał, gdy pierwszy jest już wciśnięty. Po puszczeniu gaśnie od razu, choć moc dalej spada stopniowo.
+**Wskaźnik POWER** to półkole z 31 kresek: żółte do aktualnej mocy (bez znaku), reszta szara. Limitu mocy na nim nie ma. Pedał świeci (żółta ramka, napis i kropki) i lekko się pochyla tylko wtedy, gdy kierowca go trzyma, a pedał działa — nie przy E-STOP i nie drugi pedał, gdy pierwszy jest już wciśnięty. Po puszczeniu gaśnie od razu, choć moc dalej spada stopniowo.
 
 - **01 Stick drive** — skręt okrągłym drążkiem, proporcjonalny do wychylenia gałki w poziomie; na makiecie gałka wychylona w lewo.
 - **01A Stick drive — idle** — postój, moc 0 %, CRUISE wyszarzony (niedostępny przy mocy 0).
 - **02 Cruise engaged** — przycisk CRUISE podświetlony (wypełniony), wskaźnik podpisany CRUISE.
 - **03 E-STOP engaged** — E-STOP podświetlony na czerwono (bez dodatkowego napisu; włącza się i zwalnia przytrzymaniem przez ok. 1 s); wskaźnik 0 %, pedały i CRUISE nieaktywne, drążek, HORN i LED działają normalnie.
-- **04 Gyro drive** — bez drążka; pedał REV po lewej, FWD po prawej; przyciski HORN i LED.
+- **04 Gyro drive** — bez drążka; pedał REV po lewej, FWD po prawej; przyciski HORN i LED. Na makiecie dodatkowo słabe łącze: 1 czerwona kreska, ping 140 MS na czerwono, czerwony pasek kafelka (sekcja 3).
 - **05 Camera off** — kamera wyłączona w Drive settings; w miejscu obrazu „CAMERA OFF", sterowanie działa normalnie.
 - **05A Camera connection lost** — kamera włączona, ale strumień nie działa (sekcja 3); w miejscu obrazu „CAMERA CONNECTION LOST", aplikacja co ok. 3 s próbuje otworzyć strumień ponownie, sterowanie działa normalnie.
 - **06 Connection lost — popup** — okienko „CONNECTION LOST" z RETRY / QUIT na przyciemnionym ekranie jazdy, który zastygł (moc 0 %, tempomat wyłączony — sekcja 3). Wskaźnik łącza pokazuje „— MS”, wszystkie kreski zgaszone, kafelek czerwony. RETRY — ponowna próba połączenia, QUIT — koniec sesji i powrót do ekranu głównego. Po odzyskaniu połączenia stan ekranu jazdy wraca do domyślnego (moc 0; LED jak przed utratą łącza, E-STOP według telemetrii `es` — sekcja 3), a sesja trwa dalej. Okienko może też przykryć otwarte menu (07).
