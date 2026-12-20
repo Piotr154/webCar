@@ -23,6 +23,7 @@ import {
   onTelemetry,
   send,
 } from '@/connection/connection';
+import { setLed } from '@/connection/sync';
 import { driveStep, toggleCruise, type DriveState } from '@/drive/driveStep';
 import { type Pedal as PedalName } from '@/drive/pedals';
 import { stickToSteer } from '@/drive/steering';
@@ -80,7 +81,10 @@ export default function DriveScreen() {
   const driveRef = useRef<DriveState>({ power: 0, cruise: false });
   const estopRef = useRef(false);
   const autoStopRef = useRef(false);
+  const ledRef = useRef(false);
   const [activePedal, setActivePedal] = useState<PedalName>(null);
+  const [hornPressed, setHornPressed] = useState(false);
+  const [ledOn, setLedOn] = useState(false);
   const [power, setPower] = useState(0);
   const [cruise, setCruise] = useState(false);
   const [estop, setEstop] = useState(false);
@@ -148,10 +152,12 @@ export default function DriveScreen() {
       timer = setTimeout(tick, next - Date.now());
     }
 
+    setLed(0);
     timer = setTimeout(tick, DRV_INTERVAL_MS);
     return () => {
       clearTimeout(timer);
       send({ t: 'drv', g: 0, s: 0, c: 0 });
+      setLed(0);
     };
   }, []);
 
@@ -183,6 +189,12 @@ export default function DriveScreen() {
   function pressCruise() {
     driveRef.current = toggleCruise(driveRef.current, estopRef.current);
     setCruise(driveRef.current.cruise);
+  }
+
+  function toggleLed() {
+    ledRef.current = !ledRef.current;
+    setLedOn(ledRef.current);
+    setLed(ledRef.current ? 1 : 0);
   }
 
   function sendEstop(on: boolean) {
@@ -221,6 +233,24 @@ export default function DriveScreen() {
     runOnJS: true,
     onTouchesDown: (e) => {
       if (e.numberOfTouches === 1) pressCruise();
+    },
+  });
+  const hornPress = useManualGesture({
+    runOnJS: true,
+    onTouchesDown: (e) => {
+      if (e.numberOfTouches !== 1) return;
+      send({ t: 'act', a: 'horn' });
+      setHornPressed(true);
+    },
+    onTouchesUp: (e) => {
+      if (e.numberOfTouches === 0) setHornPressed(false);
+    },
+    onTouchesCancel: () => setHornPressed(false),
+  });
+  const ledPress = useManualGesture({
+    runOnJS: true,
+    onTouchesDown: (e) => {
+      if (e.numberOfTouches === 1) toggleLed();
     },
   });
 
@@ -296,8 +326,16 @@ export default function DriveScreen() {
             </View>
           </GestureDetector>
           <View style={{ gap: 10 * scale }}>
-            <RoundButton label="Horn" scale={scale} />
-            <RoundButton label="Led" scale={scale} />
+            <GestureDetector gesture={hornPress}>
+              <View>
+                <RoundButton label="Horn" lit={hornPressed} scale={scale} />
+              </View>
+            </GestureDetector>
+            <GestureDetector gesture={ledPress}>
+              <View>
+                <RoundButton label="Led" lit={ledOn} scale={scale} />
+              </View>
+            </GestureDetector>
           </View>
         </View>
       </View>
