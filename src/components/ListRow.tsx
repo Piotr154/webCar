@@ -48,7 +48,16 @@ export function ListRow({
       {station ? (
         <Heading
           size={isOff ? 20 : 22}
-          color={selected ? colors.text : isOff ? colors.muted3 : colors.text2}
+          // Zaznaczone OFF (18A) ma żółty napis, zaznaczona stacja (18) — biały.
+          color={
+            selected
+              ? isOff
+                ? colors.accent
+                : colors.text
+              : isOff
+                ? colors.muted3
+                : colors.text2
+          }
           style={styles.label}
         >
           {label}

@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 24 grudnia 2026 · wersja dokumentu 2.19 · zgodna z kontekstem v2.66 i planem Sprintu 1 w wersji 1.38
+Stan: 24 grudnia 2026 · wersja dokumentu 2.20 · zgodna z kontekstem v2.67 i planem Sprintu 1 w wersji 1.38
 
 ## W skrócie
 
@@ -42,7 +42,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Gotowe |
 | B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Gotowe |
 | B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Gotowe |
-| B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Do zrobienia |
+| B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Gotowe |
 | B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | #74 | Do zrobienia |
 | W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware `drv` | Musi | #75 | Do zrobienia |
 | W6 | Demo Sprintu 2, plan Sprintu 3 | A+B | wszystkie | Musi | #76 | Do zrobienia |
@@ -313,6 +313,13 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.20 (24 XII) — B16 gotowe
+
+- **B16 gotowe** (test na iPhonie z symulatorem): status w tabeli zadań. `src/app/radio.tsx` jak makiety 18 i 18A — panel z żółtą kreską (NOW PLAYING, VOLUME 0–30 — to samo pole `volume` co na 14), lista STATIONS: OFF i 5 stacji (`ListRow`). Dotknięcie → `update(activeProfile.id, { radio: n })`, `act radio` wysyła `sync.ts` przy najbliższej ramce `tel`. NOW PLAYING i `EqualizerIcon` z `r` w telemetrii (subskrypcja `onTelemetry`); bez połączenia „—”, także gdy ostatnie `r` było różne od 0.
+- **B11, `ListRow`:** zaznaczony wiersz OFF ma żółty napis (18A), zaznaczona stacja — biały.
+- **Uwaga do testu:** bez symulatora wybór stacji tylko zapisuje się w profilu, a NOW PLAYING zostaje „—” — tak ma być (gra tylko auto).
+- **Kontekst v2.67:** w sekcji 8 („Stan prac aplikacji — Sprint 2”) B16 jako gotowe.
 
 ### 2.19 (24 XII) — B15 gotowe
 
