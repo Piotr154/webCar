@@ -25,6 +25,7 @@ type Props = {
   segments?: number; // 20 na 13, 15 na 14 i 18
   color?: string; // kolor zapalonych segmentów (i wartości przy size="large")
   size?: 'large' | 'normal'; // large — 13 (wartość 42), normal — 14 i 18 (34)
+  showScale?: boolean; // podziałka min / max pod torem; BRIGHTNESS z 14 jej nie ma
 };
 
 function clamp(n: number, lo: number, hi: number) {
@@ -56,6 +57,7 @@ export function SegmentedSlider({
   segments = 20,
   color = colors.accent,
   size = 'normal',
+  showScale = true,
 }: Props) {
   // shown — wartość na ekranie. W trakcie przesuwania zmienia się tylko lokalnie;
   // po puszczeniu zostaje, dopóki rodzic nie poda nowego value (zapis jest async).
@@ -157,14 +159,16 @@ export function SegmentedSlider({
           </View>
         </View>
       </GestureDetector>
-      <View style={styles.scale}>
-        <Mono size={12} color={colors.muted2}>
-          {min}
-        </Mono>
-        <Mono size={12} color={colors.muted2}>
-          {maxLabel ?? max}
-        </Mono>
-      </View>
+      {showScale && (
+        <View style={styles.scale}>
+          <Mono size={12} color={colors.muted2}>
+            {min}
+          </Mono>
+          <Mono size={12} color={colors.muted2}>
+            {maxLabel ?? max}
+          </Mono>
+        </View>
+      )}
     </View>
   );
 }

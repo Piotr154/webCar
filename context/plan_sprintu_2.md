@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 24 grudnia 2026 · wersja dokumentu 2.18 · zgodna z kontekstem v2.65 i planem Sprintu 1 w wersji 1.38
+Stan: 24 grudnia 2026 · wersja dokumentu 2.19 · zgodna z kontekstem v2.66 i planem Sprintu 1 w wersji 1.38
 
 ## W skrócie
 
@@ -41,7 +41,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Gotowe |
 | B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Gotowe |
 | B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Gotowe |
-| B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Do zrobienia |
+| B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Gotowe |
 | B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Do zrobienia |
 | B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | #74 | Do zrobienia |
 | W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware `drv` | Musi | #75 | Do zrobienia |
@@ -313,6 +313,14 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.19 (24 XII) — B15 gotowe
+
+- **B15 gotowe** (test na iPhonie z symulatorem): status w tabeli zadań. `src/app/light-sound.tsx` jak makiety 14 i 19 — panel z UNDERGLOW (`ColorPicker`), BRIGHTNESS (segmenty w kolorze wybranego podświetlenia, bez podziałki), HORN (6 dźwięków, `ListRow` `sound`) i VOLUME, na dole TEST HORN. Każda zmiana od razu przez `update(activeProfile.id, …)`. Podgląd: `setLed(1)` / `setLed(0)` w `useFocusEffect` — otwarcie menu też gasi taśmę, a zamknięcie menu zapala ją z powrotem. TEST HORN wysyła `act horn`, a gdy `send()` zwróci `false`, pokazuje `Dialog` NO CONNECTION (19).
+- **Lista dźwięków:** przewija się we własnym okienku (232, na niższym ekranie mniej, żeby TEST HORN się zmieścił) z paskiem przewijania widocznym zawsze, jak w makiecie 14.
+- **B11, `SegmentedSlider`:** nowy prop `showScale` (domyślnie `true`) — BRIGHTNESS z 14 nie ma podziałki min / max.
+- **Dźwięk:** gra tylko auto (DFPlayer); z symulatorem TEST HORN sprawdzamy po `act horn` w terminalu.
+- **Kontekst v2.66:** w sekcji 4 podgląd podświetlenia przy otwartym menu, w sekcji 8 („Stan prac aplikacji — Sprint 2”) B15 jako gotowe.
 
 ### 2.18 (24 XII) — B14 gotowe
 
