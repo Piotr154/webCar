@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 24 grudnia 2026 · wersja dokumentu 2.20 · zgodna z kontekstem v2.67 i planem Sprintu 1 w wersji 1.38
+Stan: 24 grudnia 2026 · wersja dokumentu 2.21 · zgodna z kontekstem v2.68 i planem Sprintu 1 w wersji 1.38
 
 ## W skrócie
 
@@ -43,7 +43,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Gotowe |
 | B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Gotowe |
 | B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Gotowe |
-| B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | #74 | Do zrobienia |
+| B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | #74 | Gotowe |
 | W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware `drv` | Musi | #75 | Do zrobienia |
 | W6 | Demo Sprintu 2, plan Sprintu 3 | A+B | wszystkie | Musi | #76 | Do zrobienia |
 
@@ -313,6 +313,11 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.21 (24 XII) — B17 gotowe
+
+- **B17 gotowe:** status w tabeli zadań. `src/db/profiles.test.ts` — 20 testów `normalizeName` i `isNameValid` (wszystkie przypadki z punktu 2 opisu B17, a do tego spacja w środku nazwy, 12 znaków ze spacjami na brzegach, duplikat ze spacjami i nazwa innego profilu przy edycji) oraz `MAX_NAME_LENGTH` = 12. Testują same czyste funkcje, bez bazy; `jest-expo` radzi sobie z importem `expo-sqlite` bez mocków. `npm test`: 5 plików, 70 testów.
+- **Kontekst v2.68:** w sekcji 8 („Stan prac aplikacji — Sprint 2”) B17 jako gotowe.
 
 ### 2.20 (24 XII) — B16 gotowe
 
