@@ -320,7 +320,7 @@ Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze
 - **Lista dźwięków:** przewija się we własnym okienku (232, na niższym ekranie mniej, żeby TEST HORN się zmieścił) z paskiem przewijania widocznym zawsze, jak w makiecie 14.
 - **B11, `SegmentedSlider`:** nowy prop `showScale` (domyślnie `true`) — BRIGHTNESS z 14 nie ma podziałki min / max.
 - **Dźwięk:** gra tylko auto (DFPlayer); z symulatorem TEST HORN sprawdzamy po `act horn` w terminalu.
-- **Kontekst v2.66:** w sekcji 8 („Stan prac aplikacji — Sprint 2”) B15 jako gotowe.
+- **Kontekst v2.66:** w sekcji 4 podgląd podświetlenia przy otwartym menu, w sekcji 8 („Stan prac aplikacji — Sprint 2”) B15 jako gotowe.
 
 ### 2.18 (24 XII) — B14 gotowe
 
