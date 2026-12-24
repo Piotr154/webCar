@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 20 grudnia 2026 · wersja dokumentu 2.17 · zgodna z kontekstem v2.64 i planem Sprintu 1 w wersji 1.38
+Stan: 24 grudnia 2026 · wersja dokumentu 2.18 · zgodna z kontekstem v2.65 i planem Sprintu 1 w wersji 1.38
 
 ## W skrócie
 
@@ -40,7 +40,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Gotowe |
 | B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Gotowe |
 | B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Gotowe |
-| B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Do zrobienia |
+| B14 | Ekran Drive settings (13) | B | B11 | Musi | #71 | Gotowe |
 | B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Do zrobienia |
 | B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Do zrobienia |
 | B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | #74 | Do zrobienia |
@@ -247,7 +247,7 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 
 **B · zależy od: B11**
 
-1. `src/app/drive-settings.tsx`: STEERING MODE (`Toggle` STICK / GYRO), POWER LIMIT (suwak 0–100 %), AUTO-STOP (suwak 0–100 cm, z dopiskiem, że działa tylko przy tempomacie), BLINKERS (`Toggle` OFF / ON), CAMERA (`Toggle` OFF / ON).
+1. `src/app/drive-settings.tsx`: STEERING MODE (`Toggle` STICK / GYRO), POWER LIMIT (suwak 0–100 %), AUTO-STOP (suwak 0–100 cm; bez dopisku o tempomacie, jak w makiecie — od 2.18), BLINKERS (`Toggle` OFF / ON), CAMERA (`Toggle` OFF / ON).
 2. Każda zmiana → `update(activeProfile.id, { … })`. Bez SAVE.
 
 GYRO i kamera to Sprint 3 — tu przełączniki tylko zapisują ustawienie.
@@ -313,6 +313,11 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.18 (24 XII) — B14 gotowe
+
+- **B14 gotowe** (test na iPhonie z symulatorem): status w tabeli zadań. `src/app/drive-settings.tsx` jak makieta 13 — STEERING MODE (`Toggle` `large`), POWER LIMIT i AUTO-STOP (`SegmentedSlider` `large`, krok 5), BLINKERS i CAMERA (`Toggle`); każda zmiana od razu przez `update(activeProfile.id, …)`, suwaki po puszczeniu palca. Bez dopisku pod AUTO-STOP — jak w makiecie 13 (odstępstwo od punktu 1 opisu B14).
+- **Kontekst v2.65:** w sekcji 8 („Stan prac aplikacji — Sprint 2”) B13 i B14 jako gotowe.
 
 ### 2.17 (20 XII) — ikony HORN i LED, hamowanie przeciwnym pedałem, ping, makiety w PDF
 
