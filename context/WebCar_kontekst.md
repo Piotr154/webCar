@@ -1,6 +1,6 @@
 # WebCar — kontekst projektu
 
-Stan: 24 grudnia 2026 · wersja dokumentu 2.68
+Stan: 31 grudnia 2026 · wersja dokumentu 2.69
 
 ## 0. Jak korzystać z tego dokumentu
 
@@ -13,7 +13,7 @@ Oznaczenia w tekście:
 
 Zasady: zespół jest na poziomie początkującym w programowaniu — rozwiązania mają być możliwie proste, bez nadmiarowych warstw abstrakcji. Nie projektujemy funkcji opartych na danych, których pojazd nie mierzy (sekcja 5).
 
-**Zakres uwag.** Przy przeglądzie skupiamy się na aplikacji, protokole i logice firmware. Nie zgłaszaj uwag do sprzętu (schemat, dobór elementów, zasilanie, okablowanie), kosztorysu (sekcja 13) ani formalnej zgodności z zakresem pracy zgłoszonym na uczelni (sekcja 1), chyba że użytkownik wprost o to poprosi. Te obszary zespół prowadzi poza tym dokumentem, a sekcje 2, 13 i 14 są tu tylko informacyjnie. Znane problemy sprzętowe (np. VIN czujników ToF = 5 V, niebieskie reflektory sterowane z GPIO) są opisane w sekcji 2 i zespół o nich wie.
+**Zakres uwag.** Przy przeglądzie skupiamy się na aplikacji, protokole i logice firmware. Nie zgłaszaj uwag do sprzętu (schemat, dobór elementów, zasilanie, okablowanie), kosztorysu (sekcja 13) ani formalnej zgodności z zakresem pracy zgłoszonym na uczelni (sekcja 1), chyba że użytkownik wprost o to poprosi. Te obszary zespół prowadzi poza tym dokumentem, a sekcje 2, 13 i 14 są tu tylko informacyjnie. Znane problemy sprzętowe (np. VIN czujników ToF = 5 V) są opisane w sekcji 2 i zespół o nich wie.
 
 ## 1. Kontekst
 
@@ -35,7 +35,7 @@ Praca inżynierska na studiach informatycznych, zespół czteroosobowy (Piotrek,
 
 Cel: zdalnie sterowany model samochodu z rozbudowaną elektroniką, sterowany z aplikacji na iPhonie przez WiFi, z podglądem wideo i telemetrią.
 
-Etap: sprzęt w trakcie montażu i testów podzespołów; schemat płytki głównej gotowy; działa blokujący program testowy (start/stop przyciskiem BOOT, sekcja 2), a docelowy firmware jest do zrobienia (sekcja 6). Projekt aplikacji założony (Expo SDK 58): gotowe są ekrany Home i Menu, lista profili (jeszcze bez okien nowego profilu, edycji i usuwania) oraz wygląd ekranu jazdy STICK (CRUISE, E-STOP, HORN i LED już działają, menu jeszcze nie), pozostałe ekrany są jeszcze zaślepkami; gotowe są typy protokołu, symulator auta, łączność (ping, wskaźnik jakości łącza, synchronizacja po połączeniu), baza SQLite z profilami (z `useProfiles()` dla ekranów), komponenty interfejsu (bazowe i do ekranów ustawień) i testy jednostkowe — stan prac w sekcji 8. Istnieją makiety ekranów (sekcja 11).
+Etap: sprzęt w trakcie montażu i testów podzespołów; schemat płytki głównej gotowy; działa osobny program testowy (strona WWW w sieci tworzonej przez ESP32, 35 testów z jednej listy, podrozdział 8.2.1 pracy), a docelowy firmware jest do zrobienia (sekcja 6). Projekt aplikacji założony (Expo SDK 58): gotowe są ekrany Home, Menu, Driver profiles (z oknami nowego profilu, edycji i usuwania), Drive settings, Light & sound i Radio oraz ekran jazdy STICK (CRUISE, E-STOP, HORN i LED); do zrobienia są menu w trakcie jazdy, okienko CONNECTION LOST, tryb GYRO, obraz z kamery oraz sesje jazdy z ekranem Telemetry (teraz zaślepka); gotowe są też typy protokołu, symulator auta, łączność (ping, wskaźnik jakości łącza, synchronizacja po połączeniu), baza SQLite z profilami (z `useProfiles()` dla ekranów), komponenty interfejsu (bazowe i do ekranów ustawień) i testy jednostkowe — stan prac w sekcji 8. Istnieją makiety ekranów (sekcja 11).
 
 ## 2. Platforma sprzętowa
 
@@ -43,7 +43,7 @@ Etap: sprzęt w trakcie montażu i testów podzespołów; schemat płytki głów
 
 | Element | Model | Uwagi |
 |---|---|---|
-| Podwozie | Tamiya TT-02D Drift | 1:10, gotowe RC, 4WD, napęd wałem, amortyzatory olejowe; drukowana w 3D jest tylko karoseria |
+| Podwozie | Tamiya TT-02D Drift | 1:10, gotowe RC, 4WD, napęd wałem, amortyzatory olejowe; drukowane w 3D są karoseria i płyta montażowa pod elektronikę (rozdział 4 pracy) |
 | Silnik | RS-540 szczotkowy (Sport Tuned) | 3× kondensator 0,1 µF odkłócający |
 | Regulator (ESC) | Hobbywing QuicRun WP-1060, 60 A | BEC 6 V / 3 A, sygnał PWM 50 Hz; tryb **Fwd/Rev** (zworka — sekcja 4); zabezpieczenia: odcięcie przy niskim napięciu (LVC), przegrzanie, zanik sygnału |
 | Serwo skrętu | TowerPro SG5010 | zasilane z BEC regulatora (szyna +6V_BEC), nie z szyny 5 V |
@@ -52,9 +52,9 @@ Regulator przyjmuje wyłącznie zasilanie i sygnał PWM. Nie ma telemetrii — m
 
 ### Jednostka sterująca
 
-ESP32-S3-DevKitC-1 N8R8 (rewizja v1.1) — jedyny „mózg" pojazdu. Zasilany z szyny 5 V przez pin 5V. Ma wbudowany czujnik temperatury chipu oraz NVS — trwałą pamięć na ustawienia. Na pojeździe nie ma komputera pokładowego ani serwera.
+Waveshare ESP32-S3-WROOM-1-N8R8 — jedyny „mózg" pojazdu. Zasilany z szyny 5 V przez pin 5V. Ma wbudowany czujnik temperatury chipu oraz NVS — trwałą pamięć na ustawienia. Na pojeździe nie ma komputera pokładowego ani serwera.
 
-Na N8R8 zajęte/zarezerwowane są: GPIO26–37 (Flash/PSRAM oktalny), GPIO0/3/45/46 (strapping), GPIO19/20 (USB). Wbudowana dioda RGB na rewizji v1.1 to **GPIO38** (GPIO48 dotyczy rewizji v1.0). Schemat nie używa żadnego z tych pinów.
+Na N8R8 zajęte/zarezerwowane są: GPIO26–37 (Flash/PSRAM oktalny), GPIO0/3/45/46 (strapping), GPIO19/20 (USB). Wbudowana dioda RGB to **GPIO38** (podobne płytki miewają ją na GPIO48 — sprawdzić oznaczenie na naszej). Schemat nie używa żadnego z tych pinów.
 
 ### Zasilanie
 
@@ -80,10 +80,10 @@ Wyjść BEC (6 V) i LM2596 (5 V) nigdy nie łączymy — wspólna jest tylko mas
 | 14 | DF_TX | DFPlayer Mini TX | UART RX ESP32 ← TX DFPlayera |
 | 15 | L_LEWY | LED | kierunkowskaz lewy |
 | 16 | L_PRAWY | LED | kierunkowskaz prawy |
-| 17 | L_PRZOD | LED (niebieskie) | reflektory — świecą stale, gdy pojazd jest włączony; sterowanie wprost z pinu nie wystarczy |
+| 17 | L_PRZOD | LED (niebieskie) | reflektory — świecą stale, gdy pojazd jest włączony; sterowane wprost z pinu (obwód sprawdzony w testach, tabela 8.2 pracy) |
 | 18 | L_TYL | LED | światła tylne — świecą tylko podczas jazdy wstecz |
 | 38 | — (na płytce DevKit) | dioda RGB wbudowana | sygnalizacja stanu |
-| 0 | — (na płytce DevKit) | przycisk BOOT | start/stop programu testowego |
+| 0 | — (na płytce DevKit) | przycisk BOOT | wgrywanie programu (testy uruchamia się ze strony WWW, sekcja 1) |
 
 Nieużywane piny modułu (pozostawione niepodłączone): 3V3, RST, GPIO1, 2, 3, 13, 21, 39–42, 45–48, TX/RX (43/44).
 
@@ -138,7 +138,7 @@ Klakson podczas radia: tryb „advert" (wstawka z folderu `ADVERT`, po której m
 
 **Taśma WS2813** (podświetlenie podwozia, „underglow"), 30 diod, do ~1,8 A przy pełnej bieli [SZACUNEK]. Firmware ogranicza maksymalną jasność ze względu na wydajność przetwornicy — 100 % w aplikacji oznacza maksimum dopuszczone przez firmware, nie pełną moc taśmy.
 
-**Pojedyncze diody LED** (złącze J_SWIATLA) sterowane bezpośrednio z GPIO 3,3 V, każda przez własny rezystor szeregowy przy diodzie; prąd na pin ok. 8–10 mA. Diody czerwone/żółte (Vf ~2 V): ok. 150–220 Ω. **Reflektory (L_PRZOD) są niebieskie** — niebieska dioda ma Vf ok. 3,0–3,3 V, więc z pinu 3,3 V przez rezystor praktycznie nie zaświeci.
+**Pojedyncze diody LED** (złącze J_SWIATLA) sterowane bezpośrednio z GPIO 3,3 V, każda przez własny rezystor szeregowy przy diodzie; prąd na pin ok. 8–10 mA. Diody czerwone/żółte (Vf ~2 V): ok. 150–220 Ω. **Reflektory (L_PRZOD) są niebieskie** — niebieska dioda ma Vf ok. 3,0–3,3 V, więc przy 3,3 V z pinu zapas napięcia jest mały. W testach podzespołów obwód reflektorów działał (tabela 8.2 pracy, po poprawieniu zamienionych przewodów).
 
 ### Kamera
 
@@ -289,7 +289,7 @@ Pojazd nie ma: czujnika prędkości ani obrotów, IMU/żyroskopu, pomiaru napię
 - **Brak pomiaru prędkości.** Pojazd zna wyłącznie zadaną moc. Aplikacja nie pokazuje km/h, m/s ani dystansu — jedynie moc (POWER, w telemetrii AVG. POWER).
 - **Brak IMU w pojeździe.** Tryb GYRO korzysta z czujników telefonu.
 - **Brak pomiaru napięcia akumulatora.** Aplikacja nie pokazuje stanu baterii. Przy rozładowanym akumulatorze LVC regulatora może odciąć silnik, choć łącze działa — aplikacja tego nie wykryje.
-- **Wideo.** MJPEG z Xiao, realistycznie 10–20 fps w VGA [SZACUNEK], opóźnienie do zmierzenia. W React Native strumień wyświetla się przez WebView (komponent `Image` nie obsługuje strumienia multipart). Serwer kamery (przykład CameraWebServer) udostępnia strumień na porcie 81 (`/stream`), pojedyncze zdjęcie na porcie 80 (`/capture`) i obsługuje jeden strumień naraz — aplikacja nie otwiera dwóch podglądów jednocześnie, a przy ponownym łączeniu zamyka stare połączenie. Awaryjnie można odpytywać `/capture` (niższy fps, zwykły `Image`).
+- **Wideo.** MJPEG z Xiao, realistycznie 10–20 fps w VGA [SZACUNEK], opóźnienie do zmierzenia. W React Native strumień wyświetla się przez WebView (komponent `Image` nie obsługuje strumienia multipart). Serwer kamery (własny, uproszczony program wzorowany na przykładzie CameraWebServer, bez strony WWW — podrozdział 5.8 pracy) udostępnia strumień na porcie 81 (`/stream`), a na porcie 80 pojedyncze zdjęcie (`/capture`) i stan (`/status`, JSON z polami `cam`, `stream`, `rssi`); obsługuje jeden strumień naraz — aplikacja nie otwiera dwóch podglądów jednocześnie, a przy ponownym łączeniu zamyka stare połączenie. Awaryjnie można odpytywać `/capture` (niższy fps, zwykły `Image`).
 - **Czujniki ToF (VL53L0X, Pololu 2490).** Zasięg do 2 m wg producenta; w trybie domyślnym typowo ok. 1,2 m, w słońcu krócej, kilka cm niepewne [SZACUNEK]. Pole widzenia — wąski stożek ok. 25°. W statystykach aplikacja pomija odczyty „nic w zasięgu" i „błąd czujnika".
 - **Jedna kamera przednia.** Przy cofaniu ostrzega pikanie buzzera.
 - **Brak zegara w pojeździe.** Znaczniki czasu nadaje aplikacja.
@@ -315,11 +315,21 @@ Pojazd nie ma: czujnika prędkości ani obrotów, IMU/żyroskopu, pomiaru napię
 - obsługa DFPlayera: foldery, advert dla klaksonu przy grającym radiu, stan odtwarzania przez UART, wysyłany w telemetrii (pole `r`, sekcja 9)
 - zapis ustawień do NVS z opóźnieniem po ostatniej zmianie
 
+### Budowa firmware (projekt z rozdziału 5 pracy)
+
+Kodu firmware nie ma w tym repozytorium — poniższy opis pochodzi z rozdziału 5 pracy. Wartości stałych są w sekcji 12. Gdy firmware wyjdzie inaczej, poprawić i ten opis, i pracę.
+
+- **Dwa zadania FreeRTOS** o tym samym priorytecie. Główne (rdzeń 1): WebSocket i protokół, czujniki, sterowanie, napęd, światła, buzzer. Peryferyjne (rdzeń 0): DFPlayer, taśma WS2813, zapis do NVS — to operacje wolne, które w pętli głównej opóźniałyby failsafe.
+- **Moc:** `g` z ramki `drv` × limit z profilu / 100, a potem ograniczenie stałą `HARD_CAP_PCT`, niezależną od profilu.
+- **Uzbrajanie regulatora:** po włączeniu zasilania firmware przez chwilę wysyła neutrum i wymusza moc 0, więc pedały w tym czasie nie działają. Skręt działa od razu.
+- **Czujniki odległości** pracują w trybie ciągłym. `d1` / `d2` = `-1`, gdy pomiar się nie udał (np. brak echa) albo odległość przekracza próg; `null`, gdy czujnik się nie uruchomił albo ostatni odczyt jest za stary.
+- **Radio** gra wybrany utwór w pętli, aż dostanie `act radio` z `n` = 0 albo z innym numerem.
+
 ### Konsekwencje dla aplikacji
 
 - Ramki sterujące wysyłane w stałym tempie (ok. 20 Hz), nawet gdy wartości się nie zmieniają — służą jednocześnie jako sygnał obecności. W tym samym rytmie aplikacja przelicza moc według tabeli pedałów.
 - W React Native timery działają w wątku JavaScript. Ciężka praca w tym samym czasie (np. zapis każdej ramki telemetrii do SQLite) może opóźnić wysyłkę i wyzwolić failsafe. Ekran jazdy ma być lekki, a zapisy do bazy grupowane.
-- Pętla `drv` nie używa `setInterval`: na iPhonie przy ruchu palca wychodziło ok. 17 ramek/s — wygląda na to, że spóźnienia tyknięć się sumowały (A7). Każdą ramkę planuje `setTimeout` względem stałego rozkładu (start + n × 50 ms), więc spóźniona ramka skraca czekanie na następną.
+- Pętla `drv` nie używa `setInterval`: na iPhonie przy ruchu palca wychodziło ok. 17 ramek/s, bo spóźnienia tyknięć się sumowały (A7). Każdą ramkę planuje `setTimeout` względem stałego rozkładu (start + n × 50 ms), więc spóźniona ramka skraca czekanie na następną.
 - Gdy aplikacja przejdzie w tło lub ekran się zablokuje, wysyłanie ustaje i failsafe zatrzyma pojazd (a jeśli jechał — włączy E-STOP) — to zachowanie pożądane. Na ekranie jazdy blokujemy wygaszanie ekranu.
 - Przy wideo w tej samej sieci sporadyczne przerwy w ramkach są możliwe; każda dłuższa niż ok. 1 s zatrzyma jadące auto i włączy E-STOP — timeout do dostrojenia w testach (sekcja 12) [SZACUNEK].
 
@@ -444,7 +454,7 @@ Zadania i ich opis: plan Sprintu 1 (`context/plan_sprintu_1.md`). A = Piotrek (j
 | A4 | Ping i wskaźnik jakości łącza | A | gotowe: w `connection.ts` ping co 0,25 s (do v2.55 co 0,5 s) przez `send()` (bez otwartego gniazda, także w tle, nie idzie), ostatnie RTT (od v2.64 8, wcześniej 3) zerowane przy nowym połączeniu, pingi bez odpowiedzi usuwane po 3 s, `getPingAvg()` — średnia albo `null` („— MS”) bez pomiarów lub po 3 s bez `pong`; `src/connection/linkQuality.ts` z `computeLinkBars` (8 przypadków z planu sprawdzonych skryptem). `pingColor` — Sprint 2 (kafelek pingu na ekranie jazdy). Klawisze `l` i `w` sprawdzone w A5: `w` od razu 1 kreska, `l` stopniowo 4 → 1 w ok. 1,5 s (średnia z 3 pingów, przy pingu co 0,5 s) |
 | A5 | `ConnectionProvider` i `useConnection` | A | gotowe: `src/state/ConnectionContext.tsx` — `ConnectionProvider` (w `_layout.tsx`, nad `ProfileProvider`) co 250 ms liczy `{ status, bars }`: `status` z `getStatus()` (pyta zamiast słuchać `onStatusChange`, bo montuje się po czcionkach), `bars` z `computeLinkBars` (RSSI i czas ostatniej ramki w `useRef`, ping z `getPingAvg()`); `setState` tylko przy zmianie, więc Home renderuje się tylko przy zmianie stanu. `useConnection()` zwraca `{ status, bars }` — `pingMs`, `telemetry`, `send`, `retryNow` dojdą w zadaniach, które ich użyją |
 | A6 | Synchronizacja po połączeniu | A | gotowe (test z symulatorem na iPhonie): `src/connection/sync.ts` — `startSync()` (wołana raz w `_layout.tsx` zaraz po `startConnection()`, flaga `started` przeciw Fast Refresh) przy każdym przejściu na `online` woła `syncActiveProfile()` i wysyła `act led` z zapamiętanym `ledOn` (na start 0); `syncActiveProfile()` czyta aktywny profil, wysyła `cfg` ze wszystkimi polami i ustawia `pendingRadio`; przy pierwszej ramce `tel` aplikacja wysyła `act radio` tylko, gdy `r` różni się od stacji z profilu, potem `pendingRadio = null`. `setLed(on)` zapamiętuje i wysyła stan taśmy — wołają ją ekrany w Sprincie 2. Sprawdzone klawiszami `k` oraz `r` + `k` w symulatorze |
-| A7 | Prototyp ekranu jazdy | A | gotowe (test z symulatorem na iPhonie 12 Pro): `src/drive/pedals.ts` (`nextPower`, tabela pedałów z sekcji 4), `src/drive/steering.ts` (`stickToSteer`), `src/app/drive.tsx` — blokada `LANDSCAPE_RIGHT` w `useFocusEffect` (powrót do pionu przy wyjściu), `useKeepAwake`, drążek (promień 100) i pedały REV / FWD w osobnych `GestureDetector` z `usePanGesture` (`Gesture.Pan()` jest w RNGH 3 przestarzałe; od v2.58 `useManualGesture` — „Pułapki iOS” wyżej), jeden pedał naraz, bieżące wartości w `useRef`, przy wyjściu `drv` z `g=0 s=0`, przycisk „‹ WSTECZ” (gest cofania wyłączony). Pętla `drv`: pierwsza wersja z `setInterval` przy ruchu drążka dawała 16–18 ramek/s (wygląda na to, że każde kolejne tyknięcie liczone było od faktycznego wykonania poprzedniego, więc spóźnienia się sumowały — wniosek z pomiarów, nie z kodu React Native); teraz `setTimeout` ze stałym rozkładem (`next += 50`, ale nie wcześniej niż teraz — po zacięciu bez serii zaległych ramek) daje 19–21 ramek/s i maks. przerwę 70 ms, także przy dwóch palcach. Dwa palce naraz działają, Plan B niepotrzebny. W tle `FAILSAFE` |
+| A7 | Prototyp ekranu jazdy | A | gotowe (test z symulatorem na iPhonie 12 Pro): `src/drive/pedals.ts` (`nextPower`, tabela pedałów z sekcji 4), `src/drive/steering.ts` (`stickToSteer`), `src/app/drive.tsx` — blokada `LANDSCAPE_RIGHT` w `useFocusEffect` (powrót do pionu przy wyjściu), `useKeepAwake`, drążek (promień 100) i pedały REV / FWD w osobnych `GestureDetector` z `usePanGesture` (`Gesture.Pan()` jest w RNGH 3 przestarzałe; od v2.58 `useManualGesture` — „Pułapki iOS” wyżej), jeden pedał naraz, bieżące wartości w `useRef`, przy wyjściu `drv` z `g=0 s=0`, przycisk „‹ WSTECZ” (gest cofania wyłączony). Pętla `drv`: pierwsza wersja z `setInterval` przy ruchu drążka dawała 16–18 ramek/s (każde kolejne tyknięcie jest liczone od faktycznego wykonania poprzedniego, więc spóźnienia się sumowały — potwierdza to kod React Native 0.88, `reschedule` w `RCTTiming.mm`); teraz `setTimeout` ze stałym rozkładem (`next += 50`, ale nie wcześniej niż teraz — po zacięciu bez serii zaległych ramek) daje 19–21 ramek/s i maks. przerwę 70 ms, także przy dwóch palcach. Dwa palce naraz działają, Plan B niepotrzebny. W tle `FAILSAFE` |
 | A8 | Testy jednostkowe | A | gotowe: Jest z presetem `jest-expo` (`"jest": { "preset": "jest-expo" }` i skrypt `"test": "jest"` w `package.json`; `jest`, `jest-expo`, `@types/jest` w `devDependencies` — `npx expo install … -- --save-dev` zapisał je w `dependencies`, przeniesione ręcznie). TypeScript 6 nie dołącza sam typów z `@types`, więc w `tsconfig.json` jest `"types": ["jest"]`. Alias `@/` działa bez `moduleNameMapper` (`jest-expo` czyta `paths` z `tsconfig.json`). Pliki obok testowanego kodu: `src/connection/linkQuality.test.ts` (tabela z A4 i progi włącznie), `src/drive/pedals.test.ts` (kierunki, granice ±100, zwalnianie do zera, hamowanie, czasy ze stałych w `config.ts`, od v2.60 4 s / 5 s / 2 s, wcześniej 4 s / 6 s / 3 s, z tolerancją ±1 ramka), `src/drive/steering.test.ts` (strefa martwa, połowa zakresu, krawędzie, obcięcie, symetria) — razem 29 testów. `npm test` przed każdym PR, który zmienia te pliki. Pierwsze `npm test` uruchamia `watchman` — macOS pyta o dostęp do Biurka (projekt leży na Biurku) |
 | B1 | Czcionki i test kursywy | B | scalone do `main` (PR #3): ładowanie czcionek, test na iPhonie (kursywa przez `skewX`), `Typography.tsx`; ekran `/dev` pokazuje `Heading`, `Label` i `Mono` |
 | B2 | Motyw `theme.ts` | B | scalone do `main` (PR #2): `src/theme.ts`, ekrany i `ScreenStub` używają `colors.*` i `space.*` |
@@ -512,7 +522,7 @@ Język interfejsu: angielski. Numery odpowiadają makietom (numer 12 nie występ
 
 ### Makiety
 
-Makiety to plik PDF `context/WebCar.pdf` (wersja z 20 XII 2026, zastąpiła wcześniejszy plik HTML). Jedna strona to jeden stan ekranu, w kolejności numerów. Numerów nie ma na stronach, więc stronę znajdujemy z tabeli:
+Makiety to plik PDF `context/WebCar_makiety.pdf` (wersja z 20 XII 2026, zastąpiła wcześniejszy plik HTML). Jedna strona to jeden stan ekranu, w kolejności numerów. Numerów nie ma na stronach, więc stronę znajdujemy z tabeli:
 
 | Strony | Ekrany |
 |---|---|
@@ -587,7 +597,16 @@ Wszystkie poniższe to stałe w kodzie — nie ma ich w ustawieniach aplikacji. 
 | timeout failsafe (brak ramki `drv`) | firmware | ok. 1 s |
 | impuls hamujący przy auto-stopie | firmware | ok. 30 % przez 0,3 s |
 | pikanie przy cofaniu: początek / ciągły dźwięk | firmware | od ok. 30 cm / poniżej ok. 10 cm |
-| maksymalna jasność taśmy WS2813 (= 100 % w aplikacji) | firmware | ok. 40–60 % pełnej mocy |
+| okres pikania przy 10 cm / przy 30 cm (pomiędzy liniowo, wypełnienie 50 %) | firmware | 150 ms / 600 ms |
+| maksymalna jasność taśmy WS2813 (= 100 % w aplikacji) | firmware | 120 z 255, czyli ok. 47 % pełnej mocy |
+| półokres migania kierunkowskazu | firmware | 400 ms |
+| `HARD_CAP_PCT` — ograniczenie mocy niezależne od profilu | firmware | do ustalenia |
+| uzbrajanie regulatora po włączeniu zasilania | firmware | 4 s |
+| okres pomiaru czujników odległości | firmware | 50 ms |
+| wiek odczytu, od którego czujnik zgłasza błąd (`null`) | firmware | 500 ms |
+| odległość, powyżej której czujnik zgłasza „nic w zasięgu” (`-1`) | firmware | 200 cm |
+| opóźnienie zapisu do NVS po ostatniej zmianie | firmware | 2 s |
+| kamera: rozdzielczość / jakość JPEG / liczba buforów | firmware Xiao | VGA 640×480 / 12 / 2 |
 | brak telemetrii do pokazania CONNECTION LOST | aplikacja | ok. 1 s |
 | brak wiadomości od aplikacji do zamknięcia połączenia (i zgaszenia podświetlenia) | firmware | ok. 1 s |
 | odstęp między pingami (każdy ekran) | aplikacja | ok. 0,25 s |
@@ -602,19 +621,22 @@ Trzy progi utraty łącza — timeout failsafe, CONNECTION LOST i zamknięcie po
 
 1. Łączność aplikacji na iPhonie z płytkami podłączonymi do jego hotspotu i zakres adresów `172.20.10.x` (sekcja 3) — najlepiej jako pierwszy test.
 2. Próg AUTO-STOP: czy przy różnych mocach tempomatu auto zatrzymuje się przed przeszkodą.
-3. Dane WS2813 z 3,3 V bez konwertera poziomów (decyzja schematu: tylko R2 330 Ω). WS2813 przy 5 V formalnie oczekuje ok. 3,5 V na wejściu — jeśli pojawi się migotanie lub złe kolory: skrócić przewód danych, a w kolejnej rewizji płytki rozważyć 74AHCT125.
+3. Dane WS2813 z 3,3 V bez konwertera poziomów (decyzja schematu: tylko R2 330 Ω) — **sprawdzone, działa** (podrozdział 3.6 i tabela 8.2 pracy). WS2813 przy 5 V formalnie oczekuje ok. 3,5 V na wejściu — jeśli pojawi się migotanie lub złe kolory: skrócić przewód danych, a w kolejnej rewizji płytki rozważyć 74AHCT125.
 4. Prąd na pin dla diod sterowanych wprost z GPIO — nie więcej niż ok. 10 mA.
-5. Buzzer ST1143 wyzwalany stanem wysokim z 3,3 V (GPIO7, bez tranzystora na płytce).
+5. Buzzer ST1143 wyzwalany stanem wysokim z 3,3 V (GPIO7, bez tranzystora na płytce) — **sprawdzone, działa** (podrozdziały 3.6 i 8.2.2 pracy).
 6. Kolejność żył przewodu Grove taśmy względem J_LED (pin 1 GND, 2 +5V, 3 n.c., 4 DIN).
 7. Pobór z szyny 5 V pod obciążeniem (taśma + ESP32 z WiFi + DFPlayer + Xiao) względem LM2596 (realnie ok. 2 A bez radiatora).
-8. Czy WebView zgłasza błąd (`onError` / `onHttpError`), gdy kamera zniknie w trakcie strumienia (np. restart Xiao albo wyjście poza zasięg). Jeśli nie — zamiast tego aplikacja co ok. 3 s odpytuje lekki adres serwera kamery (`http://172.20.10.14/status` z przykładu CameraWebServer — do potwierdzenia w kodzie przykładu) i przy braku odpowiedzi pokazuje CAMERA CONNECTION LOST (makieta 05A).
+8. Czy WebView zgłasza błąd (`onError` / `onHttpError`), gdy kamera zniknie w trakcie strumienia (np. restart Xiao albo wyjście poza zasięg). Jeśli nie — zamiast tego aplikacja co ok. 3 s odpytuje lekki adres serwera kamery (`http://172.20.10.14/status`, sekcja 5) i przy braku odpowiedzi pokazuje CAMERA CONNECTION LOST (makieta 05A).
 9. Droga, jaką jadące auto przejeżdża w czasie failsafe (ok. 1 s bez ramki `drv`) przy limicie mocy 30 % i 100 % — jeśli za długa, skrócić trzy progi utraty łącza (wyżej).
+10. Moc, od której silnik rusza do tyłu. W testach podzespołów początkowy limit był na to za niski (podrozdział 8.2.3 pracy). Zmierzyć tę wartość i sprawdzić, czy przy domyślnym limicie 30 % auto cofa, a impuls hamujący 30 % działa.
 
 ## 13. Kosztorys — stan i braki
 
-Aktualny: `WebCar_Kosztorys-5.pdf`, suma **1336 zł** (płytka ESP32 99, DFPlayer 25, TT-02D Drift 589, ESC 169, serwo 31, LM2596 9, 2× VL53L0X 134, buzzer 5, taśma WS2813 35, głośnik 12, adaptery 28, akumulator 155, ładowarka 45).
+Aktualny: tabela 3.11 pracy, suma **1188 zł** (płytka ESP32 99, TT-02D Drift 589, ESC 169, serwo 31, adaptery 28, akumulator 155, ładowarka 45, płytka główna 72). Elementy spoza tabeli według pracy nie wymagały zakupu.
 
-Pozycje bez ceny (do uzupełnienia po zakupie): 7 złącza akumulatora, 8 bezpiecznik 15 A, 12 diody LED, 14 karta microSD, 15 kamera Xiao ESP32-S3 Sense, 16 płytka główna, 17 rezystory, 21 przewody, 22 wyłącznik główny, 23 bezpiecznik 3 A, 24 kondensatory, 25 złącza płytki, 26 radiator.
+Wcześniejszy: `WebCar_Kosztorys-5.pdf`, suma 1336 zł (płytka ESP32 99, DFPlayer 25, TT-02D Drift 589, ESC 169, serwo 31, LM2596 9, 2× VL53L0X 134, buzzer 5, taśma WS2813 35, głośnik 12, adaptery 28, akumulator 155, ładowarka 45).
+
+Pozycje bez ceny we wcześniejszym kosztorysie: 7 złącza akumulatora, 8 bezpiecznik 15 A, 12 diody LED, 14 karta microSD, 15 kamera Xiao ESP32-S3 Sense, 16 płytka główna, 17 rezystory, 21 przewody, 22 wyłącznik główny, 23 bezpiecznik 3 A, 24 kondensatory, 25 złącza płytki, 26 radiator.
 
 ## 14. Montaż, okablowanie i bezpieczeństwo
 
