@@ -75,7 +75,7 @@ export function PrimaryButton({
 }
 
 // Jedna strzałka „›” — ten sam kształt co clip-path w makiecie, w skali 0–100.
-function Chevron({
+export function Chevron({
   width,
   height,
   color,

@@ -1,5 +1,5 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -27,6 +27,7 @@ import { setLed } from '@/connection/sync';
 import { driveStep, toggleCruise, type DriveState } from '@/drive/driveStep';
 import { isBrakePress, type Pedal as PedalName } from '@/drive/pedals';
 import { stickToSteer } from '@/drive/steering';
+import { DriveMenu } from '@/components/drive/DriveMenu';
 import { Pedal } from '@/components/drive/Pedal';
 import { PowerGauge } from '@/components/drive/PowerGauge';
 import {
@@ -83,6 +84,8 @@ export default function DriveScreen() {
   const estopRef = useRef(false);
   const autoStopRef = useRef(false);
   const ledRef = useRef(false);
+  const menuRef = useRef(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [activePedal, setActivePedal] = useState<PedalName>(null);
   const [hornPressed, setHornPressed] = useState(false);
   const [ledOn, setLedOn] = useState(false);
@@ -168,6 +171,7 @@ export default function DriveScreen() {
   }, []);
 
   function updateStick(x: number) {
+    if (menuRef.current) return;
     const dx = x - stickRadius;
     steerRef.current = stickToSteer(dx, stickRadius);
     setDeflection(Math.max(-1, Math.min(1, dx / stickRadius)));
@@ -179,7 +183,8 @@ export default function DriveScreen() {
   }
 
   function pressPedal(p: 'FWD' | 'REV') {
-    if (estopRef.current || pedalRef.current !== null) return;
+    if (menuRef.current || estopRef.current || pedalRef.current !== null)
+      return;
     pedalRef.current = p;
     brakeRef.current = isBrakePress(p, driveRef.current.power);
     setActivePedal(p);
@@ -295,6 +300,22 @@ export default function DriveScreen() {
     }, ESTOP_HOLD_MS);
   }
 
+  function openMenu() {
+    menuRef.current = true;
+    setMenuOpen(true);
+    cancelEstopHold();
+    pedalRef.current = null;
+    setActivePedal(null);
+    resetStick();
+    driveRef.current = { power: 0, cruise: false };
+    setCruise(false);
+  }
+
+  function closeMenu() {
+    menuRef.current = false;
+    setMenuOpen(false);
+  }
+
   const estopPress = useManualGesture({
     runOnJS: true,
     onTouchesDown: () => startEstopHold(),
@@ -321,7 +342,7 @@ export default function DriveScreen() {
           <DriverTile
             name={activeProfile?.name ?? ''}
             time={clock}
-            onMenu={() => router.back()}
+            onMenu={openMenu}
             scale={scale}
           />
           <LinkTile bars={bars} ping={ping} scale={scale} />
@@ -408,6 +429,10 @@ export default function DriveScreen() {
           </GestureDetector>
         </View>
       </View>
+
+      {menuOpen && (
+        <DriveMenu onClose={closeMenu} leftInset={insets.left} scale={scale} />
+      )}
     </View>
   );
 }
