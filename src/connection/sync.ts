@@ -5,6 +5,7 @@ import { getActiveProfile, Profile } from '@/db/profiles';
 let started = false;
 let ledOn: 0 | 1 = 0;
 let pendingRadio: number | null = null;
+let sentRadio: number | null = null;
 
 function profileToCfg(p: Profile): CfgMsg {
   return {
@@ -21,8 +22,7 @@ function profileToCfg(p: Profile): CfgMsg {
 
 export async function syncActiveProfile(): Promise<void> {
   const p = await getActiveProfile();
-  send(profileToCfg(p));
-  pendingRadio = p.radio;
+  pendingRadio = send(profileToCfg(p)) ? p.radio : null;
 }
 
 export function setLed(on: 0 | 1): void {
@@ -34,6 +34,7 @@ export function startSync(): void {
   if (started) return;
   started = true;
   onStatusChange((s) => {
+    sentRadio = null;
     if (s !== 'online') return;
     syncActiveProfile().catch((e) =>
       console.error('[sync] Nie udało się wysłać profilu', e),
@@ -42,7 +43,13 @@ export function startSync(): void {
   });
   onTelemetry((t) => {
     if (pendingRadio === null) return;
-    if (t.r !== pendingRadio) send({ t: 'act', a: 'radio', n: pendingRadio });
+    const alreadyPlaying =
+      t.r === pendingRadio &&
+      (sentRadio === null || sentRadio === pendingRadio);
+    if (!alreadyPlaying) {
+      send({ t: 'act', a: 'radio', n: pendingRadio });
+      sentRadio = pendingRadio;
+    }
     pendingRadio = null;
   });
 }

@@ -28,6 +28,7 @@ type Props = {
   onPress: () => void;
   variant?: keyof typeof VARIANTS;
   cutCorner?: boolean; // ścięty róg w wariancie outline — CLOSE z 19
+  pressRetentionOffset?: number;
 };
 
 export function Button({
@@ -35,12 +36,14 @@ export function Button({
   onPress,
   variant = 'outline',
   cutCorner = false,
+  pressRetentionOffset,
 }: Props) {
   const v = VARIANTS[variant];
 
   return (
     <Pressable
       onPress={onPress}
+      pressRetentionOffset={pressRetentionOffset}
       accessibilityRole="button"
       style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
     >

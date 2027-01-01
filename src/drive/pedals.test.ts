@@ -55,6 +55,7 @@ test('przeciwny pedał w trakcie jazdy hamuje', () => {
 
 test('pedał na postoju albo w kierunku jazdy nie hamuje', () => {
   expect(isBrakePress('REV', 0)).toBe(false);
+  expect(isBrakePress('FWD', 0)).toBe(false);
   expect(isBrakePress('REV', 0.4)).toBe(false);
   expect(isBrakePress('REV', -30)).toBe(false);
   expect(isBrakePress('FWD', 30)).toBe(false);

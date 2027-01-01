@@ -15,6 +15,7 @@ export const RECONNECT_DELAY_MS = 1000;
 export const TEL_STALE_MS = 500;
 export const TEL_LOST_MS = 1000;
 export const TEL_DEAD_MS = 3000;
+export const LOST_DIALOG_DELAY_MS = 3000;
 export const CAMERA_RETRY_MS = 3000;
 export const LINK_LEVELS = [
   { bars: 4, minRssi: -55, maxPing: 30 },
