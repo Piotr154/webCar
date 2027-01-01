@@ -612,6 +612,7 @@ Wszystkie poniższe to stałe w kodzie — nie ma ich w ustawieniach aplikacji. 
 | odstęp między pingami (każdy ekran) | aplikacja | ok. 0,25 s |
 | ping: liczba pomiarów w średniej / odświeżanie liczby na ekranie jazdy | aplikacja | 8 (ok. 2 s) / co 1 s |
 | ponowna próba połączenia z autem po zerwaniu | aplikacja | co ok. 1 s |
+| brak telemetrii (albo odpowiedzi na próbę połączenia) do porzucenia połączenia i połączenia od nowa | aplikacja | ok. 3 s |
 | ponowna próba otwarcia strumienia, gdy nie działa | aplikacja | co ok. 3 s |
 | wskaźnik jakości łącza: progi dla 4 / 3 / 2 kresek (poniżej — 1 kreska) | aplikacja | RSSI ≥ −55 / −65 / −75 dBm i ping (średnia z 8) ≤ 30 / 50 / 100 ms; 1 kreska także przy > 0,5 s bez telemetrii |
 

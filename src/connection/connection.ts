@@ -5,6 +5,7 @@ import {
   PING_AVG_COUNT,
   PING_INTERVAL_MS,
   RECONNECT_DELAY_MS,
+  TEL_DEAD_MS,
   TEL_LOST_MS,
 } from '@/config';
 import { AppToCar, parseCarMessage, TelMsg } from '@/connection/protocol';
@@ -20,6 +21,7 @@ let started = false;
 let ws: WebSocket | null = null;
 let status: ConnStatus = 'offline';
 let lastTelAt = 0;
+let connectStartedAt = 0;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let inBackground = false;
 
@@ -36,6 +38,7 @@ export function startConnection(): void {
   started = true;
   connect();
   setInterval(checkStatus, STATUS_CHECK_MS);
+  setInterval(dropDeadSocket, STATUS_CHECK_MS);
   setInterval(sendPing, PING_INTERVAL_MS);
   AppState.addEventListener('change', handleAppState);
 }
@@ -44,6 +47,7 @@ function connect(): void {
   const socket = new WebSocket(CAR_WS_URL);
   ws = socket;
   lastTelAt = 0; // telemetria starego gniazda nie daje online nowemu
+  connectStartedAt = Date.now();
   rtts = [];
   let opened = false;
 
@@ -108,6 +112,13 @@ function checkStatus(): void {
   status = next;
   console.log(`[conn] ${next}`);
   statusListeners.forEach((cb) => cb(next));
+}
+
+function dropDeadSocket(): void {
+  if (!ws) return;
+  if (Date.now() - Math.max(lastTelAt, connectStartedAt) < TEL_DEAD_MS) return;
+  console.log('[conn] dead');
+  retryNow();
 }
 
 function sendPing(): void {
