@@ -83,8 +83,13 @@ type LinkTileProps = {
 
 export function LinkTile({ bars, ping, scale }: LinkTileProps) {
   const weak = bars <= 1;
+  const lost = bars === 0;
   return (
-    <CutCornerView cut={14 * scale} fill={colors.surface} style={styles.link}>
+    <CutCornerView
+      cut={14 * scale}
+      fill={lost ? colors.dangerDim : colors.surface}
+      style={styles.link}
+    >
       <View
         style={[
           { width: 4 * scale },
@@ -107,6 +112,7 @@ export function LinkTile({ bars, ping, scale }: LinkTileProps) {
           size="large"
           scale={scale}
           color={weak ? colors.danger : colors.accent}
+          offColor={lost ? colors.dangerOff : colors.disabled}
         />
         <Heading size={32 * scale} color={pingColor(bars)}>
           {ping === null ? '— ms' : `${ping} ms`}

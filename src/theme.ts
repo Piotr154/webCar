@@ -24,6 +24,7 @@ export const colors = {
   accentRing: 'rgba(240,180,41,0.35)',
   danger: '#FF4438',
   dangerDim: '#2a100e',
+  dangerOff: '#4a3432',
   info: '#2FC6DE',
 };
 

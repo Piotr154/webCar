@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { Heading } from '@/components/Typography';
 import { colors, overlay } from '@/theme';
@@ -21,6 +27,23 @@ export function Dialog({
   titleSize = 32,
   children,
 }: Props) {
+  const shakeX = useSharedValue(0);
+  const shakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shakeX.value }],
+  }));
+
+  function shake() {
+    shakeX.set(
+      withSequence(
+        withTiming(-8, { duration: 40 }),
+        withTiming(8, { duration: 60 }),
+        withTiming(-5, { duration: 50 }),
+        withTiming(5, { duration: 50 }),
+        withTiming(0, { duration: 40 }),
+      ),
+    );
+  }
+
   return (
     <Modal
       visible={visible}
@@ -29,8 +52,13 @@ export function Dialog({
       // Bez tego okienko na poziomym ekranie jazdy (06) może się źle zachować.
       supportedOrientations={['portrait', 'landscape']}
     >
-      <View style={styles.backdrop}>
-        <View style={styles.panel}>
+      <View style={styles.root}>
+        <Pressable
+          style={[StyleSheet.absoluteFill, styles.backdrop]}
+          onPress={shake}
+          accessible={false}
+        />
+        <Animated.View style={[styles.panel, shakeStyle]}>
           <View style={styles.titleRow}>
             {marker && <View style={styles.marker} />}
             <Heading size={titleSize} style={styles.title}>
@@ -38,20 +66,20 @@ export function Dialog({
             </Heading>
           </View>
           <View style={styles.actions}>{children}</View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
+  root: {
     flex: 1,
-    backgroundColor: overlay,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 22,
   },
+  backdrop: { backgroundColor: overlay },
   panel: {
     width: '100%',
     maxWidth: 420, // szerokość okienka na poziomym ekranie jazdy (06)
