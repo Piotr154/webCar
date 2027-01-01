@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 1 stycznia 2027 · wersja dokumentu 1.40 · zgodna z kontekstem v2.72 i makietami z 31 XII (lista zmian na końcu)
+Stan: 2 stycznia 2027 · wersja dokumentu 1.41 · zgodna z kontekstem v2.73 i makietami z 31 XII (lista zmian na końcu)
 
 ## W skrócie
 
@@ -28,6 +28,7 @@ Projekt aplikacji istnieje (Expo SDK 58): gotowe są ekrany Home z rysunkiem aut
 | `context/WebCar_makiety.pdf` | makiety 25 stanów ekranów (01–19, w tym 05A), jedna strona = jeden stan; spis stron w sekcji 11 kontekstu | wygląd, teksty, układ; dokładne kolory w `src/theme.ts`; przy różnicy wygrywa opis z kontekstu |
 | `context/plan_sprintu_1.md` | ten plik: podział pracy, harmonogram, zadania Sprintu 1 | każde zadanie to jedno issue na GitHubie z tym samym ID |
 | `context/plan_sprintu_2.md` | zadania Sprintu 2 (zasady i kontrakt jak tutaj) | jak wyżej, tablica „WebCar — Sprint 2” |
+| `context/plan_sprintu_3.md` | zadania Sprintu 3 (zasady i kontrakt jak tutaj) | jak wyżej, tablica „WebCar — Sprint 3” |
 | `README.md` | uruchomienie projektu, komendy, struktura, decyzje (np. kursywa przez `skewX`) | pierwsze kroki po `git clone` |
 
 Poza repo zostają materiały zespołu nieistotne dla aplikacji: stary plan sprzętowy z lipca (`WebCar_plan_pracy.pdf`, nieaktualna mapa pinów — obowiązuje kontekst), schemat, PCB/Gerber i kosztorys.
@@ -87,9 +88,9 @@ Tylko A rozmawia z autem. B korzysta z łączności przez `useConnection()`, `se
 |---|---|---|---|---|
 | **A** (Piotrek) | Łączność + symulator; wskaźnik łącza, sync cfg i LED; prototyp jazdy 20 Hz | Ekran jazdy STICK; CRUISE, E-STOP, pedały; CONNECTION LOST, menu | GYRO (04), kamera (05, 05A); sesje i statystyki; tempomat z auto-stopem | Tylko poprawki. **Aplikacja gotowa** |
 | **B** (Jagoda) | Motyw, czcionki, menu; SQLite + profil DRIVER; Home (08, 08A) | Profile (10–11B); Drive settings (13); Light & sound, Radio | Telemetry (15–17); safe area, dopracowanie; zrzuty ekranów do pracy | |
-| **Razem** (+ Wojtas i Wojtek) | Protokół v1; demo | Test hotspot + ESP32 (W3, przeniesiony ze Sprintu 1); jazda z apki (koła w powietrzu); demo | Testy na aucie, poprawki; koniec funkcji; nagranie demo | |
+| **Razem** (+ Wojtas i Wojtek) | Protokół v1; demo | Protokół v1.1; plan Sprintu 3 | Przeniesione ze Sprintu 2: test hotspot + ESP32 (W3), jazda z apki z kołami w powietrzu (W5), demo Sprintu 2 (W6); testy na aucie, poprawki; koniec funkcji; nagranie demo | |
 
-Kolejność jest celowa: najbardziej ryzykowne rzeczy (łączność, multi-touch, jazda) idą najwcześniej, a ekrany formularzowe później. Sprint 1 jest rozpisany niżej, Sprint 2 — w `context/plan_sprintu_2.md`; Sprint 3 rozpiszecie na koniec Sprintu 2 (W6).
+Kolejność jest celowa: najbardziej ryzykowne rzeczy (łączność, multi-touch, jazda) idą najwcześniej, a ekrany formularzowe później. Sprint 1 jest rozpisany niżej, Sprint 2 — w `context/plan_sprintu_2.md`, a Sprint 3 — w `context/plan_sprintu_3.md`.
 
 ## Zasady pracy
 
@@ -97,7 +98,7 @@ Gałąź `main` zawsze działa na iPhonie.
 
 - **Repo:** `Piotr154/webCar` na GitHubie. Praca na gałęziach `a/A3-connection`, `b/B4-sqlite` (osoba + ID zadania). Pull request → merge.
 - **Commity i PR po polsku.** Opis commita i tytuł PR: `ID: co zmienia`, np. `A2: symulator auta`. Zmiany samej dokumentacji: `Kontekst v2.22, plan 1.5: co zmienia`. W opisie PR krótko, co się zmienia, i linijka `Closes #10` z numerem issue zadania — GitHub zamknie je po merge'u. Numer issue to nie ID zadania (A2 = #10), sprawdź go na tablicy.
-- **Tablica:** osobna tablica GitHub Projects na każdy sprint („WebCar — Sprint 1”, „WebCar — Sprint 2”) z kolumnami Todo / In Progress / Done. Każde zadanie z planu sprintu to jedno issue z tym samym ID i etykietą sprintu (`sprint-1`, `sprint-2`).
+- **Tablica:** osobna tablica GitHub Projects na każdy sprint („WebCar — Sprint 1”, „WebCar — Sprint 2”, „WebCar — Sprint 3”) z kolumnami Todo / In Progress / Done. Każde zadanie z planu sprintu to jedno issue z tym samym ID i etykietą sprintu (`sprint-1`, `sprint-2`, `sprint-3`).
 - **Kod:** TypeScript bez przesady — wystarczą typy protokołu i profilu. Nazwy w kodzie po angielsku, formatowanie Prettier. Wszystkie stałe aplikacji z sekcji 12 kontekstu w jednym pliku `src/config.ts`.
 - **Kontrakt:** pliki `src/connection/protocol.ts`, `src/connection/connection.ts`, `src/connection/sync.ts`, `src/db/profiles.ts` i oba konteksty zmienia tylko właściciel.
 - **Zmiana protokołu:** aktualizacja sekcji 9 kontekstu, podbicie wersji `fw` i wiadomość do Wojtasa i Wojtka.
@@ -210,7 +211,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 | B8 | Ekran Home (08, 08A) | B | B5, B6, A5 | Musi | Gotowe |
 | B9 | Ekran `/dev` — katalog komponentów | B | B6 | Może poczekać | Gotowe |
 | B10 | Rysunek auta na Home | A (moduł B, uzgodnione z Jagodą) | B8 | Może poczekać | Gotowe |
-| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja | A+B | A3, firmware | Musi | Przeniesione do Sprintu 2 |
+| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja | A+B | A3, firmware | Musi | Przeniesione do Sprintu 3 |
 | W4 | Demo, plan Sprintu 2 | A+B | wszystkie | Musi | Gotowe |
 
 ## Sprint 1 — zadania wspólne
@@ -288,7 +289,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 
 **A + B + Wojtas albo Wojtek · gdy firmware ma serwer WebSocket**
 
-**Przeniesione do Sprintu 2:** płytka główna jest zamówiona i czekamy na nią, więc w Sprincie 1 nie ma na czym testować. Kroki niżej bez zmian.
+**Przeniesione do Sprintu 3** (wcześniej do Sprintu 2): płytka główna jest zamówiona i czekamy na nią, więc w Sprintach 1 i 2 nie było na czym testować. Kroki niżej bez zmian.
 
 **Po co:** to pierwszy punkt z listy „Do sprawdzenia na sprzęcie” (sekcja 12). Potwierdza adresy `172.20.10.x` i daje pierwsze prawdziwe RSSI i ping.
 
@@ -1005,6 +1006,12 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.41 (2 I) — Sprint 3 rozpisany
+
+- **Odsyłacze do planu Sprintu 3** (`context/plan_sprintu_3.md`): tabela plików w repo, harmonogram, tablica i etykieta `sprint-3`.
+- **W3 przeniesione do Sprintu 3:** tabela zadań, opis W3 i harmonogram (wiersz „Razem”, razem z W5 i W6).
+- **Zgodność z kontekstem v2.73:** sekcje 0, 1, 4, 6, 8 i 9 (protokół v1.1 potwierdzony).
 
 ### 1.40 (1 I) — poprawki po przeglądzie kodu i dokumentacji
 
