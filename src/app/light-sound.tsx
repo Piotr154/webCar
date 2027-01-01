@@ -11,7 +11,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedSlider } from '@/components/SegmentedSlider';
 import { Label } from '@/components/Typography';
-import { send } from '@/connection/connection';
+import { getStatus, send } from '@/connection/connection';
 import { setLed } from '@/connection/sync';
 import type { ProfileChanges } from '@/db/profiles';
 import { useProfiles } from '@/state/ProfileContext';
@@ -47,7 +47,9 @@ export default function LightSoundScreen() {
 
   // Wybrany dźwięk jest już w cfg.horn (autozapis), więc wystarczy samo act horn.
   function testHorn() {
-    if (!send({ t: 'act', a: 'horn' })) setNoConnection(true);
+    if (getStatus() === 'offline' || !send({ t: 'act', a: 'horn' })) {
+      setNoConnection(true);
+    }
   }
 
   return (

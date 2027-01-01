@@ -8,7 +8,13 @@ import {
   useRef,
   useState,
 } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  AppState,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type AppStateStatus,
+} from 'react-native';
 import {
   GestureDetector,
   useManualGesture,
@@ -24,7 +30,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Dialog } from '@/components/Dialog';
 import { Heading } from '@/components/Typography';
-import { DRV_INTERVAL_MS, ESTOP_HOLD_MS, PING_DISPLAY_MS } from '@/config';
+import {
+  DRV_INTERVAL_MS,
+  ESTOP_HOLD_MS,
+  LOST_DIALOG_DELAY_MS,
+  PING_DISPLAY_MS,
+} from '@/config';
 import {
   getPingAvg,
   getStatus,
@@ -98,6 +109,8 @@ export default function DriveScreen() {
   const menuRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [offline, setOffline] = useState(() => getStatus() === 'offline');
+  const [inBackground, setInBackground] = useState(false);
+  const [lostDialog, setLostDialog] = useState(false);
   const [activePedal, setActivePedal] = useState<PedalName>(null);
   const [hornPressed, setHornPressed] = useState(false);
   const [ledOn, setLedOn] = useState(false);
@@ -129,7 +142,7 @@ export default function DriveScreen() {
       }
       estopRef.current = es;
       autoStopRef.current = t.as === 1;
-      if (t.es === 1) {
+      if (t.es === 1 || (t.as === 1 && pedalRef.current === 'FWD')) {
         pedalRef.current = null;
         setActivePedal(null);
       }
@@ -182,13 +195,6 @@ export default function DriveScreen() {
     };
   }, []);
 
-  const handleStatus = useEffectEvent((status: ConnStatus) => {
-    setOffline(status === 'offline');
-    if (status === 'offline') releaseControls();
-  });
-
-  useEffect(() => onStatusChange((status) => handleStatus(status)), []);
-
   function controlsLocked() {
     return menuRef.current || getStatus() === 'offline';
   }
@@ -235,6 +241,8 @@ export default function DriveScreen() {
   function sendEstop(on: boolean) {
     send({ t: 'act', a: 'estop', on: on ? 1 : 0 });
     if (!on) return;
+    pedalRef.current = null;
+    setActivePedal(null);
     driveRef.current = { power: 0, cruise: false };
     setCruise(false);
   }
@@ -331,6 +339,32 @@ export default function DriveScreen() {
     driveRef.current = { power: 0, cruise: false };
     setCruise(false);
   }
+
+  const handleStatus = useEffectEvent((status: ConnStatus) => {
+    setOffline(status === 'offline');
+    if (status === 'offline') releaseControls();
+    else setLostDialog(false);
+  });
+
+  useEffect(() => onStatusChange((status) => handleStatus(status)), []);
+
+  const handleAppState = useEffectEvent((next: AppStateStatus) => {
+    setInBackground(next === 'background');
+    if (next !== 'active') releaseControls();
+  });
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (next) =>
+      handleAppState(next),
+    );
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!offline || inBackground) return;
+    const timer = setTimeout(() => setLostDialog(true), LOST_DIALOG_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [offline, inBackground]);
 
   function openMenu() {
     menuRef.current = true;
@@ -464,9 +498,23 @@ export default function DriveScreen() {
       {menuOpen && (
         <DriveMenu onClose={closeMenu} leftInset={insets.left} scale={scale} />
       )}
-      <Dialog visible={offline} title="Connection lost" titleSize={34} marker>
-        <Button label="Quit" onPress={() => router.back()} />
-        <Button label="Retry" variant="danger" onPress={retryNow} />
+      <Dialog
+        visible={lostDialog}
+        title="Connection lost"
+        titleSize={34}
+        marker
+      >
+        <Button
+          label="Quit"
+          pressRetentionOffset={1000}
+          onPress={() => router.back()}
+        />
+        <Button
+          label="Retry"
+          variant="danger"
+          pressRetentionOffset={1000}
+          onPress={retryNow}
+        />
       </Dialog>
     </View>
   );

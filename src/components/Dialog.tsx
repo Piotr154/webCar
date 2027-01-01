@@ -48,7 +48,7 @@ export function Dialog({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType="none"
       // Bez tego okienko na poziomym ekranie jazdy (06) może się źle zachować.
       supportedOrientations={['portrait', 'landscape']}
     >

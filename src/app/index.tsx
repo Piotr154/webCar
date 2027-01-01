@@ -87,7 +87,7 @@ export default function HomeScreen() {
           label="Drive"
           size="large"
           disabled={connection.status !== 'online'}
-          onPress={() => router.push('/drive')}
+          onPress={() => router.navigate('/drive')}
         />
       </View>
     </View>

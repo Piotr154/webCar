@@ -101,6 +101,7 @@ function closeSocket(): void {
   const old = ws;
   ws = null; // przed close(): onclose starego gniazda zostanie zignorowane
   old?.close();
+  checkStatus();
 }
 
 function checkStatus(): void {
