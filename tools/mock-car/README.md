@@ -43,7 +43,7 @@ pojedyncze klawisze i bez terminala się nie uruchomi.
 | `r`         | radio gra (utwór 3) / nie gra                                               |
 | `q`, Ctrl+C | wyjście                                                                     |
 
-Przy pauzie `p` dłuższej niż 3 s aplikacja co ok. 3 s porzuca połączenie i łączy się od nowa, więc w konsoli powtarza się `klient połączony` — tak ma być.
+Przy pauzie `p` dłuższej niż 3 s aplikacja co ok. 3 s porzuca połączenie i łączy się od nowa, więc w konsoli powtarza się `klient połączony`, zwykle razem z `zamykam poprzednie połączenie` — tak ma być.
 
 ## Test bez aplikacji
 

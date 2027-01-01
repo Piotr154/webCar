@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 1 stycznia 2027 · wersja dokumentu 2.22 · zgodna z kontekstem v2.70 i planem Sprintu 1 w wersji 1.39
+Stan: 1 stycznia 2027 · wersja dokumentu 2.23 · zgodna z kontekstem v2.71 i planem Sprintu 1 w wersji 1.39
 
 ## W skrócie
 
@@ -35,8 +35,8 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | #63 | Gotowe |
 | A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | Gotowe |
 | A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Gotowe |
-| A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | Do zrobienia |
-| A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | Do zrobienia |
+| A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | W kodzie, czeka na test na iPhonie |
+| A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | W kodzie, czeka na test na iPhonie |
 | B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Gotowe |
 | B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Gotowe |
 | B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Gotowe |
@@ -145,7 +145,7 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 - HORN → `act horn`; LED → `setLed()`. Od 2.17 przyciski mają ikony zamiast napisów: głośnik (HORN) i żarówka (LED, z promieniami tylko przy włączonym podświetleniu; żarówka stoi zawsze w tym samym miejscu).
 - Wygląd wciśnięcia: HORN świeci na żółto (obwódka i ikona, `colors.accent`) tylko na czas wciśnięcia; LED świeci tak samo od kliknięcia do ponownego kliknięcia (stan przycisku LED).
 - Po wejściu na ekran stan domyślny (moc 0, koła prosto, CRUISE wyłączony, LED wyłączone) wysłany do auta. E-STOP-u aplikacja wtedy nie wysyła — przycisk ma stan z `es` (od 2.15; wcześniej wysyłała E-STOP wyłączony).
-- Koniec sesji (wyjście przez menu): `drv` z mocą 0 i skrętem 0, wyłączony tempomat, `setLed(0)`, dopiero potem koniec ramek. Ostatnia ramka z mocą 0 jest konieczna: bez niej firmware po ok. 1 s bez `drv` mógłby uznać, że auto zgubiło łącze w trakcie jazdy, i włączyć E-STOP (sekcja 6 kontekstu). QUIT w CONNECTION LOST niczego nie wysyła.
+- Koniec sesji (wyjście przez menu): `drv` z mocą 0 i skrętem 0, wyłączony tempomat, `setLed(0)`, dopiero potem koniec ramek. Ostatnia ramka z mocą 0 jest konieczna: bez niej firmware po ok. 1 s bez `drv` mógłby uznać, że auto zgubiło łącze w trakcie jazdy, i włączyć E-STOP (sekcja 6 kontekstu). QUIT w CONNECTION LOST kończy sesję tak samo, ale bez otwartego połączenia nic nie wychodzi.
 
 **Gotowe, gdy:**
 
@@ -160,10 +160,16 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 - Menu nałożone na ekran jazdy z `MENU_ITEMS` (B7) i przyciskiem BACK TO DRIVING.
 - Otwarcie: moc 0 natychmiast, koła prosto, tempomat wyłączony; E-STOP i LED bez zmian; ramki `drv` z zerami lecą dalej (sesja trwa).
 - Wybór innego ekranu kończy sesję jak w A12.
+- Menu zamykają BACK TO DRIVING, ✕ i dotknięcie przyciemnionego tła, jak w menu 09.
+- `src/components/drive/DriveMenu.tsx` to zwykły element w `drive.tsx`, a nie ekran `/menu`: ekran jazdy po zejściu z pierwszego planu włącza pion, więc osobny ekran obróciłby telefon.
+- Przy otwartym menu drążek i pedały są ignorowane (`controlsLocked()`), nawet gdy palec został na ekranie.
 
 **Gotowe, gdy:**
 
 - [ ] stan 07 zgodny z makietą; po BACK TO DRIVING moc 0 i działający drążek
+- [ ] przyciski menu reagują też, gdy drugi palec dalej trzyma pedał
+- [ ] wybór HOME i LIGHT & SOUND: ekran wraca do pionu, a na Light & sound podświetlenie się świeci
+- [x] (bez telefonu, symulator) otwarcie menu przy trzymanym FWD i drążku: ramki `drv` z `g` = 0, `s` = 0 i `c` = 0 lecą dalej
 
 ### A14 — CONNECTION LOST (06)
 
@@ -172,11 +178,18 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 - Po ok. 1 s bez telemetrii `Dialog` CONNECTION LOST z RETRY (`retryNow()`) i QUIT (koniec sesji, Home). Ekran pod spodem zastyga, kafelek łącza czerwony, „— MS”, kreski zgaszone. Okienko przykrywa też otwarte menu.
 - Aplikacja i tak sama łączy się od nowa co ok. 3 s (`dropDeadSocket()`, plan Sprintu 1, A3, krok 12); RETRY robi to od razu. Okienko znika dopiero, gdy wróci telemetria, a nie po samym otwarciu połączenia.
 - Po odzyskaniu połączenia: moc 0, LED jak przed utratą, E-STOP ze stanu `es` — aplikacja go nie wysyła, a po utracie łącza w trakcie jazdy firmware włącza go sam (sekcja 3 kontekstu). Sesja trwa.
+- W chwili utraty łącza `releaseControls()` puszcza pedał, prostuje koła, wyłącza tempomat i przerywa przytrzymanie E-STOP. Bez tego pedał trzymany przez całą przerwę ruszyłby autem zaraz po odzyskaniu łącza.
+- Okienko zamyka tylko QUIT albo powrót łącza. Dotknięcie przyciemnionego tła lekko nim potrząsa — we wszystkich okienkach z `Dialog`, więc także NO CONNECTION (19) i usuwanie profilu (11B).
+- Po klawiszu `k` okienko pojawia się od razu, bo połączenie jest zamknięte, a po `p` — po ok. 1 s. Po `p` i QUIT symulator dostaje jeszcze ramkę z zerami i `act led` z `on: 0`, bo połączenie jest wtedy otwarte.
 
 **Gotowe, gdy:**
 
 - [ ] klawisz `p` w symulatorze pokazuje i chowa okienko zgodnie z opisem
 - [ ] stan 06 zgodny z makietą
+- [ ] dotknięcie tła potrząsa okienkiem, a dotknięcie samego okienka nie; QUIT i RETRY reagują też, gdy drugi palec trzyma pedał
+- [ ] po QUIT okienko znika, a Home jest w pionie i reaguje na dotyk
+- [x] (bez telefonu, symulator) po przerwie z trzymanym FWD moc zostaje 0, tempomat nie wraca, podświetlenie zapala się znowu, a zegar idzie dalej
+- [x] (bez telefonu, symulator) okienko pojawia się przy otwartym menu, a po powrocie łącza menu zostaje otwarte
 
 ## Sprint 2 — zadania Osoby B (profile i ustawienia)
 
@@ -314,6 +327,14 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.23 (1 I) — A13 i A14 w kodzie, bez testu na iPhonie
+
+- **A13 i A14:** status w tabeli zadań, dopisane szczegóły i kryteria. Logika sprawdzona z symulatorem bez telefonu (prawdziwy `drive.tsx` uruchomiony w Node, dotyk ze skryptu); wygląd, dotyk, drżenie i QUIT czekają na test na iPhonie. Na ten sam test czeka ponowne łączenie z wersji 2.22.
+- **Decyzje:** dotknięcie tła zamyka menu w trakcie jazdy (jak w 09), a okienkiem CONNECTION LOST tylko potrząsa.
+- **Pliki Jagody:** `Dialog` drży po dotknięciu tła (także w 11B i 19), `PrimaryButton` eksportuje `Chevron`, w `theme.ts` nowy kolor `dangerOff`.
+- **A12:** opis QUIT — kończy sesję tak samo, ale bez otwartego połączenia nic nie wychodzi.
+- **Kontekst v2.71:** sekcje 1, 3, 4, 7, 8, 11 i 12.
 
 ### 2.22 (1 I) — porzucanie martwego połączenia po 3 s
 
