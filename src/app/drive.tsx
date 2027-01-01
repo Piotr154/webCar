@@ -1,7 +1,13 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import {
   GestureDetector,
@@ -15,13 +21,18 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/Button';
+import { Dialog } from '@/components/Dialog';
 import { Heading } from '@/components/Typography';
 import { DRV_INTERVAL_MS, ESTOP_HOLD_MS, PING_DISPLAY_MS } from '@/config';
 import {
   getPingAvg,
   getStatus,
+  onStatusChange,
   onTelemetry,
+  retryNow,
   send,
+  type ConnStatus,
 } from '@/connection/connection';
 import { setLed } from '@/connection/sync';
 import { driveStep, toggleCruise, type DriveState } from '@/drive/driveStep';
@@ -86,6 +97,7 @@ export default function DriveScreen() {
   const ledRef = useRef(false);
   const menuRef = useRef(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [offline, setOffline] = useState(() => getStatus() === 'offline');
   const [activePedal, setActivePedal] = useState<PedalName>(null);
   const [hornPressed, setHornPressed] = useState(false);
   const [ledOn, setLedOn] = useState(false);
@@ -170,8 +182,19 @@ export default function DriveScreen() {
     };
   }, []);
 
+  const handleStatus = useEffectEvent((status: ConnStatus) => {
+    setOffline(status === 'offline');
+    if (status === 'offline') releaseControls();
+  });
+
+  useEffect(() => onStatusChange((status) => handleStatus(status)), []);
+
+  function controlsLocked() {
+    return menuRef.current || getStatus() === 'offline';
+  }
+
   function updateStick(x: number) {
-    if (menuRef.current) return;
+    if (controlsLocked()) return;
     const dx = x - stickRadius;
     steerRef.current = stickToSteer(dx, stickRadius);
     setDeflection(Math.max(-1, Math.min(1, dx / stickRadius)));
@@ -183,7 +206,7 @@ export default function DriveScreen() {
   }
 
   function pressPedal(p: 'FWD' | 'REV') {
-    if (menuRef.current || estopRef.current || pedalRef.current !== null)
+    if (controlsLocked() || estopRef.current || pedalRef.current !== null)
       return;
     pedalRef.current = p;
     brakeRef.current = isBrakePress(p, driveRef.current.power);
@@ -300,15 +323,19 @@ export default function DriveScreen() {
     }, ESTOP_HOLD_MS);
   }
 
-  function openMenu() {
-    menuRef.current = true;
-    setMenuOpen(true);
+  function releaseControls() {
     cancelEstopHold();
     pedalRef.current = null;
     setActivePedal(null);
     resetStick();
     driveRef.current = { power: 0, cruise: false };
     setCruise(false);
+  }
+
+  function openMenu() {
+    menuRef.current = true;
+    setMenuOpen(true);
+    releaseControls();
   }
 
   function closeMenu() {
@@ -345,7 +372,11 @@ export default function DriveScreen() {
             onMenu={openMenu}
             scale={scale}
           />
-          <LinkTile bars={bars} ping={ping} scale={scale} />
+          <LinkTile
+            bars={offline ? 0 : bars}
+            ping={offline ? null : ping}
+            scale={scale}
+          />
         </View>
         <View style={[styles.bottomRow, { gap: 12 * scale }]}>
           <GestureDetector gesture={stick}>
@@ -433,6 +464,10 @@ export default function DriveScreen() {
       {menuOpen && (
         <DriveMenu onClose={closeMenu} leftInset={insets.left} scale={scale} />
       )}
+      <Dialog visible={offline} title="Connection lost" titleSize={34} marker>
+        <Button label="Quit" onPress={() => router.back()} />
+        <Button label="Retry" variant="danger" onPress={retryNow} />
+      </Dialog>
     </View>
   );
 }
