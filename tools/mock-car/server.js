@@ -26,6 +26,12 @@ function sendAll(msg) {
   );
 }
 
+// Symulator nie ma diody, więc zgaszenie LED widać tylko w konsoli.
+function ledOff() {
+  if (car.led) console.log('LED OFF');
+  car.led = 0;
+}
+
 server.on('connection', (client) => {
   // Auto obsługuje tylko jedno połączenie naraz: zamykamy wszystkie poza nowym.
   server.clients.forEach((otherClient) => {
@@ -34,15 +40,14 @@ server.on('connection', (client) => {
       otherClient.terminate();
     }
   });
+  ledOff();
   console.log('klient połączony');
   lastMsgAt = Date.now();
   client.send(JSON.stringify({ t: 'hello', fw: 'mock-1.1' }));
   client.on('close', () => {
     if (server.clients.size > 0) return;
     lastMsgAt = 0;
-    // Symulator nie ma diody, więc zgaszenie LED widać tylko w konsoli.
-    if (car.led) console.log('LED OFF');
-    car.led = 0;
+    ledOff();
   });
   client.on('message', (data) => {
     lastMsgAt = Date.now();
@@ -103,6 +108,7 @@ setInterval(() => {
     }
     car.g = 0;
     car.s = 0;
+    car.c = 0;
     lastDrv = 0;
   }
   if (lastMsgAt && Date.now() - lastMsgAt > LINK_TIMEOUT_MS) {

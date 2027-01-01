@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 1 stycznia 2027 · wersja dokumentu 1.39 · zgodna z kontekstem v2.70 i makietami z 20 XII (lista zmian na końcu)
+Stan: 1 stycznia 2027 · wersja dokumentu 1.40 · zgodna z kontekstem v2.72 i makietami z 31 XII (lista zmian na końcu)
 
 ## W skrócie
 
@@ -15,6 +15,8 @@ Stan: 1 stycznia 2027 · wersja dokumentu 1.39 · zgodna z kontekstem v2.70 i ma
 **Cel Sprintu 1:** na iPhonie działa szkielet aplikacji. Wszystkie ekrany są w nawigacji, Home pokazuje prawdziwy stan połączenia z symulatorem auta i aktywny profil z bazy, a prototyp ekranu jazdy wysyła 20 ramek `drv` na sekundę przy sterowaniu dwoma palcami.
 
 **Gdy brakuje czasu,** przesuwacie zadania oznaczone „Może poczekać”.
+
+**Uwaga na liczby i kod w opisach zadań:** to zapis ze Sprintu 1, więc część wartości się od tego czasu zmieniła (np. zwalnianie 6 s, ping z 3 pomiarów, REV ruszający wstecz zaraz po zahamowaniu). Aktualne stałe są w `src/config.ts` i w sekcji 12 kontekstu, a aktualne zachowanie w sekcjach 3, 4 i 7.
 
 ## Co jest w repo i co z tego wynika
 
@@ -397,12 +399,12 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 1. Folder `tools/mock-car`, w nim `npm init -y` i `npm i ws`.
 2. `tools/mock-car/server.js` (Node + `ws`, port 8080, ścieżka `/ws`) — kod jest w repo, tu tylko co robi:
    - po połączeniu `hello`, potem `tel` co 100 ms; `pong` na `ping`;
-   - `drv`: E-STOP i blokada auto-stopu zerują moc, skręt obcięty do ±100; failsafe po 1 s bez `drv` (moc 0, koła prosto, a gdy ostatnie `g` ≠ 0 — także E-STOP);
+   - `drv`: E-STOP i blokada auto-stopu zerują moc, skręt obcięty do ±100; failsafe po 1 s bez `drv` (moc 0, koła prosto, `c` = 0, a gdy ostatnie `g` ≠ 0 — także E-STOP);
    - `act` zapisuje E-STOP, LED i radio; `act` i `cfg` wypisuje w konsoli, `drv` tylko jako statystykę co sekundę (liczba ramek, najdłuższa przerwa i bieżące `g`, `s`, `c`);
-   - nowe połączenie zastępuje stare (`zamykam poprzednie połączenie` w konsoli).
+   - nowe połączenie zastępuje stare (`zamykam poprzednie połączenie` w konsoli) i zaczyna ze zgaszonym podświetleniem.
 3. Klawisze: `p` pauza telemetrii (utrata łącza), `k` zerwanie połączenia, `l` opóźnienie `pong` +120 ms, `w` słaby sygnał (RSSI −80), `e` błąd przedniego czujnika, `a` auto-stop (tylko przy `c` = 1; `as` = 1 aż do ramki `drv` z `g` = 0, jak w sekcji 4), `r` radio gra / nie gra (test synchronizacji radia w A6), `q` wyjście. Opisane w `tools/mock-car/README.md`.
 4. Symulator, tak jak firmware (sekcja 6), zamyka połączenie po 1 s bez żadnej wiadomości od aplikacji (odliczanie od nawiązania połączenia), a po zamknięciu połączenia gasi podświetlenie — w konsoli widać wtedy `LED OFF`. Progi zamykania połączenia i failsafe sprawdzane co 10 ms, więc oba działają praktycznie równo po 1 s.
-5. Test bez aplikacji: `npx wscat -c ws://localhost:8080/ws -x '{"t":"ping","id":1}' -w 2` — `wscat` wysyła ping zaraz po połączeniu i czeka 2 s. Ma wrócić `pong`, a bez kolejnych wiadomości symulator po ok. 1 s zamyka połączenie — tak ma być.
+5. Test bez aplikacji: `npx wscat -c ws://localhost:8080/ws -x '{"t":"ping","id":1}' -w 2` — `wscat` wysyła ping zaraz po połączeniu i czeka 2 s. W Windows PowerShell cudzysłowy trzeba poprzedzić znakiem `\`: `-x '{\"t\":\"ping\",\"id\":1}'`. Ma wrócić `pong`, a bez kolejnych wiadomości symulator po ok. 1 s zamyka połączenie — tak ma być.
 
 **Gotowe, gdy:**
 
@@ -421,7 +423,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 4. `onclose` i `onerror` (jedna funkcja dla obu): najpierw `if (socket !== ws) return;` (zdarzenia starego gniazda ignorujemy), potem `ws = null` i `scheduleReconnect()`. Tak samo `onmessage` ignoruje stare gniazdo.
 5. `scheduleReconnect()`: `setTimeout(connect, RECONNECT_DELAY_MS)`, timer zapisany w `reconnectTimer`. Jeden timer naraz gwarantuje sprawdzenie `socket !== ws` z kroku 4: po pierwszym zdarzeniu `ws` jest `null`, więc drugie (np. `onclose` po `onerror`) nic nie robi.
 6. Status: `setInterval` co 250 ms. `ws` otwarte i `Date.now() - lastTelAt < TEL_LOST_MS` → `online`, inaczej `offline`. Słuchaczy `onStatusChange` wołaj tylko przy zmianie.
-7. `retryNow()` (RETRY w okienku CONNECTION LOST, makieta 06): wyczyść timer, ustaw `ws = null`, potem `old.close()` — kolejność ważna: `onclose` starego gniazda trafi na `socket !== ws` i nie zaplanuje ponownego łączenia. Na koniec `connect()`.
+7. `retryNow()` (RETRY w okienku CONNECTION LOST, makieta 06): wyczyść timer, ustaw `ws = null`, potem `old.close()` — kolejność ważna: `onclose` starego gniazda trafi na `socket !== ws` i nie zaplanuje ponownego łączenia. Potem od razu sprawdź status (krok 6), żeby słuchacze dostali `offline` — inaczej po bardzo szybkim ponownym połączeniu synchronizacja (A6) by nie ruszyła. Na koniec `connect()`.
 8. `send(msg)`: gdy `ws?.readyState === WebSocket.OPEN` → `ws.send(JSON.stringify(msg))` i `true`; inaczej `false`.
 9. `onTelemetry` i `onStatusChange` dodają funkcję do zbioru i zwracają funkcję, która ją usuwa.
 10. `AppState` z `react-native`: przejście w tło → zamknij gniazdo tak jak w `retryNow` (wyczyszczony timer, `ws = null`, `close()`), ale bez ponownego łączenia. Pingu nie trzeba osobno zatrzymywać — bez otwartego gniazda sam nie idzie (A4). Failsafe zatrzyma auto, a firmware zgasi taśmę (sekcja 6) — tak ma być. Powrót → `connect()`, tylko gdy aplikacja była w `background` (flaga `inBackground`): iOS przechodzi przez `inactive` (np. centrum sterowania) bez zamykania połączenia, a ponowne łączenie otworzyłoby wtedy drugie gniazdo.
@@ -508,8 +510,8 @@ Klawisze `l` i `w` symulatora sprawdzamy w A5 — dopiero wtedy Home pokazuje kr
 **Po co:** sekcja 7 — po każdym połączeniu auto dostaje ustawienia aktywnego profilu i właściwy stan podświetlenia. Źródłem prawdy jest zawsze profil w telefonie.
 
 1. `src/connection/sync.ts`: `profileToCfg(p: Profile): CfgMsg` — `limit` ← `powerLimit`, `stop` ← `autostopCm`, `blk` ← `blinkers ? 1 : 0`, `led` ← `ledColor`, `bri` ← `brightness`, `vol` ← `volume`, `horn` ← `horn`.
-2. `syncActiveProfile()`: `const p = await getActiveProfile(); send(profileToCfg(p));` (zawsze wszystkie pola) i `pendingRadio = p.radio` — stacja do sprawdzenia; `null` = nic nie sprawdzamy.
-3. Przy pierwszej ramce `tel`, gdy `pendingRadio !== null`: jeśli `tel.r !== pendingRadio`, wyślij `{ t: 'act', a: 'radio', n: pendingRadio }`, potem `pendingRadio = null`, więc kolejne ramki nic nie robią. Przy równych wartościach nic — utwór, który już gra, nie zaczyna się od nowa.
+2. `syncActiveProfile()`: `const p = await getActiveProfile(); pendingRadio = send(profileToCfg(p)) ? p.radio : null;` — `cfg` zawsze ze wszystkimi polami, a `pendingRadio` to stacja do sprawdzenia; `null` = nic nie sprawdzamy (także gdy `cfg` nie wyszło, bo nie ma połączenia).
+3. Przy pierwszej ramce `tel`, gdy `pendingRadio !== null`: jeśli ta stacja już gra, nie wysyłaj nic, żeby utwór nie zaczął się od nowa. W innym przypadku wyślij `{ t: 'act', a: 'radio', n: pendingRadio }` i zapamiętaj ją w `sentRadio`. Na koniec `pendingRadio = null`, więc kolejne ramki nic nie robią. „Już gra” znaczy: `tel.r === pendingRadio`, a `sentRadio` (ostatnia stacja wysłana w tym połączeniu, zerowana przy zmianie statusu) jest `null` albo taka sama. Samo `tel.r` nie wystarcza, bo telemetria spóźnia się za poleceniami: przy szybkim przełączeniu 1 → 2 → 1 druga zmiana by nie wyszła.
 4. `setLed(on)`: zapamiętaj `ledOn = on` i wyślij `{ t: 'act', a: 'led', on }`. Bez połączenia `send` zwraca `false` — nic nie szkodzi, stan pójdzie przy synchronizacji. Na start `ledOn = 0`, bo poza ekranem jazdy i Light & sound taśma ma być zgaszona (sekcja 7). W Sprincie 2 wołają ją przycisk LED i koniec sesji (A) oraz wejście i wyjście z ekranu Light & sound (B).
 5. `startSync()` wołana raz obok `startConnection()` (ta sama ochrona przed Fast Refresh): subskrybuje `onStatusChange` — przy każdym przejściu na `online` wywołuje `syncActiveProfile()` i wysyła `act led` z bieżącym `ledOn`; subskrybuje `onTelemetry` dla kroku 3.
 6. B wywołuje `syncActiveProfile()` po aktywacji profilu (B5), a w Sprincie 2 także po każdej zmianie aktywnego profilu na ekranach ustawień (autozapis, sekcja 7). Ta sama funkcja wysyła wtedy `cfg` i, gdy trzeba, `act radio`.
@@ -894,7 +896,7 @@ Lista nie obejmuje rzadkich odcieni z makiet (np. `#7d8085` — MIN/MAX w statys
 **Wskazówki:**
 
 - React Native nie ma `clip-path`. Ścięty róg zróbcie małym kwadratem w kolorze tła obróconym o 45° w rogu albo trójkątem z `react-native-svg`.
-- `Dialog` na bazie `Modal` z `transparent` i `animationType="fade"`. Dodajcie `supportedOrientations={['portrait', 'landscape']}` — bez tego CONNECTION LOST na poziomym ekranie jazdy może się zachować źle.
+- `Dialog` na bazie `Modal` z `transparent` i `animationType="none"` (do wersji 1.39 `fade` — zmienione przez błąd iOS, kontekst, „Pułapki iOS”). Dodajcie `supportedOrientations={['portrait', 'landscape']}` — bez tego CONNECTION LOST na poziomym ekranie jazdy może się zachować źle.
 - Okno formularza z makiet 11 i 11A (czarne tło, ramka 1,5, żółta pochylona kreska, ✕, ścięty róg 18) wygląda inaczej niż `Dialog` — powstaje w Sprincie 2 razem z ekranem profili.
 - Na Sprint 2 zostają: suwak segmentowy, przełącznik OFF/ON i STICK/GYRO, wiersz listy, próbnik kolorów, kafelek statystyki, okno formularza.
 
@@ -978,7 +980,7 @@ Aplikacja do końca Sprintu 1 nie potrzebuje auta, ale od Sprintu 2 każda funkc
 | 1 | protokół v1 zamrożony (W2), w tym skręt `s` −100…100 | symulator, typy, cała dalsza praca |
 | 2 | ESP32 w hotspocie ze stałym IP `172.20.10.13`, `WiFi.setSleep(false)`, serwer `/ws`: `hello`, `tel` (mogą być sztuczne wartości), `pong` | test W3, Home ONLINE/OFFLINE na prawdziwym aucie |
 | 2 | `drv`: PWM ESC i serwa — serwo proporcjonalnie do `s` (`1500 + s × 2,5` µs, obcięte do 1250…1750); failsafe po ok. 1 s (moc 0 i koła prosto, a gdy ostatnie `g` ≠ 0 — także E-STOP; protokół v1.1) | pierwsza jazda z aplikacji, koła w powietrzu |
-| 2 | E-STOP z zatrzaskiem i `es` w telemetrii; `act led`, zamykanie połączenia po 1 s bez wiadomości i gaszenie taśmy po zamknięciu połączenia; `cfg`: `limit`, `blk`; kierunkowskazy (włączenie przy \|s\| ≥ ok. 30, wyłączenie poniżej ok. 20) i światła automatyczne | pełny ekran jazdy (Sprint 2) |
+| 2 | E-STOP z zatrzaskiem i `es` w telemetrii; `act led`, zamykanie połączenia po 1 s bez wiadomości i gaszenie taśmy po zamknięciu połączenia; `cfg`: `limit`, `blk`; kierunkowskazy (włączenie przy \|s\| ≥ ok. 30, wyłączenie poniżej ok. 20) i światła automatyczne | pełny ekran jazdy (Sprint 2); E-STOP, `es` i `limit` już przy pierwszej jeździe (W5) |
 | 2 | DFPlayer: `act horn` (dźwięk z `cfg.horn`), `act radio`, `r` w telemetrii, klakson w trybie advert; `cfg`: `vol`, `horn`, `led`, `bri`; zapis ustawień do NVS z opóźnieniem | klakson na ekranie jazdy, ekrany Light & sound i Radio (Sprint 2) |
 | 3 | kamera Xiao: CameraWebServer, stały IP `172.20.10.14`, `/stream` na porcie 81 | podgląd wideo, CAMERA OFF i CAMERA CONNECTION LOST (Sprint 3) |
 | 3 | czujniki ToF (`d1`, `d2`), auto-stop przy `c` = 1 i flaga `as`, pikanie przy cofaniu | tempomat z auto-stopem, statystyki sesji (Sprint 3) |
@@ -1003,6 +1005,16 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.40 (1 I) — poprawki po przeglądzie kodu i dokumentacji
+
+- **W skrócie:** uwaga, że liczby i kod w opisach zadań to zapis ze Sprintu 1, i gdzie są aktualne.
+- **A2:** failsafe symulatora zeruje też `c`, nowe połączenie zaczyna ze zgaszonym podświetleniem; wariant polecenia `wscat` dla Windows PowerShell.
+- **A3, krok 7:** status sprawdzany od razu po zamknięciu gniazda.
+- **A6, kroki 2 i 3:** stacja radia porównywana też z ostatnią wysłaną (`sentRadio`), bo samo `r` z telemetrii się spóźnia i szybka zmiana stacji mogła przepaść.
+- **B6:** `Dialog` bez animacji.
+- **Tabela dla firmware:** E-STOP, `es` i `limit` potrzebne już w W5.
+- **Zgodność z kontekstem v2.72:** sekcje 3, 4, 6, 7, 8, 9, 11 i 12.
 
 ### 1.39 (1 I) — porzucanie martwego połączenia po 3 s
 
