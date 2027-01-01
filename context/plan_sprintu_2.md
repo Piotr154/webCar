@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 1 stycznia 2027 · wersja dokumentu 2.23 · zgodna z kontekstem v2.71 i planem Sprintu 1 w wersji 1.39
+Stan: 1 stycznia 2027 · wersja dokumentu 2.24 · zgodna z kontekstem v2.72 i planem Sprintu 1 w wersji 1.40
 
 ## W skrócie
 
@@ -23,9 +23,9 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 3. Drive settings: zmiana POWER LIMIT i BLINKERS → symulator od razu wypisuje `cfg`, Home pokazuje nowy limit.
 4. Light & sound: po wejściu symulator wypisuje `act led` z `on: 1`, po wyjściu z `on: 0`. Zmiana koloru i jasności → `cfg`. TEST HORN z symulatorem → `act horn`; bez symulatora → okienko NO CONNECTION.
 5. Radio: wybór stacji → `act radio`, NOW PLAYING i korektor pokazują grającą stację; OFF → NOW PLAYING „—”.
-6. DRIVE → ekran jazdy wygląda jak 01/01A. CRUISE (02), E-STOP włączany i zwalniany przytrzymaniem (03), HORN, LED, menu w trakcie jazdy (07) i BACK TO DRIVING, pauza symulatora → CONNECTION LOST (06) z RETRY i QUIT.
+6. DRIVE → ekran jazdy wygląda jak 01/01A. CRUISE (02), E-STOP włączany i zwalniany przytrzymaniem (03), HORN, LED, menu w trakcie jazdy (07) i BACK TO DRIVING, pauza symulatora (`p`) → po ok. 4 s CONNECTION LOST (06) z RETRY i QUIT.
 7. Prawdziwe ESP32 w hotspocie: Home ONLINE, reset ESP32 → OFFLINE i samo ONLINE (W3).
-8. Jazda z aplikacji z kołami w powietrzu: FWD/REV kręcą kołami, serwo skręca stopniowo z drążkiem, failsafe po zamknięciu aplikacji (W5).
+8. Jazda z aplikacji z kołami w powietrzu: FWD/REV kręcą kołami, serwo skręca stopniowo z drążkiem, failsafe po wyjściu z telefonem poza zasięg (W5).
 
 **Zadania Sprintu 2** — szczegóły każdego zadania w kolejnych sekcjach.
 
@@ -44,7 +44,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Gotowe |
 | B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Gotowe |
 | B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | #74 | Gotowe |
-| W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware `drv` | Musi | #75 | Do zrobienia |
+| W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware (`drv`, failsafe, E-STOP, `limit`) | Musi | #75 | Do zrobienia |
 | W6 | Demo Sprintu 2, plan Sprintu 3 | A+B | wszystkie | Musi | #76 | Do zrobienia |
 
 **Tablica:** GitHub Projects „WebCar — Sprint 2” (osobna od tablicy Sprintu 1). Każde zadanie to issue z etykietą `sprint-2` i właścicielem.
@@ -54,7 +54,12 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 ## Do ustalenia
 
 1. **Kiedy płytka i firmware `drv`?** W3 i W5 zależą od Wojtasa i Wojtka. Jeśli pod koniec Sprintu 2 auto nie jedzie z aplikacji — rozmowa całego zespołu o priorytetach (ryzyka w planie Sprintu 1).
-2. **Protokół v1.1 do potwierdzenia przez Wojtasa i Wojtka** (kontekst v2.56, sekcje 6 i 9): failsafe i zamykanie połączenia po ok. 1 s, a failsafe w trakcie jazdy włącza E-STOP. Najlepiej przed W5.
+2. **Protokół v1.1 do potwierdzenia przez Wojtasa i Wojtka** (kontekst, sekcje 4, 6 i 9). Najlepiej przed W5:
+   - failsafe i zamykanie połączenia po ok. 1 s; failsafe zeruje też `c`, a w trakcie jazdy włącza E-STOP;
+   - przez ok. 4 s uzbrajania regulatora telemetria ma `es` = 1;
+   - auto-stop działa tylko przy `c` = 1, `g` > 0, wyłączonym E-STOP i `as` = 0; błąd przedniego czujnika (`null`) zatrzymuje auto jak przeszkoda;
+   - `act radio` z utworem, który już gra, nic nie zmienia, a nowe połączenie zaczyna ze zgaszoną taśmą;
+   - wartość `HARD_CAP_PCT` (ograniczenie mocy niezależne od profilu, sekcja 12).
 
 ## Sprint 2 — zadania wspólne
 
@@ -66,23 +71,34 @@ Kroki i kryteria są w planie Sprintu 1 (sekcja W3); od wersji 1.39 krok 5 spraw
 
 ### W5 — Pierwsza jazda z aplikacji (koła w powietrzu)
 
-**A + B + Wojtas albo Wojtek · zależy od: W3, A10–A12, firmware `drv`**
+**A + B + Wojtas albo Wojtek · zależy od: W3, A10–A12, firmware (warunek niżej)**
 
 **Po co:** jazda z aplikacji na aucie ma twardy termin — koniec Sprintu 2. To pierwszy test napędu i serwa sterowanych przez aplikację.
 
-**Warunek:** firmware obsługuje `drv` (PWM ESC i serwa, `1500 + s × 2,5` µs obcięte do 1250…1750) i failsafe po ok. 1 s (moc 0, koła prosto, a gdy auto jechało — E-STOP). Regulator w trybie Fwd/Rev i skalibrowany (sekcja 4 kontekstu).
+**Warunek:** regulator w trybie Fwd/Rev i skalibrowany (sekcja 4 kontekstu), a firmware obsługuje:
+
+- `drv`: PWM ESC i serwa (`1500 + s × 2,5` µs obcięte do 1250…1750);
+- failsafe po ok. 1 s: moc 0, koła prosto, a gdy auto jechało — E-STOP;
+- `act estop` z zatrzaskiem i `es` w telemetrii — bez tego nie da się zwolnić E-STOP-u po failsafe;
+- `limit` z `cfg` — bez tego limit 30 % z profilu nic nie ogranicza;
+- samodzielny powrót do hotspotu po utracie zasięgu.
 
 1. Auto na podstawce, koła w powietrzu. Profil z limitem mocy 30 % (domyślny).
 2. DRIVE → FWD i REV: koła kręcą się w odpowiednią stronę, moc rośnie i spada stopniowo jak w symulatorze.
 3. Drążek: serwo skręca proporcjonalnie do wychylenia, bez drgań w środku. Kierunkowskazy włączają się przy wyraźnym skręcie i gasną przy powrocie (jeśli firmware je ma).
 4. E-STOP (przytrzymanie ok. 1 s): koła stają, pedały nie działają. Zwolnienie też przytrzymaniem.
-5. Failsafe: zamknięcie aplikacji albo wyłączenie hotspotu w trakcie jazdy → koła stają i prostują się po ok. 1 s. Po ponownym połączeniu E-STOP jest włączony; zwolnienie przytrzymaniem.
-6. Zapiszcie w sekcji 12 kontekstu, czy strefa martwa drążka i tempo pedałów wymagają zmiany.
+5. Zworka regulatora: FWD, potem REV, aż moc spadnie do 0, puśćcie pedał i naciśnijcie REV ponownie. Koła mają od razu ruszyć do tyłu. Jeśli ruszają dopiero przy kolejnym naciśnięciu, zworka jest dalej w fabrycznym Fwd/Br/Rev.
+6. Hamowanie przy mocy 0: otwórzcie menu w trakcie jazdy i zapiszcie, czy koła stają od razu, czy się toczą. Od tego zależy, czy auto-stop potrzebuje impulsu wstecz (sekcja 12 kontekstu, pkt 12).
+7. Zamknięcie aplikacji w trakcie jazdy → koła stają najpóźniej po ok. 1 s. E-STOP zwykle się wtedy nie włącza, bo aplikacja zdąży wysłać moc 0 — tak ma być.
+8. Failsafe: włączcie CRUISE i odejdźcie z telefonem poza zasięg, nie wychodząc z aplikacji → koła stają i prostują się po ok. 1 s. Po ponownym połączeniu E-STOP jest włączony; zwolnienie przytrzymaniem. Wyłączenie hotspotu nie nadaje się do tego testu: otwarcie ustawień albo Centrum sterowania od razu wysyła moc 0.
+9. Zapiszcie w sekcji 12 kontekstu, czy strefa martwa drążka i tempo pedałów wymagają zmiany.
 
 **Gotowe, gdy:**
 
 - [ ] auto reaguje na pedały, drążek i E-STOP zgodnie z sekcją 4 kontekstu
-- [ ] failsafe zatrzymuje koła po utracie połączenia, a po ponownym połączeniu E-STOP jest włączony
+- [ ] failsafe zatrzymuje koła po wyjściu poza zasięg, a po ponownym połączeniu E-STOP jest włączony
+- [ ] zamknięcie aplikacji w trakcie jazdy zatrzymuje koła
+- [ ] sprawdzone, że zworka jest w Fwd/Rev, i zapisane, czy koła stają od razu przy mocy 0
 - [ ] uwagi do stałych są w sekcji 12, lista problemów trafiła do Wojtasa i Wojtka
 
 ### W6 — Demo Sprintu 2, plan Sprintu 3
@@ -91,6 +107,7 @@ Kroki i kryteria są w planie Sprintu 1 (sekcja W3); od wersji 1.39 krok 5 spraw
 
 1. Odegrajcie scenariusz demo z sekcji Sprint 2, punkt po punkcie. Co nie działa, przechodzi do Sprintu 3.
 2. Rozpiszcie zadania Sprintu 3 w tym samym formacie (cele w harmonogramie planu Sprintu 1: GYRO, kamera, sesje i statystyki, tempomat z auto-stopem, Telemetry, dopracowanie).
+3. Zdecydujcie, na czym pokazujecie aplikację na obronie: Expo Go z laptopem obok albo osobny build (kontekst, sekcja 8).
 
 **Gotowe, gdy:**
 
@@ -121,9 +138,10 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 **A · zależy od: A10**
 
-- CRUISE wg sekcji 4: włącza się dotknięciem tylko przy mocy > 0 (na wskaźniku co najmniej 1 %); wyłącza się przy CRUISE, naciśnięciu FWD lub REV (od 2.14 trzymany pedał go nie wyłącza), E-STOP, menu (A13), auto-stopie i po ok. 1 s bez telemetrii. Sam z powrotem się nie włącza.
+- CRUISE wg sekcji 4: włącza się dotknięciem tylko przy mocy > 0 (na wskaźniku co najmniej 1 %); wyłącza się przy CRUISE, naciśnięciu FWD lub REV (od 2.14 trzymany pedał go nie wyłącza), E-STOP, menu (A13), auto-stopie, po ok. 1 s bez telemetrii i (od 2.24) gdy aplikacja schodzi z pierwszego planu. Sam z powrotem się nie włącza. Przy trzymanym REV też się włącza i utrzymuje bieżącą moc — liczy się tylko to, że jest dodatnia.
 - E-STOP: włączenie i zwolnienie przytrzymaniem ok. 1 s (od wersji 2.12; wcześniej włączenie w chwili dotknięcia); w trakcie przytrzymania czerwone wypełnienie przy włączaniu rośnie od lewej, a przy zwalnianiu maleje od prawej (od 2.14), stan przycisku z telemetrii `es` (subskrypcja `onTelemetry` wprost, nie przez kontekst). Przy włączonym E-STOP pedały nie działają — także pedał trzymany w chwili włączenia, więc po zwolnieniu trzeba go nacisnąć ponownie. Skręt, HORN i LED działają dalej.
-- Auto-stop: dopóki telemetria ma `as` = 1, aplikacja zamiast mocy dodatniej wysyła 0 i wyłącza tempomat; REV działa (sekcja 4 kontekstu).
+- Auto-stop: dopóki telemetria ma `as` = 1, aplikacja zamiast mocy dodatniej wysyła 0 i wyłącza tempomat; REV działa (sekcja 4 kontekstu). Od 2.24 trzymany FWD jest przy tym puszczany i trzeba go nacisnąć ponownie.
+- Od 2.24 zejście aplikacji z pierwszego planu (Centrum sterowania, zminimalizowanie, blokada ekranu) działa jak otwarcie menu: moc 0, koła prosto, tempomat wyłączony (`AppState` i `releaseControls()`).
 - Ok. 1 s bez telemetrii (`getStatus() === 'offline'`): moc 0 i tempomat wyłączony — także gdy `drv` dochodzi do auta, a telemetria nie wraca (sekcja 3 kontekstu).
 - Zasady mocy i tempomatu w czystych funkcjach `driveStep` i `toggleCruise` (`src/drive/driveStep.ts`) z testami.
 
@@ -137,6 +155,8 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 - [x] (od 2.14) przy trzymanym FWD działa ☰, a CRUISE włącza tempomat, który zostaje po puszczeniu FWD; ponowne naciśnięcie FWD go wyłącza
 - [x] po zerwaniu połączenia klawiszem `k` w symulatorze i ponownym połączeniu przycisk E-STOP ma stan z `es`: zerwanie w trakcie jazdy → włączony, na postoju → wyłączony, E-STOP włączony przed zerwaniem → dalej włączony
 - [ ] (od 2.17) REV przy jeździe do przodu hamuje do 0 i zostaje na 0, ponowne naciśnięcie REV jedzie wstecz; to samo z FWD przy jeździe wstecz
+- [ ] (od 2.24) Centrum sterowania otwarte przy włączonym CRUISE: log symulatora pokazuje `g=0 s=0 c=0`, a po jego zamknięciu auto dalej stoi
+- [x] (od 2.24, bez telefonu) klawisz `a` przy trzymanym FWD: moc zostaje na 0, dopóki FWD nie zostanie naciśnięty ponownie; trzymany REV działa dalej
 
 ### A12 — HORN, LED, początek i koniec sesji
 
@@ -163,6 +183,7 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 - Menu zamykają BACK TO DRIVING, ✕ i dotknięcie przyciemnionego tła, jak w menu 09.
 - `src/components/drive/DriveMenu.tsx` to zwykły element w `drive.tsx`, a nie ekran `/menu`: ekran jazdy po zejściu z pierwszego planu włącza pion, więc osobny ekran obróciłby telefon.
 - Przy otwartym menu drążek i pedały są ignorowane (`controlsLocked()`), nawet gdy palec został na ekranie.
+- Przyciski i tło menu używają `useManualGesture` (`TouchButton`), a nie `Pressable`, który nie reaguje, gdy drugi palec leży na pedale (kontekst, „Pułapki iOS”). Działają przy puszczeniu palca, także gdy palec zjechał z przycisku — tak jak ☰.
 
 **Gotowe, gdy:**
 
@@ -175,18 +196,21 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 
 **A · zależy od: A10**
 
-- Po ok. 1 s bez telemetrii `Dialog` CONNECTION LOST z RETRY (`retryNow()`) i QUIT (koniec sesji, Home). Ekran pod spodem zastyga, kafelek łącza czerwony, „— MS”, kreski zgaszone. Okienko przykrywa też otwarte menu.
-- Aplikacja i tak sama łączy się od nowa co ok. 3 s (`dropDeadSocket()`, plan Sprintu 1, A3, krok 12); RETRY robi to od razu. Okienko znika dopiero, gdy wróci telemetria, a nie po samym otwarciu połączenia.
+- Po ok. 1 s bez telemetrii łącze jest utracone: od razu moc 0, kafelek łącza czerwony, „— MS”, kreski zgaszone. Po kolejnych 3 s (`LOST_DIALOG_DELAY_MS`, razem ok. 4 s) pojawia się `Dialog` CONNECTION LOST z RETRY (`retryNow()`) i QUIT (koniec sesji, Home), a ekran pod spodem zastyga. Okienko przykrywa też otwarte menu.
+- Opóźnienie jest po to, żeby okienko nie migało przy krótkich przerwach, które aplikacja naprawia sama. Czas w tle się nie liczy: po powrocie aplikacji 3 s biegną od nowa.
+- Aplikacja i tak sama łączy się od nowa co ok. 3 s (`dropDeadSocket()`, plan Sprintu 1, A3, krok 12); RETRY robi to od razu. Próby trwają także przy widocznym okienku. Znika ono dopiero, gdy wróci telemetria, a nie po samym otwarciu połączenia.
 - Po odzyskaniu połączenia: moc 0, LED jak przed utratą, E-STOP ze stanu `es` — aplikacja go nie wysyła, a po utracie łącza w trakcie jazdy firmware włącza go sam (sekcja 3 kontekstu). Sesja trwa.
 - W chwili utraty łącza `releaseControls()` puszcza pedał, prostuje koła, wyłącza tempomat i przerywa przytrzymanie E-STOP. Bez tego pedał trzymany przez całą przerwę ruszyłby autem zaraz po odzyskaniu łącza.
 - Okienko zamyka tylko QUIT albo powrót łącza. Dotknięcie przyciemnionego tła lekko nim potrząsa — we wszystkich okienkach z `Dialog`, więc także NO CONNECTION (19) i usuwanie profilu (11B).
-- Po klawiszu `k` okienko pojawia się od razu, bo połączenie jest zamknięte, a po `p` — po ok. 1 s. Po `p` i QUIT symulator dostaje jeszcze ramkę z zerami i `act led` z `on: 0`, bo połączenie jest wtedy otwarte.
+- QUIT i RETRY mają `pressRetentionOffset={1000}`, żeby ruch drugiego palca nie anulował naciśnięcia (kontekst, „Pułapki iOS”).
+- Kiedy widać okienko: po `p` po ok. 4 s, po zatrzymaniu symulatora (Ctrl+C) po ok. 3 s, a po `k` wcale, bo aplikacja łączy się ponownie po ok. 1 s. Po `p` i QUIT symulator dostaje jeszcze ramkę z zerami i `act led` z `on: 0`, bo połączenie jest wtedy otwarte.
 
 **Gotowe, gdy:**
 
-- [ ] klawisz `p` w symulatorze pokazuje i chowa okienko zgodnie z opisem
+- [ ] klawisz `p` w symulatorze pokazuje okienko po ok. 4 s, a ponowne `p` je chowa
+- [ ] klawisz `k` okienka nie pokazuje: kafelek łącza na chwilę robi się czerwony i wraca
 - [ ] stan 06 zgodny z makietą
-- [ ] dotknięcie tła potrząsa okienkiem, a dotknięcie samego okienka nie; QUIT i RETRY reagują też, gdy drugi palec trzyma pedał
+- [ ] dotknięcie tła potrząsa okienkiem, a dotknięcie samego okienka nie; QUIT i RETRY reagują też, gdy drugi palec trzyma pedał i się po nim przesuwa
 - [ ] po QUIT okienko znika, a Home jest w pionie i reaguje na dotyk
 - [x] (bez telefonu, symulator) po przerwie z trzymanym FWD moc zostaje 0, tempomat nie wraca, podświetlenie zapala się znowu, a zegar idzie dalej
 - [x] (bez telefonu, symulator) okienko pojawia się przy otwartym menu, a po powrocie łącza menu zostaje otwarte
@@ -320,13 +344,24 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 | Co firmware ma umieć | Do czego w aplikacji |
 |---|---|
 | ESP32 w hotspocie, stały IP `172.20.10.13`, `WiFi.setSleep(false)`, `/ws`: `hello`, `tel`, `pong` | W3 |
-| `drv`: PWM ESC i serwa, failsafe po ok. 1 s (gdy ostatnie `g` ≠ 0, włącza też E-STOP — protokół v1.1) | W5 |
-| E-STOP z zatrzaskiem i `es`; `act led`, zamykanie połączenia po 1 s ciszy i gaszenie taśmy; `cfg`: `limit`, `blk`; kierunkowskazy, światła automatyczne | A11, A12, B14 na aucie |
+| `drv`: PWM ESC i serwa, failsafe po ok. 1 s (gdy ostatnie `g` ≠ 0, włącza też E-STOP — protokół v1.1); E-STOP z zatrzaskiem i `es`; `limit` z `cfg`; samodzielny powrót do hotspotu | W5, A11 na aucie |
+| `act led`, zamykanie połączenia po 1 s ciszy i gaszenie taśmy; `blk` z `cfg`; kierunkowskazy, światła automatyczne | A12, B14 na aucie |
 | DFPlayer: `act horn`, `act radio`, `r` w telemetrii; `cfg`: `vol`, `horn`, `led`, `bri`; zapis do NVS z opóźnieniem | B15, B16 na aucie |
 
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.24 (1 I) — poprawki po przeglądzie kodu i dokumentacji
+
+- **A14, zmiana:** okienko CONNECTION LOST pojawia się 3 s po utracie łącza (ok. 4 s od ostatniej telemetrii), a nie od razu. Powód: migało przy krótkich przerwach, które aplikacja naprawia sama. Moc 0 i czerwony kafelek łącza są dalej od razu, po ok. 1 s.
+- **A11:** zejście aplikacji z pierwszego planu zeruje moc i wyłącza tempomat (wcześniej przy otwartym Centrum sterowania auto jechało dalej na tempomacie); po auto-stopie trzymany FWD trzeba nacisnąć ponownie (wcześniej auto ruszało znowu na przeszkodę, już bez auto-stopu).
+- **A13 i A14:** przyciski menu, QUIT i RETRY działają, gdy drugi palec leży na pedale.
+- **W5:** pełny warunek dla firmware, failsafe sprawdzany przez wyjście poza zasięg z włączonym CRUISE, a zamknięcie aplikacji osobno. Dwa nowe kroki: zworka regulatora i hamowanie przy mocy 0.
+- **„Do ustalenia” i tabela dla firmware:** lista rzeczy do potwierdzenia z protokołem v1.1, a E-STOP, `limit` i powrót do hotspotu potrzebne już w W5. **W6:** decyzja, na czym pokazać aplikację na obronie.
+- **Symulator:** failsafe zeruje też `c`, a nowe połączenie zaczyna ze zgaszonym podświetleniem.
+- Kod aplikacji: PR #108. Sprawdzone bez telefonu (prawdziwy `drive.tsx` uruchomiony w Node); test na iPhonie razem z A13 i A14.
+- **Kontekst v2.72:** sekcje 3, 4, 6, 7, 8, 9, 11 i 12.
 
 ### 2.23 (1 I) — A13 i A14 w kodzie, bez testu na iPhonie
 

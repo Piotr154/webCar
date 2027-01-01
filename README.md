@@ -22,10 +22,17 @@ npm install
 npx expo start
 ```
 
-Zeskanuj kod QR Aparatem na iPhonie → otworzy się w Expo Go. iPhone i Mac muszą być w tej samej sieci,
+Zeskanuj kod QR Aparatem na iPhonie → otworzy się w Expo Go. iPhone i komputer muszą być w tej samej sieci,
 a Expo Go musi mieć zgodę na sieć lokalną (Ustawienia → Prywatność i ochrona → Sieć lokalna).
 
-Jeśli telefon nie łączy się z Makiem, użyj tunelu (wymaga zalogowania: `npx expo login`, to samo konto w Expo Go):
+Na komputerze (`npx expo login`) i w Expo Go na telefonie musi być zalogowane to samo konto Expo —
+inaczej Expo Go nie otworzy projektu.
+
+Aplikacja łączy się z symulatorem auta (`USE_MOCK = true` w `src/config.ts`). Uruchom go w drugim terminalu:
+`tools/mock-car/README.md`. Bez niego na ekranie głównym jest OFFLINE, a przycisk DRIVE jest nieaktywny.
+
+Jeśli telefon nie łączy się z komputerem, podłącz komputer do hotspotu iPhone'a. Sam tunel otworzy aplikację,
+ale symulator auta przez niego nie działa:
 
 ```bash
 npx expo start --tunnel
