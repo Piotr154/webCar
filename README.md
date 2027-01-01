@@ -1,7 +1,7 @@
 # WebCar — aplikacja mobilna
 
 Aplikacja na iPhone'a do sterowania samochodem RC WebCar (React Native + Expo, tylko iOS).
-Opis działania, protokół i ekrany: `context/WebCar_kontekst.md`. Podział pracy i zadania: `context/plan_sprintu_1.md` (zasady, Sprint 1) i `context/plan_sprintu_2.md` (Sprint 2).
+Opis działania, protokół i ekrany: `context/WebCar_kontekst.md`. Podział pracy i zadania: `context/plan_sprintu_1.md` (zasady, Sprint 1), `context/plan_sprintu_2.md` (Sprint 2) i `context/plan_sprintu_3.md` (Sprint 3).
 
 ## Wymagania
 

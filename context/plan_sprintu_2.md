@@ -1,8 +1,10 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 1 stycznia 2027 · wersja dokumentu 2.24 · zgodna z kontekstem v2.72 i planem Sprintu 1 w wersji 1.40
+Stan: 2 stycznia 2027 · wersja dokumentu 2.25 · zgodna z kontekstem v2.73 i planem Sprintu 1 w wersji 1.41
 
 ## W skrócie
+
+**Sprint 2 jest zamknięty (2 I).** Wszystkie ekrany i funkcje tego sprintu są w kodzie. Do Sprintu 3 przeszły W3, W5 i W6 razem z nieodhaczonymi kryteriami A10–A14, które trzeba sprawdzić na iPhonie (`context/plan_sprintu_3.md`).
 
 Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B są takie same jak w Sprincie 1 (`context/plan_sprintu_1.md`). Ten plik opisuje tylko zadania Sprintu 2. Numeracja zadań ciągnie się dalej: A10…, B11…, W5… (A9 skreślone w wersji 2.1).
 
@@ -31,12 +33,12 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 
 | ID | Zadanie | Kto | Zależy od | Priorytet | Issue | Status |
 |---|---|---|---|---|---|---|
-| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | #7 | Do zrobienia |
+| W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | A3, płytka, firmware | Musi | #7 | Przeniesione do Sprintu 3 |
 | A10 | Ekran jazdy STICK — wygląd (01, 01A) | A | A7, B6 | Musi | #63 | Gotowe |
 | A11 | CRUISE i E-STOP (02, 03) | A | A10 | Musi | #64 | Gotowe |
 | A12 | HORN, LED, początek i koniec sesji | A | A10 | Musi | #65 | Gotowe |
-| A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | W kodzie, czeka na test na iPhonie |
-| A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | W kodzie, czeka na test na iPhonie |
+| A13 | Menu w trakcie jazdy (07) | A | A10, B7 | Musi | #66 | W kodzie, test na iPhonie w Sprincie 3 (W6) |
+| A14 | CONNECTION LOST (06) | A | A10 | Musi | #67 | W kodzie, test na iPhonie w Sprincie 3 (W6) |
 | B11 | Komponenty ustawień | B | B6 | Musi (na start) | #68 | Gotowe |
 | B12 | Ekran Driver profiles (10, 10A) | B | B5, B11 | Musi | #69 | Gotowe |
 | B13 | Okna profili (11, 11A, 11B) | B | B12 | Musi | #70 | Gotowe |
@@ -44,8 +46,8 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 | B15 | Ekran Light & sound (14, 19) | B | B11 | Musi | #72 | Gotowe |
 | B16 | Ekran Radio (18, 18A) | B | B11 | Musi | #73 | Gotowe |
 | B17 | Testy jednostkowe reguł nazwy profilu | B | B13 | Może poczekać | #74 | Gotowe |
-| W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware (`drv`, failsafe, E-STOP, `limit`) | Musi | #75 | Do zrobienia |
-| W6 | Demo Sprintu 2, plan Sprintu 3 | A+B | wszystkie | Musi | #76 | Do zrobienia |
+| W5 | Pierwsza jazda z aplikacji (koła w powietrzu) | A+B | W3, A10–A12, firmware (`drv`, failsafe, E-STOP, `limit`) | Musi | #75 | Przeniesione do Sprintu 3 |
+| W6 | Demo Sprintu 2, plan Sprintu 3 | A+B | wszystkie | Musi | #76 | Plan gotowy, demo przeniesione do Sprintu 3 |
 
 **Tablica:** GitHub Projects „WebCar — Sprint 2” (osobna od tablicy Sprintu 1). Każde zadanie to issue z etykietą `sprint-2` i właścicielem.
 
@@ -53,13 +55,16 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 
 ## Do ustalenia
 
-1. **Kiedy płytka i firmware `drv`?** W3 i W5 zależą od Wojtasa i Wojtka. Jeśli pod koniec Sprintu 2 auto nie jedzie z aplikacji — rozmowa całego zespołu o priorytetach (ryzyka w planie Sprintu 1).
-2. **Protokół v1.1 do potwierdzenia przez Wojtasa i Wojtka** (kontekst, sekcje 4, 6 i 9). Najlepiej przed W5:
+1. **Wartość `HARD_CAP_PCT`** (ograniczenie mocy niezależne od profilu, sekcja 12 kontekstu): pytanie do Wojtasa i Wojtka, najlepiej przed W5.
+
+**Ustalone:**
+
+- **Płytka i firmware `drv`** mają być lada moment (stan na 2 I), dlatego W3 i W5 przeszły do Sprintu 3.
+- **Protokół v1.1 potwierdzony przez Wojtasa i Wojtka** (kontekst, sekcje 4, 6 i 9):
    - failsafe i zamykanie połączenia po ok. 1 s; failsafe zeruje też `c`, a w trakcie jazdy włącza E-STOP;
    - przez ok. 4 s uzbrajania regulatora telemetria ma `es` = 1;
    - auto-stop działa tylko przy `c` = 1, `g` > 0, wyłączonym E-STOP i `as` = 0; błąd przedniego czujnika (`null`) zatrzymuje auto jak przeszkoda;
-   - `act radio` z utworem, który już gra, nic nie zmienia, a nowe połączenie zaczyna ze zgaszoną taśmą;
-   - wartość `HARD_CAP_PCT` (ograniczenie mocy niezależne od profilu, sekcja 12).
+   - `act radio` z utworem, który już gra, nic nie zmienia, a nowe połączenie zaczyna ze zgaszoną taśmą.
 
 ## Sprint 2 — zadania wspólne
 
@@ -67,13 +72,15 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 
 **A + B + Wojtas albo Wojtek · gdy płytka główna i firmware mają serwer WebSocket**
 
-Kroki i kryteria są w planie Sprintu 1 (sekcja W3); od wersji 1.39 krok 5 sprawdza też odcięcie zasilania ESP32. Issue #7.
+**Przeniesione do Sprintu 3.** Kroki i kryteria są w planie Sprintu 1 (sekcja W3); od wersji 1.39 krok 5 sprawdza też odcięcie zasilania ESP32. Issue #7.
 
 ### W5 — Pierwsza jazda z aplikacji (koła w powietrzu)
 
 **A + B + Wojtas albo Wojtek · zależy od: W3, A10–A12, firmware (warunek niżej)**
 
-**Po co:** jazda z aplikacji na aucie ma twardy termin — koniec Sprintu 2. To pierwszy test napędu i serwa sterowanych przez aplikację.
+**Przeniesione do Sprintu 3:** na koniec Sprintu 2 nie było jeszcze płytki głównej i firmware. Warunek, kroki i kryteria niżej bez zmian, a plan Sprintu 3 dokłada jeden krok.
+
+**Po co:** jazda z aplikacji na aucie miała twardy termin — koniec Sprintu 2. To pierwszy test napędu i serwa sterowanych przez aplikację.
 
 **Warunek:** regulator w trybie Fwd/Rev i skalibrowany (sekcja 4 kontekstu), a firmware obsługuje:
 
@@ -105,6 +112,8 @@ Kroki i kryteria są w planie Sprintu 1 (sekcja W3); od wersji 1.39 krok 5 spraw
 
 **A + B · koniec Sprintu 2**
 
+**Przeniesione do Sprintu 3:** demo i testy na iPhonie. Krok 2 jest gotowy (`context/plan_sprintu_3.md`), a decyzja z kroku 3 jest tam w „Do ustalenia”.
+
 1. Odegrajcie scenariusz demo z sekcji Sprint 2, punkt po punkcie. Co nie działa, przechodzi do Sprintu 3.
 2. Rozpiszcie zadania Sprintu 3 w tym samym formacie (cele w harmonogramie planu Sprintu 1: GYRO, kamera, sesje i statystyki, tempomat z auto-stopem, Telemetry, dopracowanie).
 3. Zdecydujcie, na czym pokazujecie aplikację na obronie: Expo Go z laptopem obok albo osobny build (kontekst, sekcja 8).
@@ -116,7 +125,7 @@ Kroki i kryteria są w planie Sprintu 1 (sekcja W3); od wersji 1.39 krok 5 spraw
 
 ## Sprint 2 — zadania Osoby A (jazda i łączność)
 
-Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkcji: sekcje 3, 4 i 7 kontekstu, wygląd: makiety 01–07, skalowanie w poziomie: sekcja 11.
+Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkcji: sekcje 3, 4 i 7 kontekstu, wygląd: makiety 01–07, skalowanie w poziomie: sekcja 11. Nieodhaczone kryteria A10–A14 sprawdzacie na iPhonie w Sprincie 3 (W6).
 
 ### A10 — Ekran jazdy STICK — wygląd (01, 01A)
 
@@ -247,9 +256,9 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 
 **Gotowe, gdy:**
 
-- [ ] każdy komponent jest na `/dev` we wszystkich stanach, obok zrzutu z makiety
-- [ ] suwak oddaje wartość dopiero po puszczeniu palca
-- [ ] komponenty używają tylko `theme.ts` i `Typography`
+- [x] każdy komponent jest na `/dev` we wszystkich stanach, obok zrzutu z makiety
+- [x] suwak oddaje wartość dopiero po puszczeniu palca
+- [x] komponenty używają tylko `theme.ts` i `Typography`
 
 ### B12 — Ekran Driver profiles (10, 10A)
 
@@ -262,9 +271,9 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 
 **Gotowe, gdy:**
 
-- [ ] stany 10 i 10A zgodne z makietami (profile z makiet z `/dev`)
-- [ ] po USE THIS PROFILE karta ma ACTIVE, Home pokazuje nowy profil, symulator wypisuje `cfg`
-- [ ] aktywny profil nie ma kosza
+- [x] stany 10 i 10A zgodne z makietami (profile z makiet z `/dev`)
+- [x] po USE THIS PROFILE karta ma ACTIVE, Home pokazuje nowy profil, symulator wypisuje `cfg`
+- [x] aktywny profil nie ma kosza
 
 ### B13 — Okna profili (11, 11A, 11B)
 
@@ -277,9 +286,9 @@ Wspólne zasady dla ekranów ustawień (sekcja 7 kontekstu):
 
 **Gotowe, gdy:**
 
-- [ ] spacje na początku i końcu nazwy są obcinane, nie da się wpisać więcej niż 12 znaków
-- [ ] duplikat (także `maja` przy istniejącym `MAJA`) blokuje CREATE / SAVE
-- [ ] stany 11, 11A i 11B zgodne z makietami
+- [x] spacje na początku i końcu nazwy są obcinane, nie da się wpisać więcej niż 12 znaków
+- [x] duplikat (także `maja` przy istniejącym `MAJA`) blokuje CREATE / SAVE
+- [x] stany 11, 11A i 11B zgodne z makietami
 
 ### B14 — Ekran Drive settings (13)
 
@@ -292,9 +301,9 @@ GYRO i kamera to Sprint 3 — tu przełączniki tylko zapisują ustawienie.
 
 **Gotowe, gdy:**
 
-- [ ] stan 13 zgodny z makietą
-- [ ] zmiana od razu widoczna na Home (STEERING, POWER LIMIT) i w symulatorze (`cfg`)
-- [ ] bez symulatora zmiana się zapisuje, a po jego włączeniu auto dostaje aktualne ustawienia
+- [x] stan 13 zgodny z makietą
+- [x] zmiana od razu widoczna na Home (STEERING, POWER LIMIT) i w symulatorze (`cfg`)
+- [x] bez symulatora zmiana się zapisuje, a po jego włączeniu auto dostaje aktualne ustawienia
 
 ### B15 — Ekran Light & sound (14, 19)
 
@@ -307,10 +316,10 @@ GYRO i kamera to Sprint 3 — tu przełączniki tylko zapisują ustawienie.
 
 **Gotowe, gdy:**
 
-- [ ] stany 14 i 19 zgodne z makietami
-- [ ] symulator: `act led` z `on: 1` po wejściu, z `on: 0` po wyjściu (także przez menu)
-- [ ] TEST HORN → `act horn` w symulatorze; bez symulatora → okienko 19
-- [ ] VOLUME pokazuje tę samą wartość co na ekranie Radio
+- [x] stany 14 i 19 zgodne z makietami
+- [x] symulator: `act led` z `on: 1` po wejściu, z `on: 0` po wyjściu (także przez menu)
+- [x] TEST HORN → `act horn` w symulatorze; bez symulatora → okienko 19
+- [x] VOLUME pokazuje tę samą wartość co na ekranie Radio
 
 ### B16 — Ekran Radio (18, 18A)
 
@@ -322,9 +331,9 @@ GYRO i kamera to Sprint 3 — tu przełączniki tylko zapisują ustawienie.
 
 **Gotowe, gdy:**
 
-- [ ] stany 18 i 18A zgodne z makietami
-- [ ] wybór stacji → `act radio` w symulatorze, NOW PLAYING się zmienia
-- [ ] klawisz `r` w symulatorze zmienia NOW PLAYING i korektor bez dotykania telefonu
+- [x] stany 18 i 18A zgodne z makietami
+- [x] wybór stacji → `act radio` w symulatorze, NOW PLAYING się zmienia
+- [x] klawisz `r` w symulatorze zmienia NOW PLAYING i korektor bez dotykania telefonu
 
 ### B17 — Testy jednostkowe reguł nazwy profilu (może poczekać)
 
@@ -335,7 +344,7 @@ GYRO i kamera to Sprint 3 — tu przełączniki tylko zapisują ustawienie.
 
 **Gotowe, gdy:**
 
-- [ ] `npm test` przechodzi, wszystkie przypadki z punktu 2 są pokryte
+- [x] `npm test` przechodzi, wszystkie przypadki z punktu 2 są pokryte
 
 ## Czego potrzebujecie od Wojtasa i Wojtka w Sprincie 2
 
@@ -351,6 +360,13 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.25 (2 I) — Sprint 2 zamknięty
+
+- **W3, W5 i W6 przeniesione do Sprintu 3** razem z nieodhaczonymi kryteriami A10–A14 (test na iPhonie): statusy w tabeli zadań, dopiski w opisach zadań i w „W skrócie”.
+- **B11–B17:** kryteria odhaczone, bo zadania były już gotowe.
+- **„Do ustalenia”:** protokół v1.1 potwierdzony przez Wojtasa i Wojtka, została wartość `HARD_CAP_PCT`.
+- **Kontekst v2.73:** sekcje 0, 1, 4, 6, 8 i 9.
 
 ### 2.24 (1 I) — poprawki po przeglądzie kodu i dokumentacji
 
