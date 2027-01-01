@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 2
 
-Stan: 24 grudnia 2026 · wersja dokumentu 2.21 · zgodna z kontekstem v2.68 i planem Sprintu 1 w wersji 1.38
+Stan: 1 stycznia 2027 · wersja dokumentu 2.22 · zgodna z kontekstem v2.70 i planem Sprintu 1 w wersji 1.39
 
 ## W skrócie
 
@@ -62,7 +62,7 @@ Podział na moduły, zasady pracy, Definition of Done i kontrakt między A i B s
 
 **A + B + Wojtas albo Wojtek · gdy płytka główna i firmware mają serwer WebSocket**
 
-Kroki i kryteria bez zmian — w planie Sprintu 1 (sekcja W3). Issue #7.
+Kroki i kryteria są w planie Sprintu 1 (sekcja W3); od wersji 1.39 krok 5 sprawdza też odcięcie zasilania ESP32. Issue #7.
 
 ### W5 — Pierwsza jazda z aplikacji (koła w powietrzu)
 
@@ -170,6 +170,7 @@ Szczegóły kroków dopisuje Piotrek przy rozpoczęciu zadania. Zachowanie funkc
 **A · zależy od: A10**
 
 - Po ok. 1 s bez telemetrii `Dialog` CONNECTION LOST z RETRY (`retryNow()`) i QUIT (koniec sesji, Home). Ekran pod spodem zastyga, kafelek łącza czerwony, „— MS”, kreski zgaszone. Okienko przykrywa też otwarte menu.
+- Aplikacja i tak sama łączy się od nowa co ok. 3 s (`dropDeadSocket()`, plan Sprintu 1, A3, krok 12); RETRY robi to od razu. Okienko znika dopiero, gdy wróci telemetria, a nie po samym otwarciu połączenia.
 - Po odzyskaniu połączenia: moc 0, LED jak przed utratą, E-STOP ze stanu `es` — aplikacja go nie wysyła, a po utracie łącza w trakcie jazdy firmware włącza go sam (sekcja 3 kontekstu). Sesja trwa.
 
 **Gotowe, gdy:**
@@ -313,6 +314,12 @@ Z tabeli w planie Sprintu 1, wiersze „2”:
 Dopóki firmware tego nie ma, wszystkie zadania A i B sprawdzacie na symulatorze (A2).
 
 ## Zmiany w tej wersji
+
+### 2.22 (1 I) — porzucanie martwego połączenia po 3 s
+
+- **A14:** aplikacja sama łączy się od nowa co ok. 3 s, a RETRY robi to od razu; okienko znika dopiero po powrocie telemetrii.
+- **W3:** krok 5 sprawdza też odcięcie zasilania ESP32 (plan Sprintu 1 w wersji 1.39).
+- **Kontekst v2.70:** sekcje 3, 8 i 12 — porzucanie połączenia po ok. 3 s ciszy (`TEL_DEAD_MS`).
 
 ### 2.21 (24 XII) — B17 gotowe
 

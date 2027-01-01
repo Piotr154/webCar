@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: podział pracy i plan Sprintu 1
 
-Stan: 20 grudnia 2026 · wersja dokumentu 1.38 · zgodna z kontekstem v2.64 i makietami z 20 XII (lista zmian na końcu)
+Stan: 1 stycznia 2027 · wersja dokumentu 1.39 · zgodna z kontekstem v2.70 i makietami z 20 XII (lista zmian na końcu)
 
 ## W skrócie
 
@@ -23,7 +23,7 @@ Projekt aplikacji istnieje (Expo SDK 58): gotowe są ekrany Home z rysunkiem aut
 | Plik | Zawartość | Znaczenie dla aplikacji |
 |---|---|---|
 | `context/WebCar_kontekst.md` | sprzęt, łączność (sekcja 3), zachowanie funkcji (4, 7), stack i stan prac (8), protokół (9), ekrany (11), stałe (12) | główne źródło — zadania niżej odwołują się do jego sekcji |
-| `context/WebCar.pdf` | makiety 25 stanów ekranów (01–19, w tym 05A), jedna strona = jeden stan; spis stron w sekcji 11 kontekstu | wygląd, teksty, układ; dokładne kolory w `src/theme.ts`; przy różnicy wygrywa opis z kontekstu |
+| `context/WebCar_makiety.pdf` | makiety 25 stanów ekranów (01–19, w tym 05A), jedna strona = jeden stan; spis stron w sekcji 11 kontekstu | wygląd, teksty, układ; dokładne kolory w `src/theme.ts`; przy różnicy wygrywa opis z kontekstu |
 | `context/plan_sprintu_1.md` | ten plik: podział pracy, harmonogram, zadania Sprintu 1 | każde zadanie to jedno issue na GitHubie z tym samym ID |
 | `context/plan_sprintu_2.md` | zadania Sprintu 2 (zasady i kontrakt jak tutaj) | jak wyżej, tablica „WebCar — Sprint 2” |
 | `README.md` | uruchomienie projektu, komendy, struktura, decyzje (np. kursywa przez `skewX`) | pierwsze kroki po `git clone` |
@@ -296,13 +296,14 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 2. Włączcie ESP32. Jeśli firmware serwuje stronę, otwórzcie `http://172.20.10.13/` w Safari na tym iPhonie.
 3. Laptop łączy się z tym samym hotspotem, `npx expo start`, aplikacja w Expo Go na tym samym iPhonie.
 4. W `src/config.ts` ustawcie `USE_MOCK = false`. Home ma pokazać ONLINE w ciągu 2 s.
-5. Reset ESP32 przyciskiem → OFFLINE, a potem samo ONLINE, bez dotykania telefonu.
+5. Reset ESP32 przyciskiem → OFFLINE, a potem samo ONLINE, bez dotykania telefonu. To samo po odcięciu zasilania ESP32 na ok. 10 s: ONLINE ma wrócić w ok. 3 s od chwili, gdy ESP32 znowu połączy się z hotspotem (A3, krok 12).
 6. Zmierzcie RSSI i ping w trzech miejscach: 1 m, 5 m, inny pokój. Wpiszcie wyniki do sekcji 12.
 7. Napędu nie testujcie (ESC odłączony). Można sprawdzić samo serwo skrętu z prototypu A7, jeśli firmware obsługuje już `drv` — w tym, czy koła skręcają stopniowo razem z gałką.
 
 **Gotowe, gdy:**
 
 - [ ] potwierdzone, że auto ma adres z zakresu `172.20.10.x` i aplikacja się z nim łączy
+- [ ] po resecie i po odcięciu zasilania ESP32 aplikacja sama wraca do ONLINE
 - [ ] pomiary RSSI i pingu są zapisane w kontekście
 - [ ] lista problemów trafiła do Wojtasa i Wojtka
 
@@ -365,6 +366,7 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
    export const RECONNECT_DELAY_MS = 1000;
    export const TEL_STALE_MS = 500;                 // > 0,5 s bez telemetrii = 1 kreska
    export const TEL_LOST_MS = 1000;                 // > 1 s = OFFLINE / CONNECTION LOST
+   export const TEL_DEAD_MS = 3000;                 // 3 s = porzuć połączenie i połącz od nowa (A3, krok 12)
    export const CAMERA_RETRY_MS = 3000;             // ponowne otwarcie strumienia (05A)
    export const LINK_LEVELS = [                     // od najlepszego; decyduje gorszy pomiar
      { bars: 4, minRssi: -55, maxPing: 30 },
@@ -413,9 +415,9 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 
 **Po co:** jedno miejsce, które utrzymuje połączenie z autem (sekcja 3: `send`, `onTelemetry`, `onStatusChange`). Reszta aplikacji nie zna szczegółów WebSocketa.
 
-1. `src/connection/connection.ts` jako zwykły moduł, nie komponent. Zmienne na poziomie modułu: `ws`, `status`, `lastTelAt`, `reconnectTimer`, zbiory słuchaczy (`Set`).
+1. `src/connection/connection.ts` jako zwykły moduł, nie komponent. Zmienne na poziomie modułu: `ws`, `status`, `lastTelAt`, `connectStartedAt`, `reconnectTimer`, zbiory słuchaczy (`Set`).
 2. `startConnection()` wołana raz w `src/app/_layout.tsx`. Flaga `started` chroni przed podwójnym startem po Fast Refresh.
-3. `connect()`: `const socket = new WebSocket(CAR_WS_URL); ws = socket; lastTelAt = 0;` (telemetria starego gniazda nie daje `online` nowemu). W `onmessage` — `parseCarMessage`; dla `tel` ustaw `lastTelAt = Date.now()` i wywołaj słuchaczy; dla `hello` zaloguj `fw` (żaden ekran go nie pokazuje, więc moduł go nie przechowuje).
+3. `connect()`: `const socket = new WebSocket(CAR_WS_URL); ws = socket; lastTelAt = 0;` (telemetria starego gniazda nie daje `online` nowemu) i `connectStartedAt = Date.now()` (krok 12). W `onmessage` — `parseCarMessage`; dla `tel` ustaw `lastTelAt = Date.now()` i wywołaj słuchaczy; dla `hello` zaloguj `fw` (żaden ekran go nie pokazuje, więc moduł go nie przechowuje).
 4. `onclose` i `onerror` (jedna funkcja dla obu): najpierw `if (socket !== ws) return;` (zdarzenia starego gniazda ignorujemy), potem `ws = null` i `scheduleReconnect()`. Tak samo `onmessage` ignoruje stare gniazdo.
 5. `scheduleReconnect()`: `setTimeout(connect, RECONNECT_DELAY_MS)`, timer zapisany w `reconnectTimer`. Jeden timer naraz gwarantuje sprawdzenie `socket !== ws` z kroku 4: po pierwszym zdarzeniu `ws` jest `null`, więc drugie (np. `onclose` po `onerror`) nic nie robi.
 6. Status: `setInterval` co 250 ms. `ws` otwarte i `Date.now() - lastTelAt < TEL_LOST_MS` → `online`, inaczej `offline`. Słuchaczy `onStatusChange` wołaj tylko przy zmianie.
@@ -423,12 +425,14 @@ useProfiles(): { profiles: Profile[]; activeProfile: Profile | null;
 8. `send(msg)`: gdy `ws?.readyState === WebSocket.OPEN` → `ws.send(JSON.stringify(msg))` i `true`; inaczej `false`.
 9. `onTelemetry` i `onStatusChange` dodają funkcję do zbioru i zwracają funkcję, która ją usuwa.
 10. `AppState` z `react-native`: przejście w tło → zamknij gniazdo tak jak w `retryNow` (wyczyszczony timer, `ws = null`, `close()`), ale bez ponownego łączenia. Pingu nie trzeba osobno zatrzymywać — bez otwartego gniazda sam nie idzie (A4). Failsafe zatrzyma auto, a firmware zgasi taśmę (sekcja 6) — tak ma być. Powrót → `connect()`, tylko gdy aplikacja była w `background` (flaga `inBackground`): iOS przechodzi przez `inactive` (np. centrum sterowania) bez zamykania połączenia, a ponowne łączenie otworzyłoby wtedy drugie gniazdo.
-11. Logi z prefiksem `[conn]`: open, close (tylko gdy połączenie się wcześniej otworzyło — nieudane próby nie dublują logów), hello fw=…, reconnect, online / offline, background.
+11. Logi z prefiksem `[conn]`: open, close (tylko gdy połączenie się wcześniej otworzyło — nieudane próby nie dublują logów), hello fw=…, reconnect, dead (krok 12), online / offline, background.
+12. Martwe połączenie — `dropDeadSocket()`, `setInterval` co 250 ms: gdy `ws` istnieje, a od ostatniej telemetrii i od startu łączenia (`Math.max(lastTelAt, connectStartedAt)`) minęło `TEL_DEAD_MS`, zaloguj `dead` i wywołaj `retryNow()`. Nie czekamy na `onclose`, bo po nagłym zaniku zasilania auta może przyjść bardzo późno. Nie sprawdzamy, czy gniazdo jest otwarte: próba połączenia z wyłączonym autem też może długo wisieć bez błędu.
 
 **Gotowe, gdy (test z symulatorem):**
 
 - [ ] start aplikacji przy działającym symulatorze → `online` w mniej niż 2 s
 - [ ] klawisz `k` → aplikacja łączy się ponownie w ok. 1–2 s
+- [ ] klawisz `p` na dłużej niż 3 s → `offline` po 1 s, potem co ok. 3 s `[conn] dead` i nowe połączenie (`klient połączony` w symulatorze); ponownie `p` → `online` samo
 - [ ] symulator zatrzymany (Ctrl+C) → `offline` po 1 s, próby co 1 s bez zalewania logów; ponowny start symulatora → `online` samo
 - [ ] po kilku Fast Refresh w konsoli symulatora nie pojawia się `zamykam poprzednie połączenie` (aplikacja nie otwiera drugiego połączenia)
 - [ ] aplikacja w tle → `[conn] background`; powrót → `online`. `FAILSAFE` w symulatorze sprawdzony w A7 (wymaga ramek `drv`), a `LED OFF` — Sprint 2 (taśmę włącza dopiero przycisk LED albo ekran Light & sound)
@@ -999,6 +1003,14 @@ Największe ryzyko to opóźniony firmware — dlatego symulator jest w pierwszy
 Jeśli w Sprincie 3 zabraknie czasu na całą aplikację: wymagania z sekcji 10 (sterowanie, wideo, telemetria, profile, historia sesji, dźwięk i światło) są nienaruszalne. Pierwszymi kandydatami do uproszczenia są tryb GYRO i dopracowanie animacji.
 
 ## Zmiany w tej wersji
+
+### 1.39 (1 I) — porzucanie martwego połączenia po 3 s
+
+- **A3, nowy krok 12** (i dopiski w krokach 1, 3 i 11, nowe kryterium z klawiszem `p`): po 3 s bez telemetrii albo bez odpowiedzi na próbę połączenia aplikacja sama porzuca gniazdo i łączy się od nowa. Powód: po nagłym zaniku zasilania auta `onclose` może przyjść bardzo późno, więc aplikacja pokazywała OFFLINE, ale nie łączyła się ponownie.
+- **A1:** nowa stała `TEL_DEAD_MS = 3000`, jak w kodzie.
+- **W3, krok 5 i nowe kryterium:** oprócz resetu przyciskiem także odcięcie zasilania ESP32 — symulator tego nie odtworzy.
+- **Tabela plików:** makiety to teraz `context/WebCar_makiety.pdf` (nowa nazwa pliku od kontekstu v2.69).
+- **Zgodność z kontekstem v2.70:** sekcje 3, 8 i 12.
 
 ### 1.38 (20 XII) — makiety w PDF
 
