@@ -1,6 +1,6 @@
 # WebCar — aplikacja mobilna: plan Sprintu 3
 
-Stan: 2 stycznia 2027 · wersja dokumentu 3.0 · zgodna z kontekstem v2.73 i planem Sprintu 1 w wersji 1.41
+Stan: 2 stycznia 2027 · wersja dokumentu 3.1 · zgodna z kontekstem v2.73 i planem Sprintu 1 w wersji 1.41
 
 ## W skrócie
 
@@ -35,18 +35,18 @@ Jeśli GYRO odpadnie, w punkcie 1 pomińcie STEERING MODE, a punkt 2 w całości
 | W6 | Demo i zaległe testy Sprintu 2 na iPhonie | A+B | — | Musi (na start) | #76 | Do zrobienia |
 | W3 | Test na sprzęcie: hotspot + ESP32 + aplikacja (ze Sprintu 1) | A+B | płytka, firmware | Musi | #7 | Do zrobienia |
 | W5 | Pierwsza jazda z aplikacji, koła w powietrzu (ze Sprintu 2) | A+B | W3, firmware | Musi | #75 | Do zrobienia |
-| A15 | Moc 0 od razu po zablokowaniu telefonu | A | — | Musi (na start) | — | Do zrobienia |
-| A16 | Sesje w bazie (`sessions.ts`) | A | — | Musi (na start) | — | Do zrobienia |
-| A17 | Testy automatyczne łączności | A | — | Musi | — | Do zrobienia |
-| A18 | Statystyki i zapis sesji jazdy | A | A16 | Musi | — | Do zrobienia |
-| A19 | Kamera (05, 05A) | A | — | Musi | — | Do zrobienia |
-| A20 | Tryb GYRO (04) | A | — | Może poczekać | — | Do zrobienia |
-| B18 | Podwójne menu po szybkim ☰ | B | — | Musi (na start) | — | Do zrobienia |
-| B19 | Testy automatyczne bazy | B | A16 (testy sesji) | Musi | — | Do zrobienia |
-| B20 | Ekran Telemetry (15–17) | B | A16 | Musi | — | Do zrobienia |
-| B21 | Safe area, dopracowanie, zrzuty do pracy | B | B20, A19 (zrzuty) | Musi | — | Do zrobienia |
-| W7 | Testy na aucie | A+B | W5, reszta przy punktach w opisie | Musi | — | Do zrobienia |
-| W8 | Koniec funkcji, demo i nagranie | A+B | zadania „Musi” | Musi | — | Do zrobienia |
+| A15 | Moc 0 od razu po zablokowaniu telefonu | A | — | Musi (na start) | #111 | Do zrobienia |
+| A16 | Sesje w bazie (`sessions.ts`) | A | — | Musi (na start) | #112 | Do zrobienia |
+| A17 | Testy automatyczne łączności | A | — | Musi | #113 | Do zrobienia |
+| A18 | Statystyki i zapis sesji jazdy | A | A16 | Musi | #114 | Do zrobienia |
+| A19 | Kamera (05, 05A) | A | — | Musi | #115 | Do zrobienia |
+| A20 | Tryb GYRO (04) | A | — | Może poczekać | #116 | Do zrobienia |
+| B18 | Podwójne menu po szybkim ☰ | B | — | Musi (na start) | #117 | Do zrobienia |
+| B19 | Testy automatyczne bazy | B | A16 (testy sesji) | Musi | #118 | Do zrobienia |
+| B20 | Ekran Telemetry (15–17) | B | A16 | Musi | #119 | Do zrobienia |
+| B21 | Safe area, dopracowanie, zrzuty do pracy | B | B20, A19 (zrzuty) | Musi | #120 | Do zrobienia |
+| W7 | Testy na aucie | A+B | W5, reszta przy punktach w opisie | Musi | #121 | Do zrobienia |
+| W8 | Koniec funkcji, demo i nagranie | A+B | zadania „Musi” | Musi | #122 | Do zrobienia |
 
 **Tablica:** GitHub Projects „WebCar — Sprint 3”. Każde zadanie to issue z etykietą `sprint-3` i właścicielem. W3, W5 i W6 mają już issues: dochodzi im etykieta, a W6 dostaje tytuł z tabeli.
 
@@ -82,7 +82,7 @@ Najpierw punkty 1–6 demo z planu Sprintu 2, potem lista niżej. Jeśli Expo Go
 
 **Gotowe, gdy** (kryteria A3 i A10–A14 są przeniesione ze Sprintu 2):
 
-- [ ] zadania Sprintu 3 są na tablicy „WebCar — Sprint 3” z właścicielami
+- [x] zadania Sprintu 3 są na tablicy „WebCar — Sprint 3” z właścicielami
 - [ ] punkty 1–6 demo Sprintu 2 odegrane, a to, co nie działa, jest spisane
 - [ ] A3: klawisz `p` na dłużej niż 3 s daje w konsoli Metro co ok. 3 s `[conn] dead` i nowe połączenie, a po ponownym `p` samo wraca `online`
 - [ ] A10: liczba pingu na kafelku zmienia się najwyżej raz na sekundę
@@ -354,6 +354,10 @@ Zapytania z `db.ts` i `profiles.ts` działają na `node:sqlite` (sprawdzone 1 I 
 Kamera nie zależy od płytki głównej, więc można ją uruchomić jako pierwszą i sprawdzić w aplikacji z symulatorem auta (`USE_MOCK_CAMERA`, A19).
 
 ## Zmiany w tej wersji
+
+### 3.1 (2 I) — tablica Sprintu 3
+
+- **Tablica „WebCar — Sprint 3”** na GitHub Projects, nowe issues #111–#122 oraz przeniesione #7 (W3), #75 (W5) i #76 (W6); numery w kolumnie „Issue”. Tablice Sprintów 1 i 2 są zamknięte.
 
 ### 3.0 (2 I) — plan Sprintu 3
 
